@@ -405,30 +405,10 @@ public class ReportExportService {
      * Opens a CSV for writing as UTF-8 with a byte-order mark. (FileWriter used the PC's default charset, which on
      * Windows corrupts "—", "→" and accented names, and Excel cannot detect UTF-8 without the mark.)
      */
-    private PrintWriter openCsv(File file) throws java.io.IOException {
-        PrintWriter pw = new PrintWriter(new java.io.OutputStreamWriter(new java.io.FileOutputStream(file), java.nio.charset.StandardCharsets.UTF_8));
-        pw.print('\uFEFF');
-        return pw;
-    }
+    private PrintWriter openCsv(File file) throws java.io.IOException { return com.kaziflow.utils.Csv.open(file); }
 
-    /** Escapes a value for CSV: wraps in quotes if it contains commas/quotes/newlines. */
-    private String esc(String value) {
-        if (value == null) return "";
-        String v = value;
-        // A text cell that starts like a formula would be EXECUTED by Excel when the file is opened (CSV injection:
-        // a customer named "=HYPERLINK(...)" ). Prefix those with an apostrophe. A leading + or - is left alone when it
-        // is followed by a digit/space so phone numbers (+254 7…) and negative numbers keep their value.
-        if (!v.isEmpty()) {
-            char c0 = v.charAt(0), c1 = v.length() > 1 ? v.charAt(1) : ' ';
-            boolean formula = c0 == '=' || c0 == '@' || c0 == '\t' || c0 == '\r'
-                    || ((c0 == '+' || c0 == '-') && !(Character.isDigit(c1) || c1 == ' ' || c1 == '.'));
-            if (formula) v = "'" + v;
-        }
-        if (v.contains(",") || v.contains("\"") || v.contains("\n") || v.contains("\r")) {
-            return "\"" + v.replace("\"", "\"\"") + "\"";
-        }
-        return v;
-    }
+    /** Escapes a value for CSV (quoting and CSV-injection defence live in {@link com.kaziflow.utils.Csv}). */
+    private String esc(String value) { return com.kaziflow.utils.Csv.cell(value); }
 
     private String getDefaultFilename(ReportType type, String ext, com.kaziflow.utils.DateRange range) {
         String base = getDefaultFilename(type, ext);
