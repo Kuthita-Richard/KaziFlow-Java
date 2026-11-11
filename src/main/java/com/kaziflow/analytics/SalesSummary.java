@@ -17,12 +17,18 @@ public record SalesSummary(int orders, double grossSales, double discounts, doub
     public double cashCollected() { return cashSales - returns; }
     public boolean isEmpty() { return orders == 0 && returns == 0; }
 
+    /**
+     * False when there are completed sales but no sold items at all: with nothing to cost, "gross profit = net sales" and a 100% margin
+     * would be a number made of missing data, so profit and margin are undefined (null) instead.
+     */
+    public boolean hasCostData() { return orders == 0 || units > 0; }
+
     /** The value of a period metric (null where undefined). Position metrics are not part of a period summary. */
     public Double value(Metric m) {
         return switch (m) {
             case NET_SALES -> netSales();
-            case GROSS_PROFIT -> grossProfit();
-            case MARGIN -> marginPct();
+            case GROSS_PROFIT -> hasCostData() ? grossProfit() : null;
+            case MARGIN -> hasCostData() ? marginPct() : null;
             case ORDERS -> (double) orders;
             case AVG_BASKET -> avgBasket();
             case UNITS -> unitsNet();

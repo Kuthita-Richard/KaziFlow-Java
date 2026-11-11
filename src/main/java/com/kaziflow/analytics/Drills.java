@@ -38,6 +38,24 @@ public final class Drills {
             ps -> r.bind(ps, 1), limit));
     }
 
+    /** The sold items that have no cost price, which is what makes gross profit look better than it is. */
+    public static Drill linesWithoutCost(DateRange r) {
+        return new Drill("Sold items without a cost price", limit -> run("Sold items without a cost price", List.of("Sale", "Date", "Product", "Quantity", "Unit price", "Line total"),
+            List.of(Fmt.TEXT, Fmt.DATE, Fmt.TEXT, Fmt.QTY, Fmt.MONEY, Fmt.MONEY),
+            "SELECT s.sale_number, strftime('%Y-%m-%d %H:%M', s.created_at), si.product_name, si.quantity, si.unit_price, si.line_total FROM sale_items si JOIN sales s ON s.id = si.sale_id "
+          + "WHERE s.status = 'completed' AND (si.cost_price IS NULL OR si.cost_price <= 0)" + r.whereClause("s.created_at") + " ORDER BY s.created_at DESC, s.id DESC, si.id",
+            ps -> r.bind(ps, 1), limit));
+    }
+
+    /** Completed sales that have no item lines (they add to net sales but to nothing that is computed from lines). */
+    public static Drill salesWithoutLines(DateRange r) {
+        return new Drill("Sales without item lines", limit -> run("Sales without item lines", List.of("Sale", "Date", "Customer", "Before VAT", "Total", "Cashier"),
+            List.of(Fmt.TEXT, Fmt.DATE, Fmt.TEXT, Fmt.MONEY, Fmt.MONEY, Fmt.TEXT),
+            "SELECT s.sale_number, strftime('%Y-%m-%d %H:%M', s.created_at), COALESCE(s.customer_name,''), s.subtotal, s.total_amount, COALESCE(u.name,'') FROM sales s LEFT JOIN users u ON u.id = s.served_by "
+          + "WHERE s.status = 'completed' AND NOT EXISTS (SELECT 1 FROM sale_items si WHERE si.sale_id = s.id)" + r.whereClause("s.created_at") + " ORDER BY s.created_at DESC, s.id DESC",
+            ps -> r.bind(ps, 1), limit));
+    }
+
     public static Drill returns(DateRange r) {
         return new Drill("Refunds", limit -> run("Refunds", List.of("Return", "Date", "Sale", "Product", "Quantity", "Refund", "Reason", "Processed by"),
             List.of(Fmt.TEXT, Fmt.DATE, Fmt.TEXT, Fmt.TEXT, Fmt.QTY, Fmt.MONEY, Fmt.TEXT, Fmt.TEXT),

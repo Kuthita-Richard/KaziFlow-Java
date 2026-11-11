@@ -18,7 +18,7 @@ import java.util.List;
 /** Everything the Overview page shows for a period (and the period it is compared with), loaded in one go. */
 public record Overview(DateRange range, SalesSummary current, DateRange compareRange, SalesSummary previous, Positions positions,
                        Granularity granularity, List<Point> series, List<Point> previousSeries, List<ProductRow> topProducts,
-                       List<TenderRow> paymentMix, List<Alert> alerts) {
+                       List<TenderRow> paymentMix, List<Alert> alerts, List<Alert> notices) {
 
     public enum CompareMode {
         NONE("No comparison"), PREVIOUS_PERIOD("Previous period"), SAME_PERIOD_LAST_YEAR("Same period last year");
@@ -45,7 +45,7 @@ public record Overview(DateRange range, SalesSummary current, DateRange compareR
         List<Point> prevSeries = cmp == null ? null : SalesAnalytics.netSalesSeries(c, cmp, g);
         Positions pos = Positions.now(c);
         return new Overview(range, cur, cmp, prev, pos, g, series, prevSeries, SalesAnalytics.topProducts(c, range, 5, true),
-                SalesAnalytics.paymentMix(c, range), alerts(c, pos, today));
+                SalesAnalytics.paymentMix(c, range), alerts(c, pos, today), notices(c, range));
     }
 
     /** The value of a headline metric for the chosen period (or as of today for positions); null where undefined. */
@@ -72,6 +72,18 @@ public record Overview(DateRange range, SalesSummary current, DateRange compareR
             case STOCK_VALUE -> Drills.stock();
             case LOW_STOCK -> Drills.lowStock();
         };
+    }
+
+    /** Warnings about the DATA behind the numbers (not about the business): shown with the figures they affect. */
+    private static List<Alert> notices(Connection c, DateRange range) throws SQLException {
+        List<Alert> out = new ArrayList<>();
+        SalesAnalytics.DataQuality q = SalesAnalytics.dataQuality(c, range);
+        if (q.linesWithoutCost() > 0)
+            out.add(new Alert(q.linesWithoutCost() + " of " + q.lines() + " sold items in this period have no cost price recorded, so gross profit and margin are overstated. Set a cost price on those products.", Drills.linesWithoutCost(range)));
+        if (q.salesWithoutLines() > 0)
+            out.add(new Alert(q.salesWithoutLines() + (q.salesWithoutLines() == 1 ? " sale has" : " sales have") + " no item lines, so " + (q.salesWithoutLines() == 1 ? "it counts" : "they count")
+                + " in net sales but not in units, products or profit.", Drills.salesWithoutLines(range)));
+        return out;
     }
 
     private static List<Alert> alerts(Connection c, Positions pos, LocalDate today) throws SQLException {

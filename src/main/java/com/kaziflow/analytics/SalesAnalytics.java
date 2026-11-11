@@ -74,6 +74,29 @@ public final class SalesAnalytics {
         return new SalesSummary(orders, gross, disc, ret, vat, deliv, total, cash, cogs, retCost, units, retUnits);
     }
 
+    // ── data quality ──
+
+    /** Sold items counted, and how many cannot support a profit figure: no cost price recorded, or a sale with no item lines at all. */
+    public record DataQuality(int lines, int linesWithoutCost, int salesWithoutLines) {
+        public boolean clean() { return linesWithoutCost == 0 && salesWithoutLines == 0; }
+    }
+
+    public static DataQuality dataQuality(Connection c, DateRange r) throws SQLException {
+        int lines = 0, noCost = 0, noLines = 0;
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT COUNT(*), COALESCE(SUM(CASE WHEN si.cost_price IS NULL OR si.cost_price <= 0 THEN 1 ELSE 0 END),0) "
+              + "FROM sale_items si JOIN sales s ON s.id = si.sale_id WHERE s.status = 'completed'" + r.whereClause("s.created_at"))) {
+            r.bind(ps, 1);
+            try (ResultSet rs = ps.executeQuery()) { if (rs.next()) { lines = rs.getInt(1); noCost = rs.getInt(2); } }
+        }
+        try (PreparedStatement ps = c.prepareStatement(
+                "SELECT COUNT(*) FROM sales s WHERE s.status = 'completed' AND NOT EXISTS (SELECT 1 FROM sale_items si WHERE si.sale_id = s.id)" + r.whereClause("s.created_at"))) {
+            r.bind(ps, 1);
+            try (ResultSet rs = ps.executeQuery()) { if (rs.next()) noLines = rs.getInt(1); }
+        }
+        return new DataQuality(lines, noCost, noLines);
+    }
+
     // ── time series ──
 
     /** Fills the open ends of a range: from = the first completed sale (or the end date), to = today. */

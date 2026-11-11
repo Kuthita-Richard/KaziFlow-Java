@@ -70,7 +70,12 @@ class TrustGuardTest {
         new String[]{"\"Cash\", \"M-Pesa\", \"Card\", \"Bank\"", "a typed list of the till's payment methods (use PaymentMethods.list)"},
         new String[]{"\"Cash\", \"M-Pesa\", \"Bank Transfer\", \"Cheque\"", "a typed list of expense payment methods (use PaymentMethodCombo)"},
         new String[]{"\"cash\",\"mpesa\",\"bank transfer\"", "a typed list of purchase/finance payment methods (use PaymentMethodCombo)"},
-        new String[]{"\"cash\",\"mpesa\",\"card\",\"bank\"", "a typed list of payment-method codes (use PaymentMethods / PaymentMethodCombo)"});
+        new String[]{"\"cash\",\"mpesa\",\"card\",\"bank\"", "a typed list of payment-method codes (use PaymentMethods / PaymentMethodCombo)"},
+        // v12.1: the Reports header must not offer what the product cannot do
+        new String[]{"Export PDF", "a button labelled PDF in a product that writes CSV only"},
+        new String[]{"Schedule Report", "a button for scheduled reports, which do not exist"},
+        new String[]{"Nairobi HQ", "a branch name typed in code (no table records a branch)"},
+        new String[]{"All Branches", "a branch filter that filtered nothing"});
 
     @Test
     @DisplayName("no source string says something the product cannot back up")

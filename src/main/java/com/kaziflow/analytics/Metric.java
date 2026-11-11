@@ -8,7 +8,7 @@ public enum Metric {
     NET_SALES("Net sales", Unit.MONEY, true, false,
         "Sales before VAT, minus loyalty discounts (shown without VAT) and refunds recorded in the period. Delivery charges are not sales and are left out."),
     GROSS_PROFIT("Gross profit", Unit.MONEY, true, false,
-        "Net sales minus the cost of the goods sold, using the cost price recorded on each sale line. The cost of returned goods is taken back."),
+        "Net sales minus the cost of the goods sold, using the cost price recorded on each sale line. The cost of returned goods is taken back. Shown as — when there are sales but no sold items to cost."),
     MARGIN("Gross margin", Unit.PERCENT, true, false, "Gross profit as a percentage of net sales."),
     ORDERS("Orders", Unit.COUNT, true, false, "Completed sales in the period."),
     AVG_BASKET("Average basket", Unit.MONEY, true, false, "Net sales divided by the number of orders."),

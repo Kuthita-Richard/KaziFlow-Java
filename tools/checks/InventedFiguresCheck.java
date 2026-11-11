@@ -129,7 +129,7 @@ public class InventedFiguresCheck {
         check("empty DB, finance expenses: Top Category is '—' with an honest note", empty.get("finance-expenses").contains("No expenses yet") && !empty.get("finance-expenses").contains("Payroll"));
         check("empty DB, expenses screen: no made-up category names, and the breakdown says so", !empty.get("expenses").contains("Payroll") && empty.get("expenses").contains("No expenses recorded this month"));
         check("empty DB, sales: top payment method says there are no sales", empty.get("sales").contains("No sales this month"));
-        check("empty DB, reports: net profit says there are no sales instead of a margin", empty.get("reports").contains("No sales in this period"));
+        check("empty DB, reports: it says there were no sales, and the margin and average basket are '—' (undefined), not 0", empty.get("reports").contains("No sales were recorded in") && empty.get("reports").contains("GROSS MARGIN | —") && empty.get("reports").contains("AVERAGE BASKET | —"));
 
         // seeded
         sql("INSERT INTO expenses (description, category, amount, expense_date) VALUES ('r','Rent',600,date('now'))");
@@ -143,8 +143,7 @@ public class InventedFiguresCheck {
         check("data, expenses screen: top category Rent (75%)", data.get("expenses").contains("Rent (75%)"));
         check("data, expenses screen: breakdown shows the real rows (Rent 600 at 75%, Fuel 200 at 25%)", data.get("expenses").contains(KESFormatter.format(600)) && data.get("expenses").contains("75%") && data.get("expenses").contains("25%") && data.get("expenses").contains("Fuel"));
         check("data, finance expenses: this-month total is the sum of the rows", data.get("finance-expenses").contains(KESFormatter.formatShort(800)));
-        check("data, reports: revenue is the real month's sales total", data.get("reports").contains(KESFormatter.formatShort(300)));
-        check("data, reports: expenses card is the real month's expenses", data.get("reports").contains(KESFormatter.formatShort(800)));
+        check("data, reports: net sales is the real month's sales total before VAT", data.get("reports").contains("NET SALES | " + KESFormatter.formatShort(300)));
 
         // VAT rate comes from settings
         VATConfig.getInstance().save(14.0, true);

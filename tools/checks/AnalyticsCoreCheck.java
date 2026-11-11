@@ -159,6 +159,29 @@ public class AnalyticsCoreCheck {
             check("export: header + 3 rows, decimals with a dot, the cashier and payment label as shown", csv.size() == 4 && csv.get(0).startsWith("Sale,Date,Customer,Paid with,Before VAT") && csv.get(2).contains("M-Pesa") && csv.get(2).contains("500.00") && csv.get(2).contains("50.00"));
             f.delete();
             check("the export file name carries the title and the date", sales.defaultFileName(d("2026-11-25")).equals("sales_2026-11-25.csv"));
+
+            // ── data quality: numbers are only as good as the cost prices and item lines behind them ──
+            SalesAnalytics.DataQuality qn = SalesAnalytics.dataQuality(c, nov);
+            check("November is clean: 5 sold items, all with a cost price, every sale has lines", qn.lines() == 5 && qn.linesWithoutCost() == 0 && qn.salesWithoutLines() == 0 && qn.clean() && ov.notices().isEmpty());
+            sale("DQ1", "2026-12-10 10:00:00", 150, 0, 24, 0, 174, "cash", "completed"); line("DQ1", "P3", "P3", 1, 100, 0); line("DQ1", "P1", "P1", 1, 50, 20);
+            sale("DQ2", "2026-12-12 10:00:00", 80, 0, 12.8, 0, 92.8, "cash", "completed");
+            sale("DQ3", "2026-12-14 10:00:00", 60, 0, 9.6, 0, 69.6, "cash", "pending"); line("DQ3", "P3", "P3", 1, 60, 0);
+            DateRange dec = range("2026-12-01", "2026-12-31");
+            SalesAnalytics.DataQuality qd = SalesAnalytics.dataQuality(c, dec);
+            check("December has a sold item with no cost price (1 of 2) and a sale with no lines (1); the pending sale is ignored", qd.lines() == 2 && qd.linesWithoutCost() == 1 && qd.salesWithoutLines() == 1 && !qd.clean());
+            List<String> notices = Overview.load(c, dec, CompareMode.NONE, d("2026-12-31")).notices().stream().map(Overview.Alert::text).toList();
+            check("…and the Overview says so in plain words, with the effect on the numbers",
+                    notices.equals(List.of("1 of 2 sold items in this period have no cost price recorded, so gross profit and margin are overstated. Set a cost price on those products.",
+                                           "1 sale has no item lines, so it counts in net sales but not in units, products or profit.")));
+            Overview od = Overview.load(c, dec, CompareMode.NONE, d("2026-12-31"));
+            check("each notice opens the rows behind it (1 item, 1 sale)", od.notices().get(0).drill().query().run(0).size() == 1 && od.notices().get(1).drill().query().run(0).size() == 1
+                    && od.notices().get(0).drill().title().equals("Sold items without a cost price") && od.notices().get(1).drill().title().equals("Sales without item lines"));
+            SalesSummary lineless = SalesAnalytics.summary(c, range("2026-12-12", "2026-12-12"));
+            check("only a sale with no item lines in the period: net sales 80 is real, but gross profit and margin are undefined (null), not 'profit = sales, margin 100%'",
+                    lineless.orders() == 1 && near(lineless.netSales(), 80) && !lineless.hasCostData() && lineless.value(Metric.GROSS_PROFIT) == null && lineless.value(Metric.MARGIN) == null && near(lineless.value(Metric.NET_SALES), 80));
+            check("with sold items the profit is defined again (December whole month has items), and an empty period still has cost data to speak of (nothing sold, nothing missing)",
+                    SalesAnalytics.summary(c, dec).hasCostData() && SalesAnalytics.summary(c, range("2025-01-01", "2025-01-31")).hasCostData());
+            sql("DELETE FROM sale_items WHERE sale_id IN (SELECT id FROM sales WHERE sale_number LIKE 'DQ%')"); sql("DELETE FROM sales WHERE sale_number LIKE 'DQ%'");
         }
         check("TableData refuses a row whose width differs from the columns", throwsIAE(() -> new TableData("x", List.of("a", "b"), List.of(TableData.Fmt.TEXT, TableData.Fmt.TEXT), List.of(List.of((Object) 1)), false)));
         System.out.println(pass + " passed, " + fail + " failed");
