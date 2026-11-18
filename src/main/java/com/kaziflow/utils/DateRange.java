@@ -117,6 +117,19 @@ public record DateRange(LocalDate from, LocalDate to) {
         return sb.toString();
     }
 
+    /**
+     * Like {@link #whereClause} for a column that holds a UTC TIMESTAMP ({@code created_at}): the day is the computer's LOCAL day, so a
+     * sale at 01:00 in Nairobi (stored 22:00 the evening before) belongs to the day it happened. Use {@link #whereClause} for columns
+     * that already hold a local date ({@code expense_date}, {@code due_date}). The same {@link #bind} binds both.
+     */
+    public String whereClauseUtc(String column) {
+        if (!column.matches("[A-Za-z_][A-Za-z0-9_.]*")) throw new IllegalArgumentException("Bad column: " + column);
+        StringBuilder sb = new StringBuilder();
+        if (from != null) sb.append(" AND date(").append(column).append(",'localtime') >= ?");
+        if (to != null) sb.append(" AND date(").append(column).append(",'localtime') <= ?");
+        return sb.toString();
+    }
+
     /** Binds the values for {@link #whereClause} starting at {@code index}; returns the next free index. */
     public int bind(PreparedStatement ps, int index) throws SQLException {
         if (from != null) ps.setString(index++, from.toString());
