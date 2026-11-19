@@ -127,7 +127,7 @@ public class ReportExportService {
                  java.sql.PreparedStatement ps = conn.prepareStatement(
                     // No row cap: an export labelled "Sales Report" must contain every sale in the period.
                     "SELECT s.*, u.name as cashier_name FROM sales s LEFT JOIN users u ON s.served_by=u.id WHERE 1=1"
-                    + range.whereClause("s.created_at") + " ORDER BY s.created_at DESC")) {
+                    + range.whereClauseUtc("s.created_at") + " ORDER BY s.created_at DESC")) {
                 range.bind(ps, 1);
                 ResultSet rs = ps.executeQuery();
                 while (rs.next()) {
@@ -141,7 +141,7 @@ public class ReportExportService {
                     } else other++;
                     pw.printf(java.util.Locale.ROOT, "%s,%s,%s,%s,%.2f,%.2f,%.2f,%.2f,%s,%s,%s%n",
                         esc(rs.getString("sale_number")),
-                        esc(rs.getString("created_at")),
+                        esc(com.kaziflow.utils.DbTime.display(rs.getString("created_at"))),
                         esc(rs.getString("customer_name") != null ? rs.getString("customer_name") : "Walk-in"),
                         esc(rs.getString("cashier_name") != null ? rs.getString("cashier_name") : "—"),
                         rs.getDouble("subtotal"), rs.getDouble("discount_amount"), rs.getDouble("vat_amount"), rs.getDouble("total_amount"),
@@ -293,7 +293,7 @@ public class ReportExportService {
             try (Connection conn = DatabaseManager.getInstance().getConnection();
                  java.sql.PreparedStatement ps = conn.prepareStatement(
                     "SELECT p.*, s.name as supp_name FROM purchases p LEFT JOIN suppliers s ON p.supplier_id=s.id WHERE 1=1"
-                    + range.whereClause("p.created_at") + " ORDER BY p.created_at DESC")) {
+                    + range.whereClauseUtc("p.created_at") + " ORDER BY p.created_at DESC")) {
                 range.bind(ps, 1);
                 ResultSet rs = ps.executeQuery();
                 while (rs.next()) {
@@ -303,7 +303,7 @@ public class ReportExportService {
                     pw.printf(java.util.Locale.ROOT, "%s,%s,%s,%.2f,%.2f,%.2f,%.2f,%.2f,%s,%s,%s,%s%n",
                         esc(rs.getString("purchase_number")),
                         esc(rs.getString("supp_name") != null ? rs.getString("supp_name") : "—"),
-                        esc(rs.getString("created_at")),
+                        esc(com.kaziflow.utils.DbTime.display(rs.getString("created_at"))),
                         rs.getDouble("subtotal"), rs.getDouble("vat_amount"), rs.getDouble("total_amount"),
                         rs.getDouble("amount_paid"), rs.getDouble("balance"),
                         esc(rs.getString("payment_method") != null ? rs.getString("payment_method") : ""),
@@ -330,19 +330,19 @@ public class ReportExportService {
         try (java.sql.Connection c = com.kaziflow.database.DatabaseManager.getInstance().getConnection()) {
             try (java.sql.PreparedStatement ps = c.prepareStatement(
                     "SELECT COUNT(*), COALESCE(SUM(subtotal),0), COALESCE(SUM(discount_amount),0), COALESCE(SUM(vat_amount),0), COALESCE(SUM(total_amount),0) "
-                  + "FROM sales WHERE status = 'completed'" + range.whereClause("created_at"))) {
+                  + "FROM sales WHERE status = 'completed'" + range.whereClauseUtc("created_at"))) {
                 range.bind(ps, 1);
                 java.sql.ResultSet rs = ps.executeQuery();
                 if (rs.next()) { sales = rs.getInt(1); before = rs.getDouble(2); discount = rs.getDouble(3); vat = rs.getDouble(4); received = rs.getDouble(5); }
             }
-            try (java.sql.PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM sales WHERE status <> 'completed'" + range.whereClause("created_at"))) {
+            try (java.sql.PreparedStatement ps = c.prepareStatement("SELECT COUNT(*) FROM sales WHERE status <> 'completed'" + range.whereClauseUtc("created_at"))) {
                 range.bind(ps, 1);
                 java.sql.ResultSet rs = ps.executeQuery();
                 if (rs.next()) otherStatus = rs.getInt(1);
             }
             try (java.sql.PreparedStatement ps = c.prepareStatement(
                     "SELECT COALESCE(SUM(si.quantity * si.cost_price),0), COALESCE(SUM(CASE WHEN si.cost_price = 0 THEN 1 ELSE 0 END),0) "
-                  + "FROM sale_items si JOIN sales s ON s.id = si.sale_id WHERE s.status = 'completed'" + range.whereClause("s.created_at"))) {
+                  + "FROM sale_items si JOIN sales s ON s.id = si.sale_id WHERE s.status = 'completed'" + range.whereClauseUtc("s.created_at"))) {
                 range.bind(ps, 1);
                 java.sql.ResultSet rs = ps.executeQuery();
                 if (rs.next()) { cogs = rs.getDouble(1); linesWithoutCost = rs.getInt(2); }

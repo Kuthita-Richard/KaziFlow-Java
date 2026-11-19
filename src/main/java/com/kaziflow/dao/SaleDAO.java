@@ -180,7 +180,7 @@ public class SaleDAO {
 
     public double getTodayRevenue() {
         try (Connection conn = getConn(); Statement s = conn.createStatement()) {
-            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(total_amount),0) FROM sales WHERE DATE(created_at)=DATE('now') AND status='completed'");
+            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(total_amount),0) FROM sales WHERE DATE(created_at,'localtime')=DATE('now','localtime') AND status='completed'");
             if (rs.next()) return rs.getDouble(1);
         } catch (SQLException e) { e.printStackTrace(); }
         return 0;
@@ -188,7 +188,7 @@ public class SaleDAO {
 
     public int getTodayCount() {
         try (Connection conn = getConn(); Statement s = conn.createStatement()) {
-            ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM sales WHERE DATE(created_at)=DATE('now')");
+            ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM sales WHERE DATE(created_at,'localtime')=DATE('now','localtime')");
             if (rs.next()) return rs.getInt(1);
         } catch (SQLException e) { e.printStackTrace(); }
         return 0;
@@ -196,7 +196,7 @@ public class SaleDAO {
 
     public double getWeekRevenue() {
         try (Connection conn = getConn(); Statement s = conn.createStatement()) {
-            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(total_amount),0) FROM sales WHERE created_at >= DATE('now','-7 days') AND status='completed'");
+            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(total_amount),0) FROM sales WHERE date(created_at,'localtime') >= date('now','localtime','-7 days') AND status='completed'");
             if (rs.next()) return rs.getDouble(1);
         } catch (SQLException e) { e.printStackTrace(); }
         return 0;
@@ -205,7 +205,7 @@ public class SaleDAO {
     /** Returns payment method breakdown as map of method->count for this month. */
     public java.util.Map<String, Integer> getPaymentMethodBreakdown() {
         java.util.LinkedHashMap<String, Integer> map = new java.util.LinkedHashMap<>();
-        String sql = "SELECT payment_method, COUNT(*) as cnt FROM sales WHERE status='completed' AND strftime('%Y-%m', created_at) = strftime('%Y-%m', 'now') GROUP BY payment_method";
+        String sql = "SELECT payment_method, COUNT(*) as cnt FROM sales WHERE status='completed' AND strftime('%Y-%m', created_at,'localtime') = strftime('%Y-%m', 'now','localtime') GROUP BY payment_method";
         try (Connection conn = getConn(); Statement s = conn.createStatement()) {
             ResultSet rs = s.executeQuery(sql);
             while (rs.next()) map.put(rs.getString("payment_method"), rs.getInt("cnt"));
@@ -217,7 +217,7 @@ public class SaleDAO {
     public java.util.LinkedHashMap<String, Double> getMonthlyRevenue() {
         java.util.LinkedHashMap<String, Double> map = new java.util.LinkedHashMap<>();
         String sql = """
-            SELECT strftime('%Y-%m', created_at) as month, SUM(total_amount) as total
+            SELECT strftime('%Y-%m', created_at,'localtime') as month, SUM(total_amount) as total
             FROM sales WHERE status='completed'
             GROUP BY month ORDER BY month DESC LIMIT 12
         """;
@@ -234,9 +234,9 @@ public class SaleDAO {
         String[] days = {"Sun","Mon","Tue","Wed","Thu","Fri","Sat"};
         for (String d : days) map.put(d, 0);
         String sql = """
-            SELECT strftime('%w', created_at) as dow, COUNT(*) as cnt
+            SELECT strftime('%w', created_at,'localtime') as dow, COUNT(*) as cnt
             FROM sales
-            WHERE created_at >= date('now','-6 days') AND status='completed'
+            WHERE date(created_at,'localtime') >= date('now','localtime','-6 days') AND status='completed'
             GROUP BY dow
         """;
         try (Connection conn = getConn(); Statement stmt = conn.createStatement()) {
@@ -254,7 +254,7 @@ public class SaleDAO {
         String ym = String.format("%04d-%02d", year, month);
         try (Connection conn = getConn();
              PreparedStatement ps = conn.prepareStatement(
-                "SELECT COALESCE(SUM(total_amount),0) FROM sales WHERE strftime('%Y-%m',created_at)=? AND status='completed'")) {
+                "SELECT COALESCE(SUM(total_amount),0) FROM sales WHERE strftime('%Y-%m',created_at,'localtime')=? AND status='completed'")) {
             ps.setString(1, ym);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) return rs.getDouble(1);
@@ -277,7 +277,7 @@ public class SaleDAO {
         s.setPaymentMethod(rs.getString("payment_method"));
         s.setStatus(rs.getString("status"));
         s.setServedByName(rs.getString("served_by_name"));
-        try { s.setCreatedAt(LocalDateTime.parse(rs.getString("created_at").replace(" ", "T"))); } catch (Exception ignored) {}
+        s.setCreatedAt(com.kaziflow.utils.DbTime.fromUtc(rs.getString("created_at")));      // stored in UTC, shown in local time
         return s;
     }
 
@@ -295,7 +295,7 @@ public class SaleDAO {
         String sql = """
             SELECT s.*, u.name as served_by_name FROM sales s
             LEFT JOIN users u ON s.served_by = u.id
-            WHERE date(s.created_at) BETWEEN ? AND ? AND s.status='completed'
+            WHERE date(s.created_at,'localtime') BETWEEN ? AND ? AND s.status='completed'
             ORDER BY s.created_at DESC
         """;
         try (Connection conn = getConn(); PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -311,7 +311,7 @@ public class SaleDAO {
     public double[] getRevenueAndCountForRange(String startDate, String endDate) {
         String sql = """
             SELECT COALESCE(SUM(total_amount),0) as rev, COUNT(*) as cnt
-            FROM sales WHERE date(created_at) BETWEEN ? AND ? AND status='completed'
+            FROM sales WHERE date(created_at,'localtime') BETWEEN ? AND ? AND status='completed'
         """;
         try (Connection conn = getConn(); PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, startDate);
@@ -326,8 +326,8 @@ public class SaleDAO {
     public java.util.LinkedHashMap<String, Double> getDailyRevenueForRange(String startDate, String endDate) {
         java.util.LinkedHashMap<String, Double> map = new java.util.LinkedHashMap<>();
         String sql = """
-            SELECT date(created_at) as d, SUM(total_amount) as total
-            FROM sales WHERE date(created_at) BETWEEN ? AND ? AND status='completed'
+            SELECT date(created_at,'localtime') as d, SUM(total_amount) as total
+            FROM sales WHERE date(created_at,'localtime') BETWEEN ? AND ? AND status='completed'
             GROUP BY d ORDER BY d ASC
         """;
         try (Connection conn = getConn(); PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -346,7 +346,7 @@ public class SaleDAO {
             SELECT si.product_name, SUM(si.quantity) as qty, SUM(si.line_total) as revenue
             FROM sale_items si
             JOIN sales s ON s.id = si.sale_id
-            WHERE date(s.created_at) BETWEEN ? AND ? AND s.status='completed'
+            WHERE date(s.created_at,'localtime') BETWEEN ? AND ? AND s.status='completed'
             GROUP BY si.product_name
             ORDER BY revenue DESC
             LIMIT ?
@@ -369,7 +369,7 @@ public class SaleDAO {
         String sql = """
             SELECT customer_name, COUNT(*) as orders, SUM(total_amount) as spend
             FROM sales
-            WHERE date(created_at) BETWEEN ? AND ? AND status='completed'
+            WHERE date(created_at,'localtime') BETWEEN ? AND ? AND status='completed'
               AND customer_name IS NOT NULL AND customer_name != 'Walk-in Customer'
             GROUP BY customer_name
             ORDER BY spend DESC

@@ -130,7 +130,7 @@ public class WorkshopDAO {
                     rs.getString("item_description"), rs.getString("status"),
                     rs.getString("assigned_to")!=null?rs.getString("assigned_to"):"—",
                     String.format("%.2f",rs.getDouble("total_amount")),
-                    String.format("%.2f",rs.getDouble("deposit_paid")), rs.getString("created_at")
+                    String.format("%.2f",rs.getDouble("deposit_paid")), com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
                 });
             }
         } catch (Exception e) { e.printStackTrace(); }

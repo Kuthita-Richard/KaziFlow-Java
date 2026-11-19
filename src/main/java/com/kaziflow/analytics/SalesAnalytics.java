@@ -44,21 +44,21 @@ public final class SalesAnalytics {
                 "SELECT COUNT(*), COALESCE(SUM(subtotal),0), "
               + "COALESCE(SUM(discount_amount / (1.0 + CASE WHEN subtotal > 0 THEN vat_amount / subtotal ELSE 0 END)),0), "
               + "COALESCE(SUM(vat_amount),0), COALESCE(SUM(delivery_charge),0), COALESCE(SUM(total_amount),0) "
-              + "FROM sales WHERE status = 'completed'" + r.whereClause("created_at"))) {
+              + "FROM sales WHERE status = 'completed'" + r.whereClauseUtc("created_at"))) {
             r.bind(ps, 1);
             try (ResultSet rs = ps.executeQuery()) { if (rs.next()) { orders = rs.getInt(1); gross = rs.getDouble(2); disc = rs.getDouble(3); vat = rs.getDouble(4); deliv = rs.getDouble(5); total = rs.getDouble(6); } }
         }
         double units = 0, cogs = 0;
         try (PreparedStatement ps = c.prepareStatement(
                 "SELECT COALESCE(SUM(si.quantity),0), COALESCE(SUM(si.quantity * si.cost_price),0) "
-              + "FROM sale_items si JOIN sales s ON s.id = si.sale_id WHERE s.status = 'completed'" + r.whereClause("s.created_at"))) {
+              + "FROM sale_items si JOIN sales s ON s.id = si.sale_id WHERE s.status = 'completed'" + r.whereClauseUtc("s.created_at"))) {
             r.bind(ps, 1);
             try (ResultSet rs = ps.executeQuery()) { if (rs.next()) { units = rs.getDouble(1); cogs = rs.getDouble(2); } }
         }
         double cash = 0;
         try (PreparedStatement ps = c.prepareStatement(
                 "SELECT COALESCE(SUM(s.total_amount),0) FROM sales s JOIN payment_methods pm ON pm.code = s.payment_method "
-              + "WHERE s.status = 'completed' AND pm.kind = 'cash'" + r.whereClause("s.created_at"))) {
+              + "WHERE s.status = 'completed' AND pm.kind = 'cash'" + r.whereClauseUtc("s.created_at"))) {
             r.bind(ps, 1);
             try (ResultSet rs = ps.executeQuery()) { if (rs.next()) cash = rs.getDouble(1); }
         }
@@ -67,7 +67,7 @@ public final class SalesAnalytics {
                 "SELECT COALESCE(SUM(r.refund_amount),0), COALESCE(SUM(r.quantity),0), "
               + "COALESCE(SUM(r.quantity * COALESCE((SELECT SUM(si.cost_price * si.quantity) / NULLIF(SUM(si.quantity),0) "
               + "FROM sale_items si WHERE si.sale_id = r.sale_id AND si.product_id = r.product_id),0)),0) "
-              + "FROM sale_returns r WHERE 1=1" + r.whereClause("r.created_at"))) {
+              + "FROM sale_returns r WHERE 1=1" + r.whereClauseUtc("r.created_at"))) {
             r.bind(ps, 1);
             try (ResultSet rs = ps.executeQuery()) { if (rs.next()) { ret = rs.getDouble(1); retUnits = rs.getDouble(2); retCost = rs.getDouble(3); } }
         }
@@ -85,12 +85,12 @@ public final class SalesAnalytics {
         int lines = 0, noCost = 0, noLines = 0;
         try (PreparedStatement ps = c.prepareStatement(
                 "SELECT COUNT(*), COALESCE(SUM(CASE WHEN si.cost_price IS NULL OR si.cost_price <= 0 THEN 1 ELSE 0 END),0) "
-              + "FROM sale_items si JOIN sales s ON s.id = si.sale_id WHERE s.status = 'completed'" + r.whereClause("s.created_at"))) {
+              + "FROM sale_items si JOIN sales s ON s.id = si.sale_id WHERE s.status = 'completed'" + r.whereClauseUtc("s.created_at"))) {
             r.bind(ps, 1);
             try (ResultSet rs = ps.executeQuery()) { if (rs.next()) { lines = rs.getInt(1); noCost = rs.getInt(2); } }
         }
         try (PreparedStatement ps = c.prepareStatement(
-                "SELECT COUNT(*) FROM sales s WHERE s.status = 'completed' AND NOT EXISTS (SELECT 1 FROM sale_items si WHERE si.sale_id = s.id)" + r.whereClause("s.created_at"))) {
+                "SELECT COUNT(*) FROM sales s WHERE s.status = 'completed' AND NOT EXISTS (SELECT 1 FROM sale_items si WHERE si.sale_id = s.id)" + r.whereClauseUtc("s.created_at"))) {
             r.bind(ps, 1);
             try (ResultSet rs = ps.executeQuery()) { if (rs.next()) noLines = rs.getInt(1); }
         }
@@ -105,7 +105,7 @@ public final class SalesAnalytics {
         LocalDate to = r.to() != null ? r.to() : today;
         LocalDate from = r.from();
         if (from == null) {
-            try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT MIN(date(created_at)) FROM sales WHERE status = 'completed'")) {
+            try (Statement st = c.createStatement(); ResultSet rs = st.executeQuery("SELECT MIN(date(created_at,'localtime')) FROM sales WHERE status = 'completed'")) {
                 String s = rs.next() ? rs.getString(1) : null;
                 from = s == null ? to : LocalDate.parse(s);
             }
@@ -133,12 +133,12 @@ public final class SalesAnalytics {
 
     private static Map<LocalDate, Double> grouped(Connection c, DateRange r, Granularity g, String sqlTemplate, String col) throws SQLException {
         String key = switch (g) {
-            case DAY -> "date(" + col + ")";
-            case WEEK -> "date(" + col + ", 'weekday 0', '-6 days')";            // the Monday of that week
-            case MONTH -> "strftime('%Y-%m-01', " + col + ")";
+            case DAY -> "date(" + col + ",'localtime')";
+            case WEEK -> "date(" + col + ",'localtime', 'weekday 0', '-6 days')";            // the Monday of that week (local)
+            case MONTH -> "strftime('%Y-%m-01', " + col + ",'localtime')";
         };
         Map<LocalDate, Double> m = new HashMap<>();
-        try (PreparedStatement ps = c.prepareStatement(String.format(sqlTemplate, key, r.whereClause(col)))) {
+        try (PreparedStatement ps = c.prepareStatement(String.format(sqlTemplate, key, r.whereClauseUtc(col)))) {
             r.bind(ps, 1);
             try (ResultSet rs = ps.executeQuery()) { while (rs.next()) m.put(LocalDate.parse(rs.getString(1)), rs.getDouble(2)); }
         }
@@ -166,7 +166,7 @@ public final class SalesAnalytics {
         List<ProductRow> out = new ArrayList<>();
         try (PreparedStatement ps = c.prepareStatement(
                 "SELECT si.product_id, MAX(si.product_name), SUM(si.quantity), SUM(si.line_total), SUM(si.quantity * si.cost_price) "
-              + "FROM sale_items si JOIN sales s ON s.id = si.sale_id WHERE s.status = 'completed'" + r.whereClause("s.created_at")
+              + "FROM sale_items si JOIN sales s ON s.id = si.sale_id WHERE s.status = 'completed'" + r.whereClauseUtc("s.created_at")
               + " GROUP BY si.product_id ORDER BY SUM(si.line_total) " + (best ? "DESC" : "ASC") + ", MAX(si.product_name) LIMIT " + Math.max(1, limit))) {
             r.bind(ps, 1);
             try (ResultSet rs = ps.executeQuery()) {
@@ -183,7 +183,7 @@ public final class SalesAnalytics {
     public static List<TenderRow> paymentMix(Connection c, DateRange r) throws SQLException {
         List<Object[]> raw = new ArrayList<>(); double grand = 0;
         try (PreparedStatement ps = c.prepareStatement(
-                "SELECT payment_method, COUNT(*), COALESCE(SUM(total_amount),0) FROM sales WHERE status = 'completed'" + r.whereClause("created_at")
+                "SELECT payment_method, COUNT(*), COALESCE(SUM(total_amount),0) FROM sales WHERE status = 'completed'" + r.whereClauseUtc("created_at")
               + " GROUP BY payment_method ORDER BY SUM(total_amount) DESC, payment_method")) {
             r.bind(ps, 1);
             try (ResultSet rs = ps.executeQuery()) { while (rs.next()) { raw.add(new Object[]{rs.getString(1), rs.getInt(2), rs.getDouble(3)}); grand += rs.getDouble(3); } }

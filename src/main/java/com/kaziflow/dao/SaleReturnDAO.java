@@ -58,7 +58,7 @@ public class SaleReturnDAO {
 
                 // Create negative transaction entry
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "INSERT INTO transactions (reference, description, transaction_type, category, amount, payment_method, transaction_date, created_by) VALUES (?,?,?,?,?,?,date('now'),?)")) {
+                        "INSERT INTO transactions (reference, description, transaction_type, category, amount, payment_method, transaction_date, created_by) VALUES (?,?,?,?,?,?,date('now','localtime'),?)")) {
                     ps.setString(1, returnNum);
                     ps.setString(2, "Return: " + productName + " x" + (int) qty + " (" + saleNumber + ")");
                     ps.setString(3, "expense");
@@ -97,7 +97,7 @@ public class SaleReturnDAO {
                     String.format("%.0f", rs.getDouble("quantity")),
                     String.format("%.2f", rs.getDouble("refund_amount")),
                     rs.getString("reason"),
-                    rs.getString("created_at")
+                    com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
                 });
             }
         } catch (Exception e) { e.printStackTrace(); }
@@ -118,7 +118,7 @@ public class SaleReturnDAO {
                     String.format("%.0f", rs.getDouble("quantity")),
                     String.format("%.2f", rs.getDouble("refund_amount")),
                     rs.getString("reason"),
-                    rs.getString("created_at")
+                    com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
                 });
             }
         } catch (Exception e) { e.printStackTrace(); }
@@ -129,7 +129,7 @@ public class SaleReturnDAO {
         try (Connection conn = getConn(); Statement s = conn.createStatement()) {
             ResultSet rs = s.executeQuery(
                 "SELECT COALESCE(SUM(refund_amount),0) FROM sale_returns " +
-                "WHERE strftime('%Y-%m',created_at) = strftime('%Y-%m','now')");
+                "WHERE strftime('%Y-%m',created_at,'localtime') = strftime('%Y-%m','now','localtime')");
             if (rs.next()) return rs.getDouble(1);
         } catch (Exception e) { e.printStackTrace(); }
         return 0;

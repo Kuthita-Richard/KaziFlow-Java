@@ -99,7 +99,7 @@ public class TransactionDAO {
 
     public double getMonthRevenue() {
         try (Connection conn = getConn(); Statement s = conn.createStatement()) {
-            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(total_amount),0) FROM sales WHERE strftime('%Y-%m',created_at)=strftime('%Y-%m','now') AND status='completed'");
+            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(total_amount),0) FROM sales WHERE strftime('%Y-%m',created_at,'localtime')=strftime('%Y-%m','now','localtime') AND status='completed'");
             if (rs.next()) return rs.getDouble(1);
         } catch (SQLException e) { e.printStackTrace(); }
         return 0;
@@ -107,7 +107,7 @@ public class TransactionDAO {
 
     public double getMonthExpenses() {
         try (Connection conn = getConn(); Statement s = conn.createStatement()) {
-            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(amount),0) FROM expenses WHERE strftime('%Y-%m',expense_date)=strftime('%Y-%m','now')");
+            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(amount),0) FROM expenses WHERE strftime('%Y-%m',expense_date)=strftime('%Y-%m','now','localtime')");
             if (rs.next()) return rs.getDouble(1);
         } catch (SQLException e) { e.printStackTrace(); }
         return 0;
@@ -116,7 +116,7 @@ public class TransactionDAO {
     /** Monthly revenue from sales. Key = "YYYY-MM", value = total. Last 6 months. */
     public java.util.LinkedHashMap<String, Double> getMonthlyRevenueBreakdown() {
         java.util.LinkedHashMap<String, Double> map = new java.util.LinkedHashMap<>();
-        String sql = "SELECT strftime('%Y-%m', created_at) as m, COALESCE(SUM(total_amount),0) " +
+        String sql = "SELECT strftime('%Y-%m', created_at,'localtime') as m, COALESCE(SUM(total_amount),0) " +
                      "FROM sales WHERE status='completed' GROUP BY m ORDER BY m ASC LIMIT 6";
         try (Connection conn = getConn(); Statement s = conn.createStatement()) {
             ResultSet rs = s.executeQuery(sql);
@@ -141,7 +141,7 @@ public class TransactionDAO {
     public double getRevenueForMonth(int year, int month) {
         String ym = String.format("%04d-%02d", year, month);
         try (Connection conn = getConn(); PreparedStatement ps = conn.prepareStatement(
-                "SELECT COALESCE(SUM(total_amount),0) FROM sales WHERE strftime('%Y-%m',created_at)=? AND status='completed'")) {
+                "SELECT COALESCE(SUM(total_amount),0) FROM sales WHERE strftime('%Y-%m',created_at,'localtime')=? AND status='completed'")) {
             ps.setString(1, ym);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) return rs.getDouble(1);
@@ -165,7 +165,7 @@ public class TransactionDAO {
     public double getOutputVATForMonth(int year, int month) {
         String ym = String.format("%04d-%02d", year, month);
         try (Connection conn = getConn(); PreparedStatement ps = conn.prepareStatement(
-                "SELECT COALESCE(SUM(vat_amount),0) FROM sales WHERE strftime('%Y-%m',created_at)=? AND status='completed'")) {
+                "SELECT COALESCE(SUM(vat_amount),0) FROM sales WHERE strftime('%Y-%m',created_at,'localtime')=? AND status='completed'")) {
             ps.setString(1, ym);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) return rs.getDouble(1);
@@ -177,7 +177,7 @@ public class TransactionDAO {
     public double getInputVATForMonth(int year, int month) {
         String ym = String.format("%04d-%02d", year, month);
         try (Connection conn = getConn(); PreparedStatement ps = conn.prepareStatement(
-                "SELECT COALESCE(SUM(vat_amount),0) FROM purchases WHERE strftime('%Y-%m',created_at)=?")) {
+                "SELECT COALESCE(SUM(vat_amount),0) FROM purchases WHERE strftime('%Y-%m',created_at,'localtime')=?")) {
             ps.setString(1, ym);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) return rs.getDouble(1);

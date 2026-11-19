@@ -159,7 +159,7 @@ public class PatientDAO {
                     rs.getString("allergies") != null ? rs.getString("allergies") : "None",
                     rs.getString("species") != null ? rs.getString("species") : "Human",
                     String.valueOf(rs.getInt("visit_count")),
-                    rs.getString("created_at")
+                    com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
                 });
             }
         } catch (Exception e) { e.printStackTrace(); }
@@ -187,7 +187,7 @@ public class PatientDAO {
                     rs.getString("blood_group") != null ? rs.getString("blood_group") : "—",
                     rs.getString("allergies") != null ? rs.getString("allergies") : "None",
                     rs.getString("species") != null ? rs.getString("species") : "Human",
-                    "0", rs.getString("created_at")
+                    "0", com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
                 });
             }
         } catch (Exception e) { e.printStackTrace(); }
@@ -352,7 +352,7 @@ public class PatientDAO {
     public int getTodayEncounters() {
         try (Connection c = conn(); Statement s = c.createStatement()) {
             ResultSet rs = s.executeQuery(
-                "SELECT COUNT(*) FROM patient_encounters WHERE encounter_date=date('now')");
+                "SELECT COUNT(*) FROM patient_encounters WHERE encounter_date=date('now','localtime')");
             return rs.next() ? rs.getInt(1) : 0;
         } catch (Exception e) { return 0; }
     }

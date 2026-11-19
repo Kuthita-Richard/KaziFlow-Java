@@ -158,7 +158,7 @@ public class BatchDAO {
             SELECT b.id, b.batch_number, b.lot_number, b.quantity, b.remaining,
                    b.cost_price, b.manufacture_date, b.expiry_date, b.status,
                    b.notes, b.created_at,
-                   CAST(julianday(b.expiry_date) - julianday('now') AS INTEGER) as days_left
+                   CAST(julianday(b.expiry_date) - julianday(date('now','localtime')) AS INTEGER) as days_left
             FROM batches b
             WHERE b.product_id=?
             ORDER BY b.expiry_date ASC
@@ -191,13 +191,13 @@ public class BatchDAO {
             SELECT p.id as product_id, p.name as product_name, p.sku,
                    b.id as batch_id, b.batch_number, b.remaining,
                    b.expiry_date,
-                   CAST(julianday(b.expiry_date) - julianday('now') AS INTEGER) as days_left
+                   CAST(julianday(b.expiry_date) - julianday(date('now','localtime')) AS INTEGER) as days_left
             FROM batches b
             JOIN products p ON p.id = b.product_id
             WHERE b.status = 'active'
               AND b.remaining > 0
-              AND b.expiry_date <= date('now', '+' || ? || ' days')
-              AND b.expiry_date >= date('now')
+              AND b.expiry_date <= date('now','localtime','+' || ? || ' days')
+              AND b.expiry_date >= date('now','localtime')
             ORDER BY b.expiry_date ASC
         """;
         try (Connection c = conn(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -228,7 +228,7 @@ public class BatchDAO {
             SELECT b.id, p.id as product_id, p.name as product_name, p.sku, b.batch_number,
                    b.lot_number, b.quantity, b.remaining, b.cost_price,
                    b.expiry_date, b.status,
-                   CAST(julianday(b.expiry_date)-julianday('now') AS INTEGER) as days_left
+                   CAST(julianday(b.expiry_date)-julianday(date('now','localtime')) AS INTEGER) as days_left
             FROM batches b
             JOIN products p ON p.id = b.product_id
             """ + where + " ORDER BY b.expiry_date ASC LIMIT 200";
@@ -260,7 +260,7 @@ public class BatchDAO {
             return s.executeUpdate("""
                 UPDATE batches SET status='expired'
                 WHERE status='active'
-                  AND expiry_date < date('now')
+                  AND expiry_date < date('now','localtime')
             """);
         } catch (Exception e) { e.printStackTrace(); return 0; }
     }
@@ -271,8 +271,8 @@ public class BatchDAO {
         try (Connection c = conn(); PreparedStatement ps = c.prepareStatement("""
             SELECT COUNT(DISTINCT product_id) FROM batches
             WHERE status='active' AND remaining>0
-              AND expiry_date <= date('now','+'||?||' days')
-              AND expiry_date >= date('now')
+              AND expiry_date <= date('now','localtime','+'||?||' days')
+              AND expiry_date >= date('now','localtime')
         """)) {
             ps.setInt(1, days);
             ResultSet rs = ps.executeQuery();

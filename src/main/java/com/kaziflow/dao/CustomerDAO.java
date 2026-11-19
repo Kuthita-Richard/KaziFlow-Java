@@ -32,7 +32,7 @@ public class CustomerDAO {
                     rs.getString("email") != null ? rs.getString("email") : "—",
                     String.valueOf(rs.getInt("sale_count")),
                     String.format("%.2f", rs.getDouble("total_spent")),
-                    rs.getString("created_at"),
+                    com.kaziflow.utils.DbTime.display(rs.getString("created_at")),
                     String.valueOf(points)
                 });
             }
@@ -53,7 +53,7 @@ public class CustomerDAO {
                     rs.getString("name"),
                     rs.getString("phone") != null ? rs.getString("phone") : "—",
                     rs.getString("email") != null ? rs.getString("email") : "—",
-                    "0", "0", rs.getString("created_at")
+                    "0", "0", com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
                 });
             }
         } catch (SQLException e) { e.printStackTrace(); }

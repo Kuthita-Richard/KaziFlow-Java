@@ -222,7 +222,7 @@ public final class CustomRecordService {
             ps.setInt(i, Math.max(1, Math.min(limit, 20000)));
             ResultSet rs = ps.executeQuery();
             List<Object[]> rows = new ArrayList<>();
-            while (rs.next()) rows.add(new Object[]{rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4)});
+            while (rs.next()) rows.add(new Object[]{rs.getLong(1), rs.getString(2), com.kaziflow.utils.DbTime.display(rs.getString(3)), com.kaziflow.utils.DbTime.display(rs.getString(4))});
             ViewContext vc = new ViewContext(defs.listFields(entityId, false));
             for (Object[] r : rows) out.add(view(c, (long) r[0], entityId, (String) r[1], (String) r[2], (String) r[3], vc));
         } catch (SQLException e) { e.printStackTrace(); }
@@ -352,7 +352,7 @@ public final class CustomRecordService {
         try (PreparedStatement ps = c.prepareStatement("SELECT entity_id, data, created_at, updated_at FROM custom_records WHERE id = ? AND deleted_at IS NULL")) {
             ps.setLong(1, id);
             ResultSet rs = ps.executeQuery();
-            return rs.next() ? new Object[]{rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4)} : null;
+            return rs.next() ? new Object[]{rs.getInt(1), rs.getString(2), com.kaziflow.utils.DbTime.display(rs.getString(3)), com.kaziflow.utils.DbTime.display(rs.getString(4))} : null;
         }
     }
 

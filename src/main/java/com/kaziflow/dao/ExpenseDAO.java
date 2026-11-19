@@ -61,7 +61,7 @@ public class ExpenseDAO {
 
     public double getMonthTotal() {
         try (Connection conn = getConn(); Statement s = conn.createStatement()) {
-            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(amount),0) FROM expenses WHERE strftime('%Y-%m', expense_date) = strftime('%Y-%m', 'now')");
+            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(amount),0) FROM expenses WHERE strftime('%Y-%m', expense_date) = strftime('%Y-%m', 'now','localtime')");
             if (rs.next()) return rs.getDouble(1);
         } catch (SQLException e) { e.printStackTrace(); }
         return 0;

@@ -148,7 +148,7 @@ public class DeniDAO {
                     rs.getString("status"),
                     rs.getString("due_date") != null ? rs.getString("due_date") : "—",
                     rs.getString("days_ago") + " days ago",
-                    rs.getString("updated_at")
+                    com.kaziflow.utils.DbTime.display(rs.getString("updated_at"))
                 });
             }
         } catch (Exception e) { e.printStackTrace(); }
@@ -182,7 +182,7 @@ public class DeniDAO {
                     rs.getString("status"),
                     rs.getString("due_date") != null ? rs.getString("due_date") : "—",
                     rs.getString("days_ago") + " days ago",
-                    rs.getString("updated_at")
+                    com.kaziflow.utils.DbTime.display(rs.getString("updated_at"))
                 });
             }
         } catch (Exception e) { e.printStackTrace(); }
@@ -199,7 +199,7 @@ public class DeniDAO {
                 list.add(new String[]{
                     String.format("%.2f", rs.getDouble("amount")),
                     rs.getString("note") != null ? rs.getString("note") : "—",
-                    rs.getString("paid_at")
+                    com.kaziflow.utils.DbTime.display(rs.getString("paid_at"))
                 });
             }
         } catch (Exception e) { e.printStackTrace(); }
@@ -221,7 +221,7 @@ public class DeniDAO {
         try (Connection c = conn(); Statement s = c.createStatement()) {
             ResultSet rs = s.executeQuery(
                 "SELECT COUNT(*) FROM deni_entries WHERE status != 'paid' " +
-                "AND due_date IS NOT NULL AND due_date < date('now')");
+                "AND due_date IS NOT NULL AND due_date < date('now','localtime')");
             if (rs.next()) return rs.getInt(1);
         } catch (Exception e) { e.printStackTrace(); }
         return 0;

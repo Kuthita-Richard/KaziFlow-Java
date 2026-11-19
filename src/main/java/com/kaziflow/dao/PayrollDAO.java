@@ -312,7 +312,7 @@ public class PayrollDAO {
                     String.format("%.2f", rs.getDouble("total_net")),
                     String.format("%.2f", rs.getDouble("total_paye")),
                     rs.getString("status"),
-                    rs.getString("created_at")
+                    com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
                 });
             }
         } catch (Exception e) { e.printStackTrace(); }

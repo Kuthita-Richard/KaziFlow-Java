@@ -176,13 +176,13 @@ public final class DemoDataService {
         }
         try (PreparedStatement ps = c.prepareStatement(
                 "INSERT INTO transactions (reference, description, account_id, transaction_type, category, amount, payment_method, transaction_date, created_by) "
-              + "SELECT ?,?,(SELECT id FROM accounts WHERE id = ?),?,?,?,?,date('now', ?),(SELECT MIN(id) FROM users) "
+              + "SELECT ?,?,(SELECT id FROM accounts WHERE id = ?),?,?,?,?,date('now','localtime',?),(SELECT MIN(id) FROM users) "
               + "WHERE NOT EXISTS (SELECT 1 FROM transactions WHERE reference = ? AND description = ?)")) {
             for (Object[] r : TRANSACTIONS) { bind(ps, r, 0, 1, 2, 3, 4, 5, 6, 7, 0, 1); t += ps.executeUpdate(); }
         }
         try (PreparedStatement ps = c.prepareStatement(
                 "INSERT INTO expenses (description, category, amount, payment_method, expense_date, created_by) "
-              + "SELECT ?,?,?,?,date('now', ?),(SELECT MIN(id) FROM users) "
+              + "SELECT ?,?,?,?,date('now','localtime',?),(SELECT MIN(id) FROM users) "
               + "WHERE NOT EXISTS (SELECT 1 FROM expenses WHERE description = ? AND category = ? AND amount = ?)")) {
             for (Object[] r : EXPENSES) { bind(ps, r, 0, 1, 2, 3, 4, 0, 1, 2); x += ps.executeUpdate(); }
         }

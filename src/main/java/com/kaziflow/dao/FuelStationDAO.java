@@ -86,7 +86,7 @@ public class FuelStationDAO {
             ResultSet rs = s.executeQuery("SELECT id,fuel_type,price_per_litre,updated_at FROM fuel_prices ORDER BY fuel_type");
             while (rs.next()) list.add(new String[]{
                 String.valueOf(rs.getInt("id")), rs.getString("fuel_type"),
-                String.format("%.2f",rs.getDouble("price_per_litre")), rs.getString("updated_at")
+                String.format("%.2f",rs.getDouble("price_per_litre")), com.kaziflow.utils.DbTime.display(rs.getString("updated_at"))
             });
         } catch (Exception e) { e.printStackTrace(); }
         return list;
@@ -177,7 +177,7 @@ public class FuelStationDAO {
             ResultSet rs = s.executeQuery("""
                 SELECT id,pump_no,fuel_type,litres,price_per_litre,amount,
                        payment_method,vehicle_no,customer_name,created_at
-                FROM fuel_sales WHERE DATE(created_at)=DATE('now')
+                FROM fuel_sales WHERE DATE(created_at,'localtime')=DATE('now','localtime')
                 ORDER BY created_at DESC""");
             while (rs.next()) list.add(new String[]{
                 String.valueOf(rs.getInt("id")), rs.getString("pump_no"),
@@ -187,7 +187,7 @@ public class FuelStationDAO {
                 rs.getString("payment_method"),
                 rs.getString("vehicle_no")!=null?rs.getString("vehicle_no"):"—",
                 rs.getString("customer_name")!=null?rs.getString("customer_name"):"Walk-in",
-                rs.getString("created_at")
+                com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
             });
         } catch (Exception e) { e.printStackTrace(); }
         return list;
@@ -206,14 +206,14 @@ public class FuelStationDAO {
 
     public double getTodayRevenue() {
         try (Connection c = conn(); Statement s = c.createStatement()) {
-            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(amount),0) FROM fuel_sales WHERE DATE(created_at)=DATE('now')");
+            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(amount),0) FROM fuel_sales WHERE DATE(created_at,'localtime')=DATE('now','localtime')");
             return rs.next() ? rs.getDouble(1) : 0;
         } catch (Exception e) { return 0; }
     }
 
     public double getTodayLitres() {
         try (Connection c = conn(); Statement s = c.createStatement()) {
-            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(litres),0) FROM fuel_sales WHERE DATE(created_at)=DATE('now')");
+            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(litres),0) FROM fuel_sales WHERE DATE(created_at,'localtime')=DATE('now','localtime')");
             return rs.next() ? rs.getDouble(1) : 0;
         } catch (Exception e) { return 0; }
     }

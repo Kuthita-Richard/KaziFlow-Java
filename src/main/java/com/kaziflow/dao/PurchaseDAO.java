@@ -192,7 +192,7 @@ public class PurchaseDAO {
         p.setNotes(rs.getString("notes"));
         try {
             String ts = rs.getString("created_at");
-            if (ts != null) p.setCreatedAt(java.time.LocalDateTime.parse(ts.replace(" ", "T")));
+            if (ts != null) p.setCreatedAt(com.kaziflow.utils.DbTime.fromUtc(ts));      // stored in UTC, shown in local time
         } catch (Exception ignored) {}
         return p;
     }
@@ -208,7 +208,7 @@ public class PurchaseDAO {
     /** Orders created in the current calendar month. */
     public int getMonthOrderCount() {
         try (Connection conn = getConn(); Statement s = conn.createStatement()) {
-            ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM purchases WHERE strftime('%Y-%m', created_at) = strftime('%Y-%m', 'now', 'localtime')");
+            ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM purchases WHERE strftime('%Y-%m', created_at,'localtime') = strftime('%Y-%m', 'now', 'localtime')");
             if (rs.next()) return rs.getInt(1);
         } catch (SQLException e) { e.printStackTrace(); }
         return 0;

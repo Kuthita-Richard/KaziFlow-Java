@@ -103,7 +103,7 @@ public class LaundryDAO {
                 rs.getString("due_date")!=null?rs.getString("due_date"):"—",
                 String.format("%.2f",rs.getDouble("total_amount")),
                 String.format("%.2f",rs.getDouble("deposit_paid")),
-                rs.getString("created_at")
+                com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
             });
         } catch (Exception e) { e.printStackTrace(); }
         return list;

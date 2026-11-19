@@ -168,8 +168,8 @@ public class AppointmentDAO {
         List<String[]> list = new ArrayList<>();
         String sql = "SELECT id,appointment_no,customer_name,customer_phone," +
             "provider_name,type_name,appointment_date,start_time,status,total_amount " +
-            "FROM appointments WHERE appointment_date>=date('now') " +
-            "AND appointment_date<=date('now','+" + days + " days') " +
+            "FROM appointments WHERE appointment_date>=date('now','localtime') " +
+            "AND appointment_date<=date('now','localtime','+" + days + " days') " +
             "AND status NOT IN ('cancelled','no_show') " +
             "ORDER BY appointment_date ASC, start_time ASC LIMIT 100";
         try (Connection c = conn(); Statement s = c.createStatement()) {
@@ -210,7 +210,7 @@ public class AppointmentDAO {
     public int getTodayCount() {
         try (Connection c = conn(); Statement s = c.createStatement()) {
             ResultSet rs = s.executeQuery(
-                "SELECT COUNT(*) FROM appointments WHERE appointment_date=date('now') AND status NOT IN ('cancelled','no_show')");
+                "SELECT COUNT(*) FROM appointments WHERE appointment_date=date('now','localtime') AND status NOT IN ('cancelled','no_show')");
             return rs.next() ? rs.getInt(1) : 0;
         } catch (Exception e) { return 0; }
     }
@@ -218,7 +218,7 @@ public class AppointmentDAO {
     public int getUpcomingCount() {
         try (Connection c = conn(); Statement s = c.createStatement()) {
             ResultSet rs = s.executeQuery(
-                "SELECT COUNT(*) FROM appointments WHERE appointment_date>=date('now') AND status IN ('scheduled','confirmed')");
+                "SELECT COUNT(*) FROM appointments WHERE appointment_date>=date('now','localtime') AND status IN ('scheduled','confirmed')");
             return rs.next() ? rs.getInt(1) : 0;
         } catch (Exception e) { return 0; }
     }

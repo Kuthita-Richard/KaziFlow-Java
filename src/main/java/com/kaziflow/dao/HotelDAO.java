@@ -55,7 +55,7 @@ public class HotelDAO {
                     reservation_id INTEGER NOT NULL REFERENCES hotel_reservations(id) ON DELETE CASCADE,
                     description TEXT NOT NULL,
                     amount REAL NOT NULL,
-                    folio_date DATE DEFAULT (date('now')),
+                    folio_date DATE DEFAULT (date('now','localtime')),
                     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
                 )""");
             // Seed rooms if empty
@@ -238,7 +238,7 @@ public class HotelDAO {
 
     public double getTodayRevenue() {
         try (Connection c = conn(); Statement s = c.createStatement()) {
-            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(grand_total),0) FROM hotel_reservations WHERE status='checked_out' AND DATE(created_at)=DATE('now')");
+            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(grand_total),0) FROM hotel_reservations WHERE status='checked_out' AND DATE(created_at,'localtime')=DATE('now','localtime')");
             return rs.next() ? rs.getDouble(1) : 0;
         } catch (Exception e) { return 0; }
     }

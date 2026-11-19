@@ -67,7 +67,7 @@ public class BranchDAO {
                     String.format("%.0f", rs.getDouble("quantity")),
                     rs.getString("status"),
                     rs.getString("notes") != null ? rs.getString("notes") : "—",
-                    rs.getString("created_at")
+                    com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
                 });
             }
         } catch (Exception e) { e.printStackTrace(); }

@@ -114,7 +114,7 @@ public class QuotationDAO {
         String sql = """
             SELECT id, quote_number, customer_name, customer_phone,
                    total, status, valid_days, created_at,
-                   date(created_at, '+' || valid_days || ' days') AS expiry_date
+                   date(created_at,'localtime', '+' || valid_days || ' days') AS expiry_date
             FROM quotations ORDER BY created_at DESC LIMIT 100
         """;
         try (Connection c = conn(); Statement s = c.createStatement()) {
@@ -128,7 +128,7 @@ public class QuotationDAO {
                     String.format("%.2f", rs.getDouble("total")),
                     rs.getString("status"),
                     rs.getString("expiry_date"),
-                    rs.getString("created_at")
+                    com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
                 });
             }
         } catch (Exception e) { e.printStackTrace(); }
@@ -174,7 +174,7 @@ public class QuotationDAO {
                     rs.getString("status"),
                     rs.getString("notes") != null ? rs.getString("notes") : "",
                     String.valueOf(rs.getInt("valid_days")),
-                    rs.getString("created_at")
+                    com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
                 };
             }
         } catch (Exception e) { e.printStackTrace(); }

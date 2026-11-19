@@ -52,11 +52,11 @@ public class SchoolCanteenDAO {
         List<String[]> list=new ArrayList<>();
         try (Connection c=conn(); PreparedStatement ps=c.prepareStatement("SELECT type,amount,description,balance_after,created_at FROM canteen_transactions WHERE account_id=? ORDER BY created_at DESC LIMIT 20")) {
             ps.setInt(1,accountId); ResultSet rs=ps.executeQuery();
-            while(rs.next()) list.add(new String[]{rs.getString("type"),String.format("%.2f",rs.getDouble("amount")),rs.getString("description")!=null?rs.getString("description"):"—",String.format("%.2f",rs.getDouble("balance_after")),rs.getString("created_at")});
+            while(rs.next()) list.add(new String[]{rs.getString("type"),String.format("%.2f",rs.getDouble("amount")),rs.getString("description")!=null?rs.getString("description"):"—",String.format("%.2f",rs.getDouble("balance_after")),com.kaziflow.utils.DbTime.display(rs.getString("created_at"))});
         } catch (Exception e) { e.printStackTrace(); }
         return list;
     }
     public int getTotalAccounts() { try(Connection c=conn();Statement s=c.createStatement()){ResultSet rs=s.executeQuery("SELECT COUNT(*) FROM canteen_accounts WHERE status='active'");return rs.next()?rs.getInt(1):0;}catch(Exception e){return 0;} }
     public double getTotalBalance() { try(Connection c=conn();Statement s=c.createStatement()){ResultSet rs=s.executeQuery("SELECT COALESCE(SUM(balance),0) FROM canteen_accounts WHERE status='active'");return rs.next()?rs.getDouble(1):0;}catch(Exception e){return 0;} }
-    public double getTodaySales() { try(Connection c=conn();Statement s=c.createStatement()){ResultSet rs=s.executeQuery("SELECT COALESCE(SUM(amount),0) FROM canteen_transactions WHERE type='purchase' AND DATE(created_at)=DATE('now')");return rs.next()?rs.getDouble(1):0;}catch(Exception e){return 0;} }
+    public double getTodaySales() { try(Connection c=conn();Statement s=c.createStatement()){ResultSet rs=s.executeQuery("SELECT COALESCE(SUM(amount),0) FROM canteen_transactions WHERE type='purchase' AND DATE(created_at,'localtime')=DATE('now','localtime')");return rs.next()?rs.getDouble(1):0;}catch(Exception e){return 0;} }
 }

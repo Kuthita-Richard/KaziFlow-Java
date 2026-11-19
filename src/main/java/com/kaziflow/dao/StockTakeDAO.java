@@ -172,7 +172,7 @@ public class StockTakeDAO {
             while (rs.next()) {
                 list.add(new String[]{
                     String.valueOf(rs.getInt("id")), rs.getString("reference"), rs.getString("status"),
-                    rs.getString("created_at"), rs.getString("completed_at"), String.valueOf(rs.getInt("item_count"))
+                    com.kaziflow.utils.DbTime.display(rs.getString("created_at")), com.kaziflow.utils.DbTime.display(rs.getString("completed_at")), String.valueOf(rs.getInt("item_count"))
                 });
             }
         } catch (SQLException e) { e.printStackTrace(); }

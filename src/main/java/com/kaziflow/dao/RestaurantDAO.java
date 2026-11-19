@@ -314,7 +314,7 @@ public class RestaurantDAO {
                     rs.getString("waiter_name") != null ? rs.getString("waiter_name") : "—",
                     rs.getString("status"),
                     String.format("%.2f", rs.getDouble("total")),
-                    rs.getString("created_at")
+                    com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
                 });
             }
         } catch (Exception e) { e.printStackTrace(); }
@@ -359,7 +359,7 @@ public class RestaurantDAO {
 
     public double getTodayRevenue() {
         try (Connection c = conn(); Statement s = c.createStatement()) {
-            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(total),0) FROM restaurant_orders WHERE DATE(created_at)=DATE('now') AND status='paid'");
+            ResultSet rs = s.executeQuery("SELECT COALESCE(SUM(total),0) FROM restaurant_orders WHERE DATE(created_at,'localtime')=DATE('now','localtime') AND status='paid'");
             return rs.next() ? rs.getDouble(1) : 0;
         } catch (Exception e) { return 0; }
     }

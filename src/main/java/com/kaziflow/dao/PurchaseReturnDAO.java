@@ -124,7 +124,7 @@ public class PurchaseReturnDAO {
                     String.format("%.2f", rs.getDouble("total_credit")),
                     rs.getString("reason") != null ? rs.getString("reason") : "—",
                     rs.getString("status"),
-                    rs.getString("created_at")
+                    com.kaziflow.utils.DbTime.display(rs.getString("created_at"))
                 });
             }
         } catch (Exception e) { e.printStackTrace(); }
@@ -135,7 +135,7 @@ public class PurchaseReturnDAO {
         try (Connection c = conn(); Statement s = c.createStatement()) {
             ResultSet rs = s.executeQuery(
                 "SELECT COALESCE(SUM(total_credit),0) FROM purchase_returns " +
-                "WHERE strftime('%Y-%m',created_at)=strftime('%Y-%m','now')");
+                "WHERE strftime('%Y-%m',created_at,'localtime')=strftime('%Y-%m','now','localtime')");
             if (rs.next()) return rs.getDouble(1);
         } catch (Exception e) { e.printStackTrace(); }
         return 0;

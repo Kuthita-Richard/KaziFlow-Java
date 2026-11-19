@@ -136,7 +136,7 @@ public class ETIMSService {
         try (Connection conn = DatabaseManager.getInstance().getConnection();
              Statement s = conn.createStatement()) {
             ResultSet rs = s.executeQuery(
-                "SELECT COUNT(*) FROM etims_serials WHERE DATE(created_at)=DATE('now')");
+                "SELECT COUNT(*) FROM etims_serials WHERE DATE(created_at,'localtime')=DATE('now','localtime')");
             if (rs.next()) return rs.getInt(1);
         } catch (Exception e) { e.printStackTrace(); }
         return 0;

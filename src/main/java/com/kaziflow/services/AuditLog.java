@@ -230,7 +230,7 @@ public class AuditLog {
         try (Connection conn = DatabaseManager.getInstance().getConnection();
              Statement stmt = conn.createStatement()) {
             ResultSet rs = stmt.executeQuery(
-                "SELECT COUNT(*) FROM audit_log WHERE DATE(created_at) = DATE('now')");
+                "SELECT COUNT(*) FROM audit_log WHERE DATE(created_at) = DATE('now','localtime')");
             if (rs.next()) return rs.getInt(1);
         } catch (Exception e) { e.printStackTrace(); }
         return 0;

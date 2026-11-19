@@ -23,18 +23,18 @@ public final class Drills {
     public static Drill sales(DateRange r) {
         return new Drill("Sales", limit -> run("Sales", List.of("Sale", "Date", "Customer", "Paid with", "Before VAT", "Discount (no VAT)", "VAT", "Delivery", "Total", "Cashier"),
             List.of(Fmt.TEXT, Fmt.DATE, Fmt.TEXT, Fmt.TEXT, Fmt.MONEY, Fmt.MONEY, Fmt.MONEY, Fmt.MONEY, Fmt.MONEY, Fmt.TEXT),
-            "SELECT s.sale_number, strftime('%Y-%m-%d %H:%M', s.created_at), COALESCE(s.customer_name,''), COALESCE(pm.label, s.payment_method), s.subtotal, " + DISCOUNT_EX_VAT
+            "SELECT s.sale_number, strftime('%Y-%m-%d %H:%M', s.created_at,'localtime'), COALESCE(s.customer_name,''), COALESCE(pm.label, s.payment_method), s.subtotal, " + DISCOUNT_EX_VAT
           + ", s.vat_amount, COALESCE(s.delivery_charge,0), s.total_amount, COALESCE(u.name,'') FROM sales s LEFT JOIN users u ON u.id = s.served_by "
-          + "LEFT JOIN payment_methods pm ON pm.code = s.payment_method WHERE s.status = 'completed'" + r.whereClause("s.created_at") + " ORDER BY s.created_at DESC, s.id DESC",
+          + "LEFT JOIN payment_methods pm ON pm.code = s.payment_method WHERE s.status = 'completed'" + r.whereClauseUtc("s.created_at") + " ORDER BY s.created_at DESC, s.id DESC",
             ps -> r.bind(ps, 1), limit));
     }
 
     public static Drill lines(DateRange r) {
         return new Drill("Sold items", limit -> run("Sold items", List.of("Sale", "Date", "Product", "Quantity", "Unit price", "Line total", "Unit cost", "Cost", "Profit"),
             List.of(Fmt.TEXT, Fmt.DATE, Fmt.TEXT, Fmt.QTY, Fmt.MONEY, Fmt.MONEY, Fmt.MONEY, Fmt.MONEY, Fmt.MONEY),
-            "SELECT s.sale_number, strftime('%Y-%m-%d %H:%M', s.created_at), si.product_name, si.quantity, si.unit_price, si.line_total, si.cost_price, "
+            "SELECT s.sale_number, strftime('%Y-%m-%d %H:%M', s.created_at,'localtime'), si.product_name, si.quantity, si.unit_price, si.line_total, si.cost_price, "
           + "si.quantity * si.cost_price, si.line_total - si.quantity * si.cost_price FROM sale_items si JOIN sales s ON s.id = si.sale_id "
-          + "WHERE s.status = 'completed'" + r.whereClause("s.created_at") + " ORDER BY s.created_at DESC, s.id DESC, si.id",
+          + "WHERE s.status = 'completed'" + r.whereClauseUtc("s.created_at") + " ORDER BY s.created_at DESC, s.id DESC, si.id",
             ps -> r.bind(ps, 1), limit));
     }
 
@@ -42,8 +42,8 @@ public final class Drills {
     public static Drill linesWithoutCost(DateRange r) {
         return new Drill("Sold items without a cost price", limit -> run("Sold items without a cost price", List.of("Sale", "Date", "Product", "Quantity", "Unit price", "Line total"),
             List.of(Fmt.TEXT, Fmt.DATE, Fmt.TEXT, Fmt.QTY, Fmt.MONEY, Fmt.MONEY),
-            "SELECT s.sale_number, strftime('%Y-%m-%d %H:%M', s.created_at), si.product_name, si.quantity, si.unit_price, si.line_total FROM sale_items si JOIN sales s ON s.id = si.sale_id "
-          + "WHERE s.status = 'completed' AND (si.cost_price IS NULL OR si.cost_price <= 0)" + r.whereClause("s.created_at") + " ORDER BY s.created_at DESC, s.id DESC, si.id",
+            "SELECT s.sale_number, strftime('%Y-%m-%d %H:%M', s.created_at,'localtime'), si.product_name, si.quantity, si.unit_price, si.line_total FROM sale_items si JOIN sales s ON s.id = si.sale_id "
+          + "WHERE s.status = 'completed' AND (si.cost_price IS NULL OR si.cost_price <= 0)" + r.whereClauseUtc("s.created_at") + " ORDER BY s.created_at DESC, s.id DESC, si.id",
             ps -> r.bind(ps, 1), limit));
     }
 
@@ -51,24 +51,24 @@ public final class Drills {
     public static Drill salesWithoutLines(DateRange r) {
         return new Drill("Sales without item lines", limit -> run("Sales without item lines", List.of("Sale", "Date", "Customer", "Before VAT", "Total", "Cashier"),
             List.of(Fmt.TEXT, Fmt.DATE, Fmt.TEXT, Fmt.MONEY, Fmt.MONEY, Fmt.TEXT),
-            "SELECT s.sale_number, strftime('%Y-%m-%d %H:%M', s.created_at), COALESCE(s.customer_name,''), s.subtotal, s.total_amount, COALESCE(u.name,'') FROM sales s LEFT JOIN users u ON u.id = s.served_by "
-          + "WHERE s.status = 'completed' AND NOT EXISTS (SELECT 1 FROM sale_items si WHERE si.sale_id = s.id)" + r.whereClause("s.created_at") + " ORDER BY s.created_at DESC, s.id DESC",
+            "SELECT s.sale_number, strftime('%Y-%m-%d %H:%M', s.created_at,'localtime'), COALESCE(s.customer_name,''), s.subtotal, s.total_amount, COALESCE(u.name,'') FROM sales s LEFT JOIN users u ON u.id = s.served_by "
+          + "WHERE s.status = 'completed' AND NOT EXISTS (SELECT 1 FROM sale_items si WHERE si.sale_id = s.id)" + r.whereClauseUtc("s.created_at") + " ORDER BY s.created_at DESC, s.id DESC",
             ps -> r.bind(ps, 1), limit));
     }
 
     public static Drill returns(DateRange r) {
         return new Drill("Refunds", limit -> run("Refunds", List.of("Return", "Date", "Sale", "Product", "Quantity", "Refund", "Reason", "Processed by"),
             List.of(Fmt.TEXT, Fmt.DATE, Fmt.TEXT, Fmt.TEXT, Fmt.QTY, Fmt.MONEY, Fmt.TEXT, Fmt.TEXT),
-            "SELECT r.return_number, strftime('%Y-%m-%d %H:%M', r.created_at), r.sale_number, r.product_name, r.quantity, r.refund_amount, COALESCE(r.reason,''), COALESCE(u.name,'') "
-          + "FROM sale_returns r LEFT JOIN users u ON u.id = r.processed_by WHERE 1=1" + r.whereClause("r.created_at") + " ORDER BY r.created_at DESC, r.id DESC",
+            "SELECT r.return_number, strftime('%Y-%m-%d %H:%M', r.created_at,'localtime'), r.sale_number, r.product_name, r.quantity, r.refund_amount, COALESCE(r.reason,''), COALESCE(u.name,'') "
+          + "FROM sale_returns r LEFT JOIN users u ON u.id = r.processed_by WHERE 1=1" + r.whereClauseUtc("r.created_at") + " ORDER BY r.created_at DESC, r.id DESC",
             ps -> r.bind(ps, 1), limit));
     }
 
     public static Drill discounts(DateRange r) {
         return new Drill("Discounts given", limit -> run("Discounts given", List.of("Sale", "Date", "Customer", "Discount (no VAT)", "Sale total", "Cashier"),
             List.of(Fmt.TEXT, Fmt.DATE, Fmt.TEXT, Fmt.MONEY, Fmt.MONEY, Fmt.TEXT),
-            "SELECT s.sale_number, strftime('%Y-%m-%d %H:%M', s.created_at), COALESCE(s.customer_name,''), " + DISCOUNT_EX_VAT + ", s.total_amount, COALESCE(u.name,'') "
-          + "FROM sales s LEFT JOIN users u ON u.id = s.served_by WHERE s.status = 'completed' AND COALESCE(s.discount_amount,0) > 0" + r.whereClause("s.created_at")
+            "SELECT s.sale_number, strftime('%Y-%m-%d %H:%M', s.created_at,'localtime'), COALESCE(s.customer_name,''), " + DISCOUNT_EX_VAT + ", s.total_amount, COALESCE(u.name,'') "
+          + "FROM sales s LEFT JOIN users u ON u.id = s.served_by WHERE s.status = 'completed' AND COALESCE(s.discount_amount,0) > 0" + r.whereClauseUtc("s.created_at")
           + " ORDER BY s.created_at DESC, s.id DESC", ps -> r.bind(ps, 1), limit));
     }
 

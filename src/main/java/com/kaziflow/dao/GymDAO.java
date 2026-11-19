@@ -127,8 +127,8 @@ public class GymDAO {
     public boolean renew(int memberId, int planId, String planName, int durationDays) {
         try (Connection c = conn(); PreparedStatement ps = c.prepareStatement("""
             UPDATE memberships SET plan_id=?,plan_name=?,
-            start_date=date('now'),
-            end_date=date('now','+'||?||' days'),
+            start_date=date('now','localtime'),
+            end_date=date('now','localtime','+'||?||' days'),
             status='active' WHERE id=?""")) {
             ps.setInt(1,planId); ps.setString(2,planName);
             ps.setInt(3,durationDays); ps.setInt(4,memberId);
@@ -151,7 +151,7 @@ public class GymDAO {
             ResultSet rs = s.executeQuery("""
                 SELECT id, member_no, first_name||' '||last_name AS name,
                        phone, plan_name, start_date, end_date, status,
-                       CAST(julianday(end_date)-julianday('now') AS INTEGER) AS days_left
+                       CAST(julianday(end_date)-julianday(date('now','localtime')) AS INTEGER) AS days_left
                 FROM memberships """ + where + " ORDER BY end_date ASC LIMIT 200");
             while (rs.next()) list.add(new String[]{
                 String.valueOf(rs.getInt("id")), rs.getString("member_no"),
@@ -171,7 +171,7 @@ public class GymDAO {
         try (Connection c = conn(); PreparedStatement ps = c.prepareStatement("""
             SELECT id,member_no,first_name||' '||last_name AS name,phone,plan_name,
                    start_date,end_date,status,
-                   CAST(julianday(end_date)-julianday('now') AS INTEGER) AS days_left
+                   CAST(julianday(end_date)-julianday(date('now','localtime')) AS INTEGER) AS days_left
             FROM memberships WHERE first_name LIKE ? OR last_name LIKE ? OR member_no LIKE ? OR phone LIKE ?
             ORDER BY end_date ASC LIMIT 50""")) {
             ps.setString(1,q); ps.setString(2,q); ps.setString(3,q); ps.setString(4,q);
@@ -201,12 +201,12 @@ public class GymDAO {
             ResultSet rs = s.executeQuery("""
                 SELECT g.id, m.member_no, g.member_name, m.plan_name, g.checkin_time
                 FROM gym_checkins g JOIN memberships m ON m.id=g.membership_id
-                WHERE DATE(g.checkin_time)=DATE('now') ORDER BY g.checkin_time DESC""");
+                WHERE DATE(g.checkin_time,'localtime')=DATE('now','localtime') ORDER BY g.checkin_time DESC""");
             while (rs.next()) list.add(new String[]{
                 String.valueOf(rs.getInt("id")), rs.getString("member_no"),
                 rs.getString("member_name"),
                 rs.getString("plan_name") != null ? rs.getString("plan_name") : "—",
-                rs.getString("checkin_time")
+                com.kaziflow.utils.DbTime.display(rs.getString("checkin_time"))
             });
         } catch (Exception e) { e.printStackTrace(); }
         return list;
@@ -216,7 +216,7 @@ public class GymDAO {
 
     public int getActiveCount() {
         try (Connection c = conn(); Statement s = c.createStatement()) {
-            ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM memberships WHERE status='active' AND end_date>=date('now')");
+            ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM memberships WHERE status='active' AND end_date>=date('now','localtime')");
             return rs.next() ? rs.getInt(1) : 0;
         } catch (Exception e) { return 0; }
     }
@@ -224,21 +224,21 @@ public class GymDAO {
     public int getExpiringCount(int days) {
         try (Connection c = conn(); Statement s = c.createStatement()) {
             ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM memberships WHERE status='active' " +
-                "AND end_date>=date('now') AND end_date<=date('now','+" + days + " days')");
+                "AND end_date>=date('now','localtime') AND end_date<=date('now','localtime','+" + days + " days')");
             return rs.next() ? rs.getInt(1) : 0;
         } catch (Exception e) { return 0; }
     }
 
     public int getTodayCheckinCount() {
         try (Connection c = conn(); Statement s = c.createStatement()) {
-            ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM gym_checkins WHERE DATE(checkin_time)=DATE('now')");
+            ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM gym_checkins WHERE DATE(checkin_time,'localtime')=DATE('now','localtime')");
             return rs.next() ? rs.getInt(1) : 0;
         } catch (Exception e) { return 0; }
     }
 
     public void autoExpire() {
         try (Connection c = conn(); Statement s = c.createStatement()) {
-            s.execute("UPDATE memberships SET status='expired' WHERE status='active' AND end_date < date('now')");
+            s.execute("UPDATE memberships SET status='expired' WHERE status='active' AND end_date < date('now','localtime')");
         } catch (Exception e) { e.printStackTrace(); }
     }
 }

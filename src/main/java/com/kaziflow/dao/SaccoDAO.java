@@ -34,7 +34,7 @@ public class SaccoDAO {
                     share_capital REAL NOT NULL DEFAULT 0,
                     total_savings REAL NOT NULL DEFAULT 0,
                     status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','inactive')),
-                    joined_date TEXT DEFAULT (date('now')),
+                    joined_date TEXT DEFAULT (date('now','localtime')),
                     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
                 )
             """);
@@ -58,7 +58,7 @@ public class SaccoDAO {
                     term_months INTEGER NOT NULL,
                     status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected','disbursed','completed')),
                     purpose TEXT,
-                    applied_date TEXT DEFAULT (date('now')),
+                    applied_date TEXT DEFAULT (date('now','localtime')),
                     disbursed_date TEXT,
                     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
                 )
@@ -85,7 +85,7 @@ public class SaccoDAO {
                     based_on_shares REAL NOT NULL,
                     rate_percent REAL NOT NULL,
                     amount REAL NOT NULL,
-                    paid_date TEXT DEFAULT (date('now')),
+                    paid_date TEXT DEFAULT (date('now','localtime')),
                     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
                 )
             """);
@@ -114,7 +114,7 @@ public class SaccoDAO {
                     member_id INTEGER NOT NULL REFERENCES sacco_members(id),
                     cycle_number INTEGER NOT NULL,
                     amount REAL NOT NULL,
-                    paid_date TEXT DEFAULT (date('now'))
+                    paid_date TEXT DEFAULT (date('now','localtime'))
                 )
             """);
         } catch (SQLException e) { e.printStackTrace(); }
@@ -261,7 +261,7 @@ public class SaccoDAO {
             }
 
             try (PreparedStatement ps = c.prepareStatement(
-                    "UPDATE sacco_loans SET status='disbursed', disbursed_date=date('now') WHERE id=?")) {
+                    "UPDATE sacco_loans SET status='disbursed', disbursed_date=date('now','localtime') WHERE id=?")) {
                 ps.setInt(1, loanId);
                 ps.executeUpdate();
             }
@@ -321,7 +321,7 @@ public class SaccoDAO {
             }
             String status = amountPaid >= totalDue ? "paid" : "partial";
             try (PreparedStatement ps = c.prepareStatement(
-                    "UPDATE sacco_loan_repayments SET amount_paid=?, status=?, paid_date=date('now') WHERE id=?")) {
+                    "UPDATE sacco_loan_repayments SET amount_paid=?, status=?, paid_date=date('now','localtime') WHERE id=?")) {
                 ps.setDouble(1, amountPaid); ps.setString(2, status); ps.setInt(3, repaymentId);
                 ps.executeUpdate();
             }
