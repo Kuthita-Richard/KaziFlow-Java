@@ -115,4 +115,27 @@ class TrustGuardTest {
         String receipt = Files.readString(MAIN.resolve("com/kaziflow/services/ReceiptPrinter.java"));
         assertTrue(receipt.contains("getTransmittedSerial"), "receipts may only print a number KRA actually received");
     }
+
+    @Test
+    @DisplayName("date logic never compares with the UTC 'now': it must be 'now','localtime' (a sale at 01:00 in Nairobi is on that day, not yesterday)")
+    void noUtcNowInDateLogic() throws IOException {
+        // SQLite's 'now' is UTC. date('now') / strftime(..., 'now') therefore roll the day and the month over three hours late in Kenya (and a
+        // day early in the Americas). The time-zone check (TimeZoneCheck, run in several zones) proves the behaviour; this scan keeps the
+        // "now" side from coming back where no test can reach it (the month boundary only differs from UTC for a few hours a month).
+        // datetime('now') as a value being STORED (UTC) and julianday('now') differences are fine and are not matched.
+        java.util.regex.Pattern p = java.util.regex.Pattern.compile("(?i)\\b(date|strftime)\\s*\\(([^()]*'now'[^()]*)\\)");
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        try (java.util.stream.Stream<Path> files = Files.walk(MAIN)) {
+            for (Path f : (Iterable<Path>) files.filter(x -> x.toString().endsWith(".java"))::iterator) {
+                java.util.List<String> lines = Files.readAllLines(f);
+                for (int n = 0; n < lines.size(); n++) {
+                    String t = lines.get(n).trim();
+                    if (t.startsWith("*") || t.startsWith("//") || t.startsWith("/*")) continue;      // a comment quoting the bad pattern is not SQL
+                    java.util.regex.Matcher m = p.matcher(lines.get(n));
+                    while (m.find()) if (!m.group(2).contains("localtime")) bad.add(MAIN.relativize(f) + ":" + (n + 1) + "  " + lines.get(n).trim());
+                }
+            }
+        }
+        assertTrue(bad.isEmpty(), "date/strftime compared with the UTC 'now' (use 'now','localtime'):\n  " + String.join("\n  ", bad));
+    }
 }
