@@ -24,7 +24,7 @@ public class AnalyticsCoreCheck {
     static DateRange range(String a, String b) { return new DateRange(d(a), d(b)); }
     static void sale(String no, String at, double sub, double disc, double vat, double deliv, double total, String pay, String status) throws SQLException {
         sql("INSERT INTO sales (sale_number, subtotal, discount_amount, vat_amount, total_amount, delivery_charge, payment_method, status, served_by, created_at, customer_name) VALUES ('"
-            + no + "'," + sub + "," + disc + "," + vat + "," + total + "," + deliv + ",'" + pay + "','" + status + "',1,'" + at + "','Cust " + no + "')");
+            + no + "'," + sub + "," + disc + "," + vat + "," + total + "," + deliv + ",'" + pay + "','" + status + "',1,'" + com.kaziflow.utils.DbTime.toUtcText(java.time.LocalDateTime.parse(at.replace(' ', 'T'))) + "','Cust " + no + "')");
     }
     static void line(String sale, String sku, String name, double qty, double price, double cost) throws SQLException {
         sql("INSERT INTO sale_items (sale_id, product_id, product_name, quantity, unit_price, cost_price, discount, line_total) VALUES ((SELECT id FROM sales WHERE sale_number='" + sale
@@ -49,7 +49,7 @@ public class AnalyticsCoreCheck {
         sale("A6", "2026-10-15 09:00:00", 1000, 0, 160, 0, 1160, "cash", "completed");            // the previous period
         line("A6", "P1", "P1", 2, 300, 200); line("A6", "P2", "P2", 1, 400, 250);
         sql("INSERT INTO sale_returns (return_number, sale_id, sale_number, product_id, product_name, quantity, unit_price, refund_amount, reason, processed_by, created_at) VALUES "
-          + "('R-1',(SELECT id FROM sales WHERE sale_number='A1'),'A1',(SELECT id FROM products WHERE sku='P1'),'P1',1,300,300,'Faulty',1,'2026-11-12 11:00:00')");
+          + "('R-1',(SELECT id FROM sales WHERE sale_number='A1'),'A1',(SELECT id FROM products WHERE sku='P1'),'P1',1,300,300,'Faulty',1,'" + com.kaziflow.utils.DbTime.toUtcText(java.time.LocalDateTime.of(2026, 11, 12, 11, 0)) + "')");
         sql("INSERT INTO suppliers (code, name) VALUES ('SUP','Acme')");
         sql("INSERT INTO purchases (purchase_number, supplier_id, subtotal, total_amount, amount_paid, balance, status, payment_status, due_date) VALUES "
           + "('PO-A',(SELECT id FROM suppliers WHERE code='SUP'),500,500,0,500,'pending','unpaid','2026-10-01'),('PO-B',(SELECT id FROM suppliers WHERE code='SUP'),400,400,100,300,'pending','partial','2026-12-01'),('PO-C',(SELECT id FROM suppliers WHERE code='SUP'),200,200,200,0,'received','paid','2026-09-01')");
