@@ -36,15 +36,15 @@ public class AttachmentsPanel extends VBox {
     private final Label summary = new Label();
     private final Button addBtn = new Button("+ Attach file…");
     /** How a file is chosen / where a copy goes / whether a delete is confirmed. Replaced by the checks. */
-    Function<Window, File> pickFile = w -> { FileChooser fc = new FileChooser(); fc.setTitle("Attach a file"); return fc.showOpenDialog(w); };
-    Function<Info, File> pickSaveLocation = i -> { FileChooser fc = new FileChooser(); fc.setTitle("Save a copy"); fc.setInitialFileName(i.fileName()); return fc.showSaveDialog(getScene() == null ? null : getScene().getWindow()); };
-    Function<Info, Boolean> confirmDelete = i -> {
+    public Function<Window, File> pickFile = w -> { FileChooser fc = new FileChooser(); fc.setTitle("Attach a file"); return fc.showOpenDialog(w); };
+    public Function<Info, File> pickSaveLocation = i -> { FileChooser fc = new FileChooser(); fc.setTitle("Save a copy"); fc.setInitialFileName(i.fileName()); return fc.showSaveDialog(getScene() == null ? null : getScene().getWindow()); };
+    public Function<Info, Boolean> confirmDelete = i -> {
         Alert a = new Alert(Alert.AlertType.CONFIRMATION, "Delete \"" + i.fileName() + "\"? This cannot be undone.", ButtonType.YES, ButtonType.NO);
         a.setHeaderText(null);
         return a.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
     };
     /** Opens a file with the computer's default program. */
-    Function<Path, String> opener = p -> {
+    public Function<Path, String> opener = p -> {
         try {
             if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) return "This computer cannot open files from here. Use \"Save a copy…\" instead.";
             Desktop.getDesktop().open(p.toFile());
@@ -79,14 +79,14 @@ public class AttachmentsPanel extends VBox {
     // ── actions (what a click does) ─────────────────────────────────────────────────────────────────────────────────
 
     /** @return null when attached, else the reason (also shown in the panel). */
-    String attach(Path file) {
+    public String attach(Path file) {
         Attachments.Result r = Attachments.add(target, entityId, file, null);
         if (!r.ok()) { showMessage(r.error()); return r.error(); }
         refresh(); onChange.run();
         return null;
     }
 
-    String open(Info i) {
+    public String open(Info i) {
         String[] problem = new String[1];
         byte[] b = Attachments.read(i.id(), problem);
         if (b == null) { showMessage(problem[0]); return problem[0]; }
@@ -101,7 +101,7 @@ public class AttachmentsPanel extends VBox {
         } catch (Exception e) { showMessage("The file could not be prepared for opening."); return "io"; }
     }
 
-    String saveCopy(Info i, Path to) {
+    public String saveCopy(Info i, Path to) {
         String[] problem = new String[1];
         byte[] b = Attachments.read(i.id(), problem);
         if (b == null) { showMessage(problem[0]); return problem[0]; }
@@ -109,7 +109,11 @@ public class AttachmentsPanel extends VBox {
         catch (Exception e) { showMessage("The copy could not be saved there."); return "io"; }
     }
 
-    String remove(Info i) {
+    public String remove(Info i) {
+        if (!Attachments.canRemove(target)) {   // ask nothing of a person who may not do it
+            String why = "You do not have permission to delete files from " + target.label.toLowerCase() + " records.";
+            showMessage(why); return why;
+        }
         if (!confirmDelete.apply(i)) return "cancelled";
         String err = Attachments.delete(i.id());
         if (err != null) { showMessage(err); return err; }
