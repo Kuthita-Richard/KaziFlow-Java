@@ -220,6 +220,13 @@ public final class Attachments {
         } catch (SQLException e) { e.printStackTrace(); return "The file could not be deleted."; }
     }
 
+    /** Removes every file of a record that is itself being deleted. Runs on the caller's connection so it commits or rolls back with the record. No permission check: the right to delete the record decides. */
+    public static void removeAllFor(Connection c, Target t, int entityId) throws SQLException {
+        try (PreparedStatement ps = c.prepareStatement("DELETE FROM attachments WHERE target = ? AND entity_id = ?")) {
+            ps.setString(1, t.name()); ps.setInt(2, entityId); ps.executeUpdate();
+        }
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────────────────────────────────────────
 
     static String signatureProblem(String ext, byte[] b) {

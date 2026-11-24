@@ -52,10 +52,15 @@ public class ExpenseDAO {
     }
 
     public boolean delete(int id) {
-        try (Connection conn = getConn();
-             PreparedStatement ps = conn.prepareStatement("DELETE FROM expenses WHERE id=?")) {
-            ps.setInt(1, id);
-            return ps.executeUpdate() > 0;
+        try (Connection conn = getConn()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement ps = conn.prepareStatement("DELETE FROM expenses WHERE id=?")) {
+                ps.setInt(1, id);
+                boolean gone = ps.executeUpdate() > 0;
+                if (gone) com.kaziflow.services.Attachments.removeAllFor(conn, com.kaziflow.services.Attachments.Target.EXPENSE, id);
+                conn.commit();
+                return gone;
+            } catch (SQLException e) { conn.rollback(); throw e; }
         } catch (SQLException e) { e.printStackTrace(); return false; }
     }
 

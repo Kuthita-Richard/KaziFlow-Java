@@ -23,6 +23,7 @@ public class ExpenseView {
     private final ExpenseDAO expenseDAO = new ExpenseDAO();
     private Label monthTotalLabel, totalLabel, topCatLabel, avgLabel;
     private VBox breakdownCard;
+    private java.util.Map<Integer, Integer> fileCounts = new java.util.HashMap<>();
 
     private static final String[] CATEGORIES = {
         "Rent & Utilities", "Payroll & Salaries", "Transport & Logistics",
@@ -180,6 +181,25 @@ public class ExpenseView {
             d.getValue().getExpenseDate() != null ? d.getValue().getExpenseDate().format(DateTimeFormatter.ofPattern("dd MMM yyyy")) : "—"));
         dateCol.setPrefWidth(110);
 
+        TableColumn<Expense,Void> filesCol = new TableColumn<>("FILES"); filesCol.setPrefWidth(80);
+        filesCol.setCellFactory(c -> new TableCell<>() {
+            private final Button b = new Button();
+            {
+                b.setStyle("-fx-background-color: transparent; -fx-text-fill: #2563eb; -fx-cursor: hand; -fx-border-color: transparent;");
+                b.setOnAction(e -> {
+                    Expense exp = getTableView().getItems().get(getIndex());
+                    com.kaziflow.views.AttachmentsPanel.show(com.kaziflow.services.Attachments.Target.EXPENSE, exp.getId(), exp.getDescription(), () -> loadData());
+                });
+            }
+            @Override protected void updateItem(Void v, boolean empty) {
+                super.updateItem(v, empty);
+                if (empty || getIndex() < 0 || getIndex() >= getTableView().getItems().size()) { setGraphic(null); return; }
+                int n = fileCounts.getOrDefault(getTableView().getItems().get(getIndex()).getId(), 0);
+                b.setText(n == 0 ? "📎" : "📎 " + n);
+                setGraphic(b);
+            }
+        });
+
         TableColumn<Expense,Void> actCol = new TableColumn<>(""); actCol.setPrefWidth(50);
         actCol.setCellFactory(c -> new TableCell<>() {
             private final Button delBtn = new Button("🗑");
@@ -196,7 +216,7 @@ public class ExpenseView {
             @Override protected void updateItem(Void v, boolean empty) { super.updateItem(v,empty); setGraphic(empty?null:delBtn); }
         });
 
-        tv.getColumns().addAll(descCol, catCol, amtCol, payCol, rcptCol, dateCol, actCol);
+        tv.getColumns().addAll(descCol, catCol, amtCol, payCol, rcptCol, dateCol, filesCol, actCol);
         tv.setItems(data);
         return tv;
     }
@@ -261,6 +281,7 @@ public class ExpenseView {
 
     private void loadData() {
         List<Expense> expenses = expenseDAO.findAll();
+        fileCounts = com.kaziflow.services.Attachments.counts(com.kaziflow.services.Attachments.Target.EXPENSE, expenses.stream().map(Expense::getId).toList());
         data.setAll(expenses);
         monthTotalLabel.setText(KESFormatter.format(expenseDAO.getMonthTotal()));
         totalLabel.setText(KESFormatter.formatShort(expenseDAO.getTotal()));
