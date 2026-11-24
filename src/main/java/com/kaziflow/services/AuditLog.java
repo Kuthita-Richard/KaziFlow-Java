@@ -56,6 +56,12 @@ public class AuditLog {
         log(action, description, null, null);
     }
 
+    /** Waits (up to 10 s) until every entry queued so far has been written. For tests and before reading the log back. */
+    public static void flush() {
+        try { writer.submit(() -> { }).get(10, java.util.concurrent.TimeUnit.SECONDS); }
+        catch (Exception e) { throw new IllegalStateException("audit log did not drain", e); }
+    }
+
     public static void log(String action, String description, String module, Integer recordId) {
         int userId = 0;
         String userName = "system";
