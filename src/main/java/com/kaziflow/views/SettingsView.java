@@ -166,6 +166,8 @@ public class SettingsView {
             {"▣", "Data Management",      "Manual backups, restore points, and automated backup schedules.", "Last backup: " + com.kaziflow.services.BackupService.getInstance().getLastBackupTime(),  "", "module_backup"},
             {"💳", "Payment Methods",      "The ways customers pay and you pay: names, what each is used for, and which are switched on. Add Airtel Money, a SACCO account, anything you accept.",
                 "Manage →", "#16a34a", "module_pay"},
+            {"📎", "Attached Files",        "How big a file kept with an expense, purchase or employee may be, and which kinds are accepted.",
+                String.format(java.util.Locale.ROOT, "Up to %s MB", com.kaziflow.services.Attachments.maxMegabytes() == Math.floor(com.kaziflow.services.Attachments.maxMegabytes()) ? String.valueOf((long) com.kaziflow.services.Attachments.maxMegabytes()) : String.valueOf(com.kaziflow.services.Attachments.maxMegabytes())), "#2563eb", "module_files"},
             {"🧪", "Demo Company",         "Sample suppliers, employees, products and transactions for trying the system out. Nothing is loaded unless you ask, and it can be removed again.",
                 com.kaziflow.services.DemoDataService.isPresent() ? "Demo data loaded" : "Not loaded",
                 com.kaziflow.services.DemoDataService.isPresent() ? "#d97706" : "", "module_demo"},
@@ -257,6 +259,9 @@ public class SettingsView {
         }
         if (title.equals("Payment Methods")) {
             card.setOnMouseClicked(e -> buildPaymentMethodsDialog().showAndWait());
+        }
+        if (title.equals("Attached Files")) {
+            card.setOnMouseClicked(e -> buildAttachmentSettingsDialog().showAndWait());
         }
         if (title.equals("Data Management")) {
             card.setOnMouseClicked(e -> {
@@ -853,6 +858,32 @@ public class SettingsView {
                 com.kaziflow.utils.SceneManager.getInstance().showMainApp();
             }
         });
+    }
+
+    /** Attached-file limits: maximum size and accepted extensions. Built without being shown so it can be tested. */
+    javafx.scene.control.Dialog<ButtonType> buildAttachmentSettingsDialog() {
+        javafx.scene.control.Dialog<ButtonType> d = new javafx.scene.control.Dialog<>();
+        d.setTitle("Attached Files");
+        d.setHeaderText("Files kept with expenses, purchases and employees.");
+        ButtonType save = new ButtonType("Save", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+        d.getDialogPane().getButtonTypes().addAll(save, ButtonType.CANCEL);
+        javafx.scene.control.TextField mb = new javafx.scene.control.TextField(String.valueOf(com.kaziflow.services.Attachments.maxMegabytes()));
+        mb.setId("att-max-mb");
+        javafx.scene.control.TextField ext = new javafx.scene.control.TextField(String.join(", ", com.kaziflow.services.Attachments.allowedExtensions()));
+        ext.setId("att-allowed");
+        Label err = new Label(); err.setId("att-error"); err.setStyle("-fx-text-fill:#b91c1c;"); err.setWrapText(true); err.setManaged(false); err.setVisible(false);
+        Label never = new Label("Never accepted, whatever is listed: " + String.join(", ", com.kaziflow.services.Attachments.alwaysRefused()) + " (they can run code).");
+        never.setWrapText(true); never.setStyle("-fx-text-fill:#64748b; -fx-font-size:11px;");
+        VBox box = new VBox(8, new Label("Largest file (MB, up to 50)"), mb, new Label("Accepted file types (extensions, separated by commas)"), ext, never, err);
+        box.setPrefWidth(460);
+        d.getDialogPane().setContent(box);
+        ((Button) d.getDialogPane().lookupButton(save)).addEventFilter(javafx.event.ActionEvent.ACTION, ev -> {
+            try {
+                com.kaziflow.services.Attachments.saveSettings(Double.parseDouble(mb.getText().trim().replace(',', '.')), ext.getText());
+            } catch (NumberFormatException ex) { err.setText("The largest size must be a number, for example 5."); err.setManaged(true); err.setVisible(true); ev.consume(); }
+            catch (IllegalArgumentException ex) { err.setText(ex.getMessage()); err.setManaged(true); err.setVisible(true); ev.consume(); }
+        });
+        return d;
     }
 
     /** Payment methods (master data): list, add, edit, switch on/off. Built without being shown so it can be tested. */

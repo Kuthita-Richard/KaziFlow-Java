@@ -28,6 +28,7 @@ public class EmployeesView {
 
     private VBox root;
     private ObservableList<Employee> employeeData = FXCollections.observableArrayList();
+    private final AttachmentsPanel.Counts employeeFiles = AttachmentsPanel.track(employeeData, com.kaziflow.services.Attachments.Target.EMPLOYEE, Employee::getId);
     private final EmployeeDAO employeeDAO = new EmployeeDAO();
     private static final String CARD = "-fx-background-color:white;-fx-background-radius:12;-fx-border-color:#e2e8f0;-fx-border-radius:12;-fx-border-width:1;";
 
@@ -183,13 +184,21 @@ public class EmployeesView {
             }
         }); statusCol.setPrefWidth(80);
 
-        TableColumn<Employee,Void> actCol = new TableColumn<>(""); actCol.setPrefWidth(70);
+        TableColumn<Employee,Void> actCol = new TableColumn<>(""); actCol.setPrefWidth(150);
         actCol.setCellFactory(c->new TableCell<>(){
             private final Button editBtn=new Button("✎ Edit");
-            {editBtn.setStyle("-fx-background-color:white;-fx-border-color:#e2e8f0;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:#475569;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
+            private final Button filesBtn=new Button("📎");
+            private final HBox box = new HBox(6, editBtn, filesBtn);
+            {filesBtn.setStyle("-fx-background-color:white;-fx-border-color:#e2e8f0;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:#2563eb;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
+             filesBtn.setOnAction(e->{ Employee fe = getTableView().getItems().get(getIndex());
+                 AttachmentsPanel.show(com.kaziflow.services.Attachments.Target.EMPLOYEE, fe.getId(), fe.getName(), () -> { employeeFiles.refill(); getTableView().refresh(); }); });
+             editBtn.setStyle("-fx-background-color:white;-fx-border-color:#e2e8f0;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:#475569;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
              editBtn.setOnAction(e->showAddEditDialog(getTableView().getItems().get(getIndex())));
             }
-            @Override protected void updateItem(Void v,boolean empty){super.updateItem(v,empty);setGraphic(empty?null:editBtn);}
+            @Override protected void updateItem(Void v,boolean empty){super.updateItem(v,empty);
+                if (empty || getIndex() < 0 || getIndex() >= getTableView().getItems().size()) { setGraphic(null); return; }
+                filesBtn.setText(AttachmentsPanel.badge(employeeFiles.getOrDefault(getTableView().getItems().get(getIndex()).getId(), 0)));
+                setGraphic(box);}
         });
 
         tv.getColumns().addAll(nameCol,deptCol,posCol,contactCol,salaryCol,statusCol,actCol);

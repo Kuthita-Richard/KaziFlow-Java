@@ -32,6 +32,7 @@ public class PurchasesView {
     private TableView<Supplier> supplierTable;
     // Purchase orders tab
     private ObservableList<Purchase> purchaseData = FXCollections.observableArrayList();
+    private final AttachmentsPanel.Counts purchaseFiles = AttachmentsPanel.track(purchaseData, com.kaziflow.services.Attachments.Target.PURCHASE, Purchase::getId);
     private TableView<Purchase> purchaseTable;
 
     private final SupplierDAO supplierDAO = new SupplierDAO();
@@ -337,13 +338,17 @@ public class PurchasesView {
         }); paymentCol.setPrefWidth(130);
 
         TableColumn<Purchase,Void> actCol = new TableColumn<>("");
-        actCol.setPrefWidth(170);
+        actCol.setPrefWidth(230);
         actCol.setCellFactory(c->new TableCell<>(){
             private final Button viewBtn=new Button("👁 View");
             private final Button receiveBtn=new Button("📥 Receive");
-            private final HBox box = new HBox(6, viewBtn, receiveBtn);
+            private final Button filesBtn=new Button("📎");
+            private final HBox box = new HBox(6, viewBtn, filesBtn, receiveBtn);
             {viewBtn.setStyle("-fx-background-color:white;-fx-border-color:#e2e8f0;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:#475569;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
              viewBtn.setOnAction(e->showPurchaseDetail(getTableView().getItems().get(getIndex())));
+             filesBtn.setStyle("-fx-background-color:white;-fx-border-color:#e2e8f0;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:#2563eb;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
+             filesBtn.setOnAction(e->{ Purchase fp = getTableView().getItems().get(getIndex());
+                 AttachmentsPanel.show(com.kaziflow.services.Attachments.Target.PURCHASE, fp.getId(), fp.getPurchaseNumber(), () -> { purchaseFiles.refill(); getTableView().refresh(); }); });
              receiveBtn.setStyle("-fx-background-color:#16a34a;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:white;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
              receiveBtn.setOnAction(e -> {
                  Purchase p = getTableView().getItems().get(getIndex());
@@ -372,6 +377,7 @@ public class PurchasesView {
                 if (empty) { setGraphic(null); return; }
                 Purchase p = getTableView().getItems().get(getIndex());
                 boolean alreadyReceived = "received".equals(p.getStatus());
+                filesBtn.setText(AttachmentsPanel.badge(purchaseFiles.getOrDefault(p.getId(), 0)));
                 receiveBtn.setVisible(!alreadyReceived);
                 receiveBtn.setManaged(!alreadyReceived);
                 setGraphic(box);

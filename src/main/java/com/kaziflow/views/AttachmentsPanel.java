@@ -166,6 +166,27 @@ public class AttachmentsPanel extends VBox {
     private void hideMessage() { message.setManaged(false); message.setVisible(false); }
     private static String trim(double d) { return d == Math.floor(d) ? String.valueOf((long) d) : String.valueOf(d); }
 
+    /**
+     * A live "files per record" map for a table: refilled (one query) every time {@code items} changes, BEFORE the table that
+     * shows those items repaints (call this before {@code tableView.setItems}). Cells read {@code map.getOrDefault(id, 0)}.
+     */
+    public static <T> Counts track(javafx.collections.ObservableList<T> items, Target target, java.util.function.ToIntFunction<T> idOf) {
+        Counts map = new Counts(() -> Attachments.counts(target, items.stream().map(i -> idOf.applyAsInt(i)).toList()));
+        items.addListener((javafx.collections.ListChangeListener<T>) ch -> map.refill());
+        map.refill();
+        return map;
+    }
+
+    /** Files per record id; {@link #refill()} re-reads them (after a file was added or removed). */
+    public static final class Counts extends java.util.HashMap<Integer, Integer> {
+        private final java.util.function.Supplier<java.util.Map<Integer, Integer>> source;
+        Counts(java.util.function.Supplier<java.util.Map<Integer, Integer>> source) { this.source = source; }
+        public void refill() { clear(); putAll(source.get()); }
+    }
+
+    /** The text of a 📎 button: just the clip for none, the clip and the number otherwise. */
+    public static String badge(int count) { return count <= 0 ? "📎" : "📎 " + count; }
+
     // ── dialog ──────────────────────────────────────────────────────────────────────────────────────────────────
 
     /** A dialog holding the panel; built without being shown so it can be tested. */

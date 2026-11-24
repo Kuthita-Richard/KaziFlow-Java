@@ -60,6 +60,8 @@ public final class Attachments {
     static final Set<String> ALWAYS_REFUSED = Set.of("exe", "bat", "cmd", "com", "scr", "msi", "msp", "js", "jse", "jar", "ps1",
             "psm1", "vbs", "vbe", "wsf", "sh", "dll", "lnk", "reg", "hta", "cpl", "apk", "app", "html", "htm", "svg");
 
+    public static Set<String> alwaysRefused() { return new TreeSet<>(ALWAYS_REFUSED); }
+
     private static final String DDL = "CREATE TABLE IF NOT EXISTS attachments ("
             + "id INTEGER PRIMARY KEY AUTOINCREMENT, target TEXT NOT NULL, entity_id INTEGER NOT NULL, "
             + "file_name TEXT NOT NULL, mime TEXT, size_bytes INTEGER NOT NULL, sha256 TEXT NOT NULL, content TEXT NOT NULL, "
