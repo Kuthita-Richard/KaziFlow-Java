@@ -937,9 +937,9 @@ public class SettingsView {
             }
         };
         save.setOnAction(e -> {
-            double amount;
-            try { amount = Double.parseDouble(min.getText().trim().replace(',', '.')); }
-            catch (NumberFormatException ex) { err.setText("The amount must be a number, for example 10000."); err.setManaged(true); err.setVisible(true); return; }
+            Double parsed = com.kaziflow.utils.Amounts.parse(min.getText());
+            if (parsed == null) { err.setText("The amount must be a number, for example 10000 or 10,000."); err.setManaged(true); err.setVisible(true); return; }
+            double amount = parsed;
             com.kaziflow.services.SpecialPermissions.Definition who = approver.getValue();
             String msg = com.kaziflow.services.Approvals.saveRule(editing[0], subject.getValue(), name.getText(), amount, who == null ? null : who.key(), self.isSelected(), active.isSelected());
             if (msg != null) { err.setText(msg); err.setManaged(true); err.setVisible(true); return; }
@@ -974,9 +974,9 @@ public class SettingsView {
         box.setPrefWidth(460);
         d.getDialogPane().setContent(box);
         ((Button) d.getDialogPane().lookupButton(save)).addEventFilter(javafx.event.ActionEvent.ACTION, ev -> {
-            try {
-                com.kaziflow.services.Attachments.saveSettings(Double.parseDouble(mb.getText().trim().replace(',', '.')), ext.getText());
-            } catch (NumberFormatException ex) { err.setText("The largest size must be a number, for example 5."); err.setManaged(true); err.setVisible(true); ev.consume(); }
+            Double size = com.kaziflow.utils.Amounts.parse(mb.getText());
+            if (size == null) { err.setText("The largest size must be a number, for example 5."); err.setManaged(true); err.setVisible(true); ev.consume(); return; }
+            try { com.kaziflow.services.Attachments.saveSettings(size, ext.getText()); }
             catch (IllegalArgumentException ex) { err.setText(ex.getMessage()); err.setManaged(true); err.setVisible(true); ev.consume(); }
         });
         return d;
