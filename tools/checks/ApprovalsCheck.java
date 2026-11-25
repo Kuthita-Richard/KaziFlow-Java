@@ -52,7 +52,8 @@ public class ApprovalsCheck {
         check("blank name refused", Approvals.saveRule(null, Subject.PURCHASE_RECEIVE, "  ", 100, "approve_purchase_receive", false, true) != null);
         check("81-character name refused", Approvals.saveRule(null, Subject.PURCHASE_RECEIVE, "n".repeat(81), 100, "approve_purchase_receive", false, true) != null);
         check("negative amount refused", Approvals.saveRule(null, Subject.PURCHASE_RECEIVE, "n", -1, "approve_purchase_receive", false, true) != null);
-        check("NaN amount refused", Approvals.saveRule(null, Subject.PURCHASE_RECEIVE, "n", Double.NaN, "approve_purchase_receive", false, true) != null);
+        String nanErr = Approvals.saveRule(null, Subject.PURCHASE_RECEIVE, "n", Double.NaN, "approve_purchase_receive", false, true);
+        check("NaN amount refused by the engine itself (says it must be a number), not by a database constraint", nanErr != null && nanErr.contains("must be a number"));
         check("infinite amount refused", Approvals.saveRule(null, Subject.PURCHASE_RECEIVE, "n", Double.POSITIVE_INFINITY, "approve_purchase_receive", false, true) != null);
         check("amount above 1e12 refused", Approvals.saveRule(null, Subject.PURCHASE_RECEIVE, "n", 2e12, "approve_purchase_receive", false, true) != null);
         check("unknown approver permission refused", Approvals.saveRule(null, Subject.PURCHASE_RECEIVE, "n", 100, "no_such_permission", false, true) != null);
@@ -63,6 +64,7 @@ public class ApprovalsCheck {
         check("a second active rule at the same amount for the same action is refused", Approvals.saveRule(null, Subject.PURCHASE_RECEIVE, "Dup", 10000, "approve_big", false, true) != null);
         check("...but allowed for the same amount on ANOTHER action", Approvals.saveRule(null, Subject.STOCK_COUNT, "Stock counts", 5000, "approve_stock_count", true, true) == null);
         check("...and allowed when the new one is switched off", Approvals.saveRule(null, Subject.PURCHASE_RECEIVE, "Dup off", 10000, "approve_big", false, false) == null);
+        check("add an INACTIVE rule at a lower amount (5,000): it must never apply", Approvals.saveRule(null, Subject.PURCHASE_RECEIVE, "Off at 5k", 5000, "approve_big", false, false) == null);
         int ruleA = one("SELECT id FROM approval_rules WHERE name='Large purchases'"), ruleOff = one("SELECT id FROM approval_rules WHERE name='Dup off'");
         check("editing a rule to its own amount is not a duplicate of itself", Approvals.saveRule(ruleA, Subject.PURCHASE_RECEIVE, "Large purchases", 10000, "approve_purchase_receive", false, true) == null);
         check("switching the off rule ON at the same amount is refused (it would duplicate rule A)", Approvals.saveRule(ruleOff, Subject.PURCHASE_RECEIVE, "Dup off", 10000, "approve_big", false, true) != null);
@@ -74,9 +76,10 @@ public class ApprovalsCheck {
         check("exactly 10,000.00 needs approval (the threshold itself is included)", Approvals.ruleFor(Subject.PURCHASE_RECEIVE, 10000.00).id() == ruleA);
         check("9,999.995 (rounds to 10,000.00) needs approval", Approvals.ruleFor(Subject.PURCHASE_RECEIVE, 9999.995) != null);
         check("0.1+0.2 style float noise cannot move a threshold: 10000.000000000002 still needs approval", Approvals.ruleFor(Subject.PURCHASE_RECEIVE, 10000.000000000002) != null);
-        check("the inactive rule is ignored", Approvals.ruleFor(Subject.PURCHASE_RECEIVE, 10000).id() == ruleA);
+        check("the inactive rule is ignored (at its own 5,000 and between 5,000 and 10,000 nothing applies)", Approvals.ruleFor(Subject.PURCHASE_RECEIVE, 10000).id() == ruleA && Approvals.ruleFor(Subject.PURCHASE_RECEIVE, 5000) == null && Approvals.ruleFor(Subject.PURCHASE_RECEIVE, 7000) == null);
         check("stock count rule is separate: 5,000 needs it, 4,999.99 does not", Approvals.ruleFor(Subject.STOCK_COUNT, 5000) != null && Approvals.ruleFor(Subject.STOCK_COUNT, 4999.99) == null);
         check("a purchase of 5,000 does not trigger the stock rule or any rule", Approvals.ruleFor(Subject.PURCHASE_RECEIVE, 5000) == null);
+        check("the rules list holds all four (one inactive twice), none lost", Approvals.rules().size() == 4);
 
         // ---- gate with no request ----
         Gate g0 = Approvals.check(Subject.PURCHASE_RECEIVE, 1, 9999.99);
@@ -86,7 +89,8 @@ public class ApprovalsCheck {
 
         // ---- requesting ----
         SessionManager.getInstance().logout();
-        check("signed out: cannot request", !Approvals.request(Subject.PURCHASE_RECEIVE, 1, 12000, "x").ok());
+        Result signedOut = Approvals.request(Subject.PURCHASE_RECEIVE, 1, 12000, "x");
+        check("signed out: cannot request, and is told to sign in", !signedOut.ok() && signedOut.error().contains("Sign in"));
         login(nob);
         check("a person with no access to purchases cannot request", !Approvals.request(Subject.PURCHASE_RECEIVE, 1, 12000, "x").ok());
         login(clerk);
@@ -115,7 +119,8 @@ public class ApprovalsCheck {
         check("gate: APPROVED and cleared, message names the approver", g3.outcome() == Outcome.APPROVED && g3.cleared() && g3.message().contains("Manager"));
         Request r1b = Approvals.history(Subject.PURCHASE_RECEIVE, 1).get(0);
         check("decision recorded: status, decider, trimmed note", r1b.status() == Status.APPROVED && r1b.decidedBy() == mgr && "fine".equals(r1b.note()) && r1b.decidedAtUtc() != null);
-        check("deciding twice is refused", Approvals.decide(q1.id(), false, "changed my mind") != null && Approvals.history(Subject.PURCHASE_RECEIVE, 1).get(0).status() == Status.APPROVED);
+        String twice = Approvals.decide(q1.id(), false, "changed my mind");
+        check("deciding twice is refused, saying it was already approved", twice != null && twice.contains("already approved") && Approvals.history(Subject.PURCHASE_RECEIVE, 1).get(0).status() == Status.APPROVED);
         login(clerk);
         check("requesting again for an already-approved, still-covered amount is refused", !Approvals.request(Subject.PURCHASE_RECEIVE, 1, 12000, "x").ok());
 
@@ -214,15 +219,22 @@ public class ApprovalsCheck {
         check("an unused rule can be deleted", Approvals.deleteRule(ruleOff) == null && Approvals.rules().stream().noneMatch(r -> r.id() == ruleOff));
         check("deleting it again says it is gone", Approvals.deleteRule(ruleOff) != null);
         login(clerk);
-        check("a person without the permission cannot delete a rule", Approvals.deleteRule(ruleB) != null);
+        login(adminU);
+        check("(setup) an unused spare rule", Approvals.saveRule(null, Subject.STOCK_COUNT, "Spare", 777, "approve_stock_count", false, true) == null);
+        int spare = one("SELECT id FROM approval_rules WHERE name='Spare'");
+        login(clerk);
+        String noPerm = Approvals.deleteRule(spare);
+        check("a person without the permission cannot delete even an UNUSED rule (and is told why)", noPerm != null && noPerm.contains("permission") && one("SELECT COUNT(*) FROM approval_rules WHERE id=" + spare) == 1);
+        login(adminU);
+        check("the administrator deletes the spare rule", Approvals.deleteRule(spare) == null && one("SELECT COUNT(*) FROM approval_rules WHERE id=" + spare) == 0);
 
         // ---- misc ----
         check("money(): whole amounts without decimals, others with two", Approvals.money(12500).equals("KES 12,500") && Approvals.money(12500.5).equals("KES 12,500.50") && Approvals.money(0.4).equals("KES 0.40") && Approvals.money(1234567).equals("KES 1,234,567"));
 
         // ---- audit (hand-counted): requests made: q1, q1b, q2, q2b, q3, q3b, qs, qc, q5, q6 = 10; approvals: q1, q1b, q2, q2b(dir), qc, q5 = 6; rejection: q3 = 1; cancel: q3b = 1
-        //      rules added: A, stock, dup-off, B = 4; rules changed: A edited to itself, A edited to 20,000 = 2; deleted: 1
+        //      rules added: A, stock, dup-off, off-at-5k, B, spare = 6; rules changed: A edited to itself, A edited to 20,000 = 2; deleted: dup-off, spare = 2
         check("audit: 10 requests, 6 approvals, 1 rejection, 1 cancellation", audit("APPROVAL_REQUESTED") == 10 && audit("APPROVAL_APPROVED") == 6 && audit("APPROVAL_REJECTED") == 1 && audit("APPROVAL_CANCELLED") == 1);
-        check("audit: 4 rules added, 2 changed, 1 deleted", audit("APPROVAL_RULE_ADDED") == 4 && audit("APPROVAL_RULE_CHANGED") == 2 && audit("APPROVAL_RULE_DELETED") == 1);
+        check("audit: 6 rules added, 2 changed, 2 deleted", audit("APPROVAL_RULE_ADDED") == 6 && audit("APPROVAL_RULE_CHANGED") == 2 && audit("APPROVAL_RULE_DELETED") == 2);
         check("a refused action writes nothing: still exactly one pending request for purchase 4", one("SELECT COUNT(*) FROM approval_requests WHERE subject='PURCHASE_RECEIVE' AND record_id=4 AND status='pending'") == 1);
 
         System.out.println(pass + " passed, " + fail + " failed");
