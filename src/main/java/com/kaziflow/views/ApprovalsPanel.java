@@ -90,9 +90,13 @@ public class ApprovalsPanel extends VBox {
     private HBox row(Request r) {
         Label head = new Label(r.subject().label + "  ·  " + Approvals.money(r.amount())); head.setStyle("-fx-font-weight:bold;-fx-text-fill:#1e293b;");
         String what = (r.summary() == null ? "" : r.summary() + "  ·  ") + "#" + r.recordId();
-        String who = "asked by " + (r.requestedByName() == null ? "someone" : r.requestedByName()) + " " + DbTime.display(r.requestedAtUtc());
-        Label meta = new Label(what + "  ·  " + who); meta.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;"); meta.setWrapText(true);
-        VBox text = new VBox(2, head, meta); HBox.setHgrow(text, Priority.ALWAYS);
+        String who = showingInbox ? "asked by " + (r.requestedByName() == null ? "someone" : r.requestedByName()) + " " + DbTime.display(r.requestedAtUtc())
+                                  : "asked " + DbTime.display(r.requestedAtUtc());
+        Label meta = new Label(what + "  ·  " + who); meta.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;"); meta.setWrapText(true); meta.setMinHeight(Region.USE_PREF_SIZE);
+        VBox text = new VBox(2, head, meta); HBox.setHgrow(text, Priority.ALWAYS); text.setMinWidth(0);
+        if (!showingInbox && r.status() == Status.REJECTED && r.note() != null) {
+            Label why = new Label("Reason: " + r.note()); why.setId("apr-reason-" + r.id()); why.setWrapText(true); why.setStyle("-fx-text-fill:#475569;-fx-font-size:11px;"); text.getChildren().add(why);
+        }
         HBox row = new HBox(8, text); row.setAlignment(Pos.CENTER_LEFT); row.setId("apr-row-" + r.id());
         row.setStyle("-fx-background-color:#f8fafc;-fx-background-radius:8;-fx-padding:8 10;");
         if (showingInbox) {
@@ -103,9 +107,9 @@ public class ApprovalsPanel extends VBox {
             row.getChildren().addAll(ok, no);
         } else {
             Label st = new Label(statusText(r)); st.setId("apr-status-" + r.id()); st.setStyle("-fx-font-weight:bold;-fx-text-fill:" + colour(r.status()) + ";");
+            st.setMinWidth(Region.USE_PREF_SIZE);   // never "Refused by…": the full text is the point
             row.getChildren().add(st);
             if (r.status() == Status.PENDING) { Button w = new Button("Withdraw"); w.setId("apr-withdraw-" + r.id()); w.setOnAction(e -> withdraw(r)); row.getChildren().add(w); }
-            else if (r.status() == Status.REJECTED && r.note() != null) { Label n = new Label("“" + r.note() + "”"); n.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;"); row.getChildren().add(n); }
         }
         return row;
     }

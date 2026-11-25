@@ -168,7 +168,8 @@ public class ApprovalsUiCheck {
         check("the clerk's 'To decide' is empty (he holds no approver permission)", onFx(() -> pc.rowCount() == 0 && ((Button) find(pc, "apr-tab-inbox")).getText().equals("To decide (0)") && hasText(pc, "Nothing is waiting")));
         fire(pc, "apr-tab-mine");
         check("'My requests' lists his two requests with their outcomes", onFx(() -> !pc.showingInbox() && pc.rowCount() == 2
-                && hasText(pc, "Approved by Manager") && hasText(pc, "Refused by Manager") && hasText(pc, "“Over budget”")));
+                && hasText(pc, "Approved by Manager") && hasText(pc, "Refused by Manager") && hasText(pc, "Reason: Over budget")));
+        check("on 'My requests' the requester's own name is not repeated ('asked' + time only); in the inbox it is", onFx(() -> !hasText(pc, "asked by") && hasText(pc, "asked 20")));
         check("a decided request has no Withdraw button", onFx(() -> find(pc, "apr-withdraw-" + req5.id()) == null && find(pc, "apr-withdraw-" + req77.id()) == null));
         check("(setup) a new waiting request: purchase 90 at 20,000", Approvals.request(Subject.PURCHASE_RECEIVE, 90, 20000, "Roofing sheets").ok());
         onFx(() -> { pc.refresh(); return null; });
