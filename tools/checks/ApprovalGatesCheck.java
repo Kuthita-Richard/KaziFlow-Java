@@ -175,6 +175,21 @@ public class ApprovalGatesCheck {
         count(st5, "P2", 40);                      // back to 1,000: the approval covers it again
         check("back to 1,000 the old approval covers it again; it applies (1 product): P1 = 0", sdao.countGate(st5).outcome() == Outcome.APPROVED && sdao.completeStockTake(st5) == 1 && stock("P1") == 0);
 
+        // ---- under audit-write pressure: the audit log is written by another connection on its own thread; a transaction that read first and wrote later used to fail at once when that writer committed in between
+        java.util.concurrent.atomic.AtomicBoolean run = new java.util.concurrent.atomic.AtomicBoolean(true);
+        Thread spam = new Thread(() -> { while (run.get()) { AuditLog.log("SPAM", "x"); try { Thread.sleep(1); } catch (InterruptedException e) { return; } } });
+        spam.start();
+        int bad = 0;
+        for (int k = 0; k < 30; k++) {
+            sql("UPDATE products SET stock_quantity = 10 WHERE sku='P1'");
+            int stx = sdao.startNewCount("stress " + k);
+            count(stx, "P1", 11);   // value 1 x 100 = 100: no approval needed
+            int rr = sdao.completeStockTake(stx);
+            if (rr != 1 || stock("P1") != 11) bad++;
+        }
+        run.set(false); spam.join(); AuditLog.flush();
+        check("30 counts applied while the audit log is being written non-stop: every one applied (0 failures)", bad == 0);
+
         System.out.println(pass + " passed, " + fail + " failed");
         System.exit(fail == 0 ? 0 : 1);
     }

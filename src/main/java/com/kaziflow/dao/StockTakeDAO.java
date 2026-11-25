@@ -70,6 +70,8 @@ public class StockTakeDAO {
         return com.kaziflow.services.Approvals.check(com.kaziflow.services.Approvals.Subject.STOCK_COUNT, stockTakeId, adjustmentValue(stockTakeId));
     }
 
+    private static void exec(Connection c, String sql) throws SQLException { try (Statement st = c.createStatement()) { st.execute(sql); } }
+
     /** Starts a new draft count, snapshotting every product's current stock level. */
     public int startNewCount(String notes) {
         try (Connection c = conn()) {
@@ -146,7 +148,10 @@ public class StockTakeDAO {
         if (!countGate(stockTakeId).cleared()) return -1;   // the adjustment is big enough to need an approval it does not have
         int adjustedCount = 0;
         try (Connection c = conn()) {
-            c.setAutoCommit(false);
+            // BEGIN IMMEDIATE: take the write lock up front. A deferred transaction that reads first and writes later fails at once
+            // (SQLITE_BUSY_SNAPSHOT, busy_timeout does not help) if ANY other connection commits in between — in practice the
+            // asynchronous audit-log writer. Waiting for the lock here uses busy_timeout instead.
+            exec(c, "BEGIN IMMEDIATE");
             try {
                 // Everything on THIS connection (stock change, movement, status): a second connection writing the product
                 // while this one held an open read made SQLite refuse the movement/status write (SQLITE_BUSY_SNAPSHOT),
@@ -179,10 +184,10 @@ public class StockTakeDAO {
                 try (PreparedStatement completePs = c.prepareStatement(
                         "UPDATE stock_takes SET status='completed', completed_at=CURRENT_TIMESTAMP WHERE id=? AND status='draft'")) {
                     completePs.setInt(1, stockTakeId);
-                    if (completePs.executeUpdate() == 0) { c.rollback(); return -2; }
+                    if (completePs.executeUpdate() == 0) { exec(c, "ROLLBACK"); return -2; }
                 }
-                c.commit();
-            } catch (SQLException e) { c.rollback(); throw e; }
+                exec(c, "COMMIT");
+            } catch (SQLException e) { try { exec(c, "ROLLBACK"); } catch (SQLException ignored) { } throw e; }
         } catch (SQLException e) { e.printStackTrace(); return -3; }
         return adjustedCount;
     }
