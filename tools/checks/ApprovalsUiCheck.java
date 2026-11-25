@@ -92,8 +92,13 @@ public class ApprovalsUiCheck {
         onFx(() -> { subj.getSelectionModel().select(Subject.STOCK_COUNT); appr.getItems().stream().filter(x -> x.key().equals("approve_stock_count")).findFirst().ifPresent(x -> appr.getSelectionModel().select(x)); name.setText("Stock counts"); min.setText("1000"); active.setSelected(false); return null; }); fire(root, "apr-save");
         int r2 = one("SELECT id FROM approval_rules WHERE name='Stock counts'");
         check("a rule can be saved switched off; the list says SWITCHED OFF", r2 > 0 && !Approvals.rules().stream().filter(r -> r.id() == r2).findFirst().get().active() && onFx(() -> hasText(root, "SWITCHED OFF")));
+        fire(root, "apr-edit-" + r2);
+        check("Edit on a stock-count rule fills a NON-default approver, the subject and the switched-off state", onFx(() -> subj.getValue() == Subject.STOCK_COUNT && appr.getValue().key().equals("approve_stock_count")
+                && !active.isSelected() && name.getText().equals("Stock counts") && min.getText().equals("1000")));
+        onFx(() -> { err.setText("old"); err.setVisible(true); err.setManaged(true); return null; });
         fire(root, "apr-clear");
-        check("Clear resets the form and hides the error", onFx(() -> !shown(err) && name.getText().isEmpty() && ((Label) find(root, "apr-form-title")).getText().equals("Add a rule")));
+        check("Clear (while editing) hides the error and empties the form: title back to 'Add a rule', fields blank, rule 'on', purchases preselected", onFx(() -> !shown(err) && name.getText().isEmpty() && min.getText().isEmpty()
+                && ((Label) find(root, "apr-form-title")).getText().equals("Add a rule") && active.isSelected() && subj.getValue() == Subject.PURCHASE_RECEIVE));
         // delete
         onFx(() -> { fConfirm.set(sv, (java.util.function.Function<String, Boolean>) m -> false); return null; });
         fire(root, "apr-delete-" + r2);
@@ -145,12 +150,16 @@ public class ApprovalsUiCheck {
                 && onFx(() -> pm.rowCount() == 1 && ((Button) find(pm, "apr-tab-inbox")).getText().equals("To decide (1)")) && changed[0] == 1 && Approvals.check(Subject.PURCHASE_RECEIVE, 5, 12000).outcome() == Outcome.APPROVED);
         onFx(() -> { pm.askReason = r -> null; return null; });
         fire(pm, "apr-reject-" + req77.id());
-        check("'Refuse…' with the reason dialog cancelled does nothing", Approvals.history(Subject.PURCHASE_RECEIVE, 77).get(0).status() == Status.PENDING && changed[0] == 1);
+        check("'Refuse…' with the reason dialog cancelled does nothing at all (still waiting, no callback, no error shown)", Approvals.history(Subject.PURCHASE_RECEIVE, 77).get(0).status() == Status.PENDING && changed[0] == 1 && onFx(() -> pm.messageText() == null));
         check("refusing without a reason through the panel shows the engine's message and keeps it waiting", onFx(() -> pm.reject(req77, "no")) != null && onFx(() -> pm.messageText() != null && pm.messageText().contains("why")) && Approvals.history(Subject.PURCHASE_RECEIVE, 77).get(0).status() == Status.PENDING);
         onFx(() -> { pm.askReason = r -> "Over budget"; return null; });
         fire(pm, "apr-reject-" + req77.id());
         check("'Refuse…' with a reason: refused with that note, row gone, empty message appears", Approvals.history(Subject.PURCHASE_RECEIVE, 77).get(0).status() == Status.REJECTED && "Over budget".equals(Approvals.history(Subject.PURCHASE_RECEIVE, 77).get(0).note())
                 && onFx(() -> pm.rowCount() == 0 && find(pm, "apr-empty") != null && hasText(pm, "Nothing is waiting for your approval")) && changed[0] == 2);
+        Gate refused = Approvals.check(Subject.PURCHASE_RECEIVE, 77, 15000);
+        ApprovalPrompt.Plan refusedPlan = ApprovalPrompt.plan(refused);
+        check("plan: REFUSED -> not proceed, may ask again, titled 'Approval refused', the reason is in the text", refused.outcome() == Outcome.REJECTED && !refusedPlan.proceed() && refusedPlan.canRequest()
+                && refusedPlan.title().equals("Approval refused") && refusedPlan.message().contains("Over budget"));
         check("a stale row (already decided) is refused with the reason; the panel does not crash", onFx(() -> pm.approve(req5)) != null && onFx(() -> pm.messageText().contains("already")));
 
         // ---- the clerk's own view ----
