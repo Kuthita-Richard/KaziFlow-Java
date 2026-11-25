@@ -29,6 +29,12 @@ public class PurchaseDAO {
     }
 
     public Purchase save(Purchase purchase) {
+        // A purchase big enough to need approval to be received must not slip stock in by being saved as already
+        // received: it is saved as pending, and markReceived() (which asks Approvals) is the only way stock goes in.
+        if ("received".equals(purchase.getStatus())
+                && com.kaziflow.services.Approvals.ruleFor(com.kaziflow.services.Approvals.Subject.PURCHASE_RECEIVE, purchase.getTotalAmount()) != null) {
+            purchase.setStatus("pending");
+        }
         String sql = """
             INSERT INTO purchases (purchase_number, supplier_id, subtotal, vat_amount,
             total_amount, amount_paid, balance, status, payment_method, payment_status,
@@ -101,6 +107,16 @@ public class PurchaseDAO {
         }
     }
 
+    /** Whether this purchase may be received now (null if there is no such purchase). The screen shows {@code message}; markReceived enforces it. */
+    public com.kaziflow.services.Approvals.Gate receiveGate(int purchaseId) {
+        try (Connection conn = getConn(); PreparedStatement ps = conn.prepareStatement("SELECT total_amount FROM purchases WHERE id=?")) {
+            ps.setInt(1, purchaseId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? com.kaziflow.services.Approvals.check(com.kaziflow.services.Approvals.Subject.PURCHASE_RECEIVE, purchaseId, rs.getDouble(1)) : null;
+            }
+        } catch (SQLException e) { e.printStackTrace(); return null; }
+    }
+
     /**
      * Marks a pending (or partial) purchase as received: adds stock for every
      * line item and records who received it. Guarded so it can never be
@@ -109,6 +125,8 @@ public class PurchaseDAO {
      * than double-crediting stock.
      */
     public boolean markReceived(int purchaseId, int receivedByUserId) {
+        com.kaziflow.services.Approvals.Gate gate = receiveGate(purchaseId);
+        if (gate == null || !gate.cleared()) return false;   // missing purchase, or it still needs an approval it does not have
         try (Connection conn = getConn()) {
             conn.setAutoCommit(false);
             try {

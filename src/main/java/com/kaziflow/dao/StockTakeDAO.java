@@ -53,6 +53,23 @@ public class StockTakeDAO {
         } catch (SQLException e) { e.printStackTrace(); }
     }
 
+    /**
+     * The money value of applying this count: for every counted item whose count differs from the system quantity,
+     * |counted − system| × the cost recorded when the count started. Losses and gains both count (both need a second pair of eyes).
+     */
+    public double adjustmentValue(int stockTakeId) {
+        try (Connection c = conn(); PreparedStatement ps = c.prepareStatement(
+                "SELECT COALESCE(SUM(ABS(counted_qty - system_qty) * unit_cost), 0) FROM stock_take_items WHERE stock_take_id=? AND counted_qty IS NOT NULL")) {
+            ps.setInt(1, stockTakeId);
+            try (ResultSet rs = ps.executeQuery()) { return rs.next() ? rs.getDouble(1) : 0; }
+        } catch (SQLException e) { e.printStackTrace(); return 0; }
+    }
+
+    /** Whether this count may be applied now. */
+    public com.kaziflow.services.Approvals.Gate countGate(int stockTakeId) {
+        return com.kaziflow.services.Approvals.check(com.kaziflow.services.Approvals.Subject.STOCK_COUNT, stockTakeId, adjustmentValue(stockTakeId));
+    }
+
     /** Starts a new draft count, snapshotting every product's current stock level. */
     public int startNewCount(String notes) {
         try (Connection c = conn()) {
@@ -118,45 +135,55 @@ public class StockTakeDAO {
      * Applies every counted variance to live product stock, logs one 'adjustment'
      * stock_movements row per changed product, then marks the stock take completed.
      * Items left uncounted (counted_qty IS NULL) are skipped — no adjustment made.
-     * Returns the number of products actually adjusted.
+     * Returns the number of products actually adjusted; -1 if the adjustment needs an approval it does not have, -2 if the count
+     * does not exist or was already applied, -3 if it could not be saved (nothing was changed).
      */
     public int completeStockTake(int stockTakeId) {
+        try (Connection c = conn(); PreparedStatement ps = c.prepareStatement("SELECT status FROM stock_takes WHERE id=?")) {
+            ps.setInt(1, stockTakeId);
+            try (ResultSet rs = ps.executeQuery()) { if (!rs.next() || !"draft".equals(rs.getString(1))) return -2; }   // missing, or already applied
+        } catch (SQLException e) { e.printStackTrace(); return -2; }
+        if (!countGate(stockTakeId).cleared()) return -1;   // the adjustment is big enough to need an approval it does not have
         int adjustedCount = 0;
-        ProductDAO productDAO = new ProductDAO();
         try (Connection c = conn()) {
             c.setAutoCommit(false);
-            String sql = "SELECT product_id, product_name, system_qty, counted_qty FROM stock_take_items WHERE stock_take_id=? AND counted_qty IS NOT NULL";
-            try (PreparedStatement ps = c.prepareStatement(sql)) {
-                ps.setInt(1, stockTakeId);
-                ResultSet rs = ps.executeQuery();
-                while (rs.next()) {
-                    double systemQty = rs.getDouble("system_qty");
-                    double countedQty = rs.getDouble("counted_qty");
+            try {
+                // Everything on THIS connection (stock change, movement, status): a second connection writing the product
+                // while this one held an open read made SQLite refuse the movement/status write (SQLITE_BUSY_SNAPSHOT),
+                // leaving stock changed with no movement logged and the count still a draft.
+                List<Object[]> rows = new ArrayList<>();
+                try (PreparedStatement ps = c.prepareStatement("SELECT product_id, product_name, system_qty, counted_qty FROM stock_take_items WHERE stock_take_id=? AND counted_qty IS NOT NULL")) {
+                    ps.setInt(1, stockTakeId);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) rows.add(new Object[]{rs.getInt("product_id"), rs.getString("product_name"), rs.getDouble("system_qty"), rs.getDouble("counted_qty")});
+                    }
+                }
+                for (Object[] r : rows) {
+                    int productId = (Integer) r[0]; double systemQty = (Double) r[2], countedQty = (Double) r[3];
                     double variance = countedQty - systemQty;
                     if (variance == 0) continue; // no discrepancy — nothing to adjust or log
-
-                    int productId = rs.getInt("product_id");
-                    productDAO.updateStock(productId, countedQty);
-
+                    try (PreparedStatement up = c.prepareStatement("UPDATE products SET stock_quantity=?, updated_at=CURRENT_TIMESTAMP WHERE id=?")) {
+                        up.setDouble(1, countedQty); up.setInt(2, productId); up.executeUpdate();
+                    }
                     try (PreparedStatement movePs = c.prepareStatement(
                             "INSERT INTO stock_movements (product_id, movement_type, quantity, reference, notes) VALUES (?,?,?,?,?)")) {
                         movePs.setInt(1, productId);
                         movePs.setString(2, "adjustment");
                         movePs.setDouble(3, variance);
                         movePs.setString(4, "Stock take #" + stockTakeId);
-                        movePs.setString(5, rs.getString("product_name") + ": system " + systemQty + " → counted " + countedQty);
+                        movePs.setString(5, r[1] + ": system " + systemQty + " → counted " + countedQty);
                         movePs.executeUpdate();
                     }
                     adjustedCount++;
                 }
-            }
-            try (PreparedStatement completePs = c.prepareStatement(
-                    "UPDATE stock_takes SET status='completed', completed_at=CURRENT_TIMESTAMP WHERE id=?")) {
-                completePs.setInt(1, stockTakeId);
-                completePs.executeUpdate();
-            }
-            c.commit();
-        } catch (SQLException e) { e.printStackTrace(); }
+                try (PreparedStatement completePs = c.prepareStatement(
+                        "UPDATE stock_takes SET status='completed', completed_at=CURRENT_TIMESTAMP WHERE id=? AND status='draft'")) {
+                    completePs.setInt(1, stockTakeId);
+                    if (completePs.executeUpdate() == 0) { c.rollback(); return -2; }
+                }
+                c.commit();
+            } catch (SQLException e) { c.rollback(); throw e; }
+        } catch (SQLException e) { e.printStackTrace(); return -3; }
         return adjustedCount;
     }
 
