@@ -170,6 +170,9 @@ public class ApprovalsUiCheck {
         check("'My requests' lists his two requests with their outcomes", onFx(() -> !pc.showingInbox() && pc.rowCount() == 2
                 && hasText(pc, "Approved by Manager") && hasText(pc, "Refused by Manager") && hasText(pc, "Reason: Over budget")));
         check("on 'My requests' the requester's own name is not repeated ('asked' + time only); in the inbox it is", onFx(() -> !hasText(pc, "asked by") && hasText(pc, "asked 20")));
+        String rawUtc = Approvals.history(Subject.PURCHASE_RECEIVE, 5).get(0).requestedAtUtc();
+        check("the request time is shown in the computer's local time, not the stored UTC text", rawUtc != null && onFx(() -> hasText(pc, com.kaziflow.utils.DbTime.display(rawUtc)))
+                && (java.util.TimeZone.getDefault().getRawOffset() == 0 || onFx(() -> !hasText(pc, rawUtc))));
         check("a decided request has no Withdraw button", onFx(() -> find(pc, "apr-withdraw-" + req5.id()) == null && find(pc, "apr-withdraw-" + req77.id()) == null));
         check("(setup) a new waiting request: purchase 90 at 20,000", Approvals.request(Subject.PURCHASE_RECEIVE, 90, 20000, "Roofing sheets").ok());
         onFx(() -> { pc.refresh(); return null; });
