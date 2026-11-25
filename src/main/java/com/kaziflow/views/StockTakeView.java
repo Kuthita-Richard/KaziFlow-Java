@@ -201,6 +201,9 @@ public class StockTakeView {
     }
 
     private void confirmComplete(int stockTakeId) {
+        // A large adjustment needs an approval first (StockTakeDAO.completeStockTake enforces it; this explains it).
+        if (!ApprovalPrompt.check(com.kaziflow.services.Approvals.Subject.STOCK_COUNT, stockTakeId, stockTakeDAO.adjustmentValue(stockTakeId),
+                "Stock take #" + stockTakeId, stockTakeDAO.countGate(stockTakeId))) return;
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
         com.kaziflow.utils.DialogUtils.makeResizable(confirm);
         confirm.setTitle("Complete Stock Take");
@@ -210,8 +213,15 @@ public class StockTakeView {
         confirm.showAndWait().ifPresent(bt -> {
             if (bt == ButtonType.OK) {
                 int adjusted = stockTakeDAO.completeStockTake(stockTakeId);
-                Toast.success(dialogStage, "Stock Take Completed",
-                    adjusted + " product" + (adjusted == 1 ? "" : "s") + " adjusted.");
+                if (adjusted >= 0) {
+                    Toast.success(dialogStage, "Stock Take Completed",
+                        adjusted + " product" + (adjusted == 1 ? "" : "s") + " adjusted.");
+                } else {
+                    String why = adjusted == -1 ? "This adjustment needs an approval it does not have yet."
+                               : adjusted == -2 ? "This count was already applied (or no longer exists), so nothing was changed."
+                               : "The count could not be saved, so no stock was changed.";
+                    Toast.error(dialogStage, "Stock Take NOT applied", why);
+                }
                 showHistoryScreen();
             }
         });

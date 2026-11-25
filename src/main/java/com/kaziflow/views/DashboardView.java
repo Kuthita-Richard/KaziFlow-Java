@@ -85,7 +85,7 @@ public class DashboardView {
         HBox.setHgrow(cashFlowCard, Priority.ALWAYS);
         reportsRow.getChildren().addAll(topCustomersCard, cashFlowCard);
 
-        content.getChildren().addAll(header, statsRow, middleRow, bottomRow, reportsRow);
+        content.getChildren().addAll(header, new ApprovalsBanner(), statsRow, middleRow, bottomRow, reportsRow);
         root.getChildren().addAll(topbar, content);
     }
 

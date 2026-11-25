@@ -352,6 +352,8 @@ public class PurchasesView {
              receiveBtn.setStyle("-fx-background-color:#16a34a;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:white;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
              receiveBtn.setOnAction(e -> {
                  Purchase p = getTableView().getItems().get(getIndex());
+                 // A large purchase needs an approval before stock goes in (PurchaseDAO.markReceived enforces it; this explains it).
+                 if (!ApprovalPrompt.check(com.kaziflow.services.Approvals.Subject.PURCHASE_RECEIVE, p.getId(), p.getTotalAmount(), p.getPurchaseNumber(), purchaseDAO.receiveGate(p.getId()))) return;
                  Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
                      "Mark " + p.getPurchaseNumber() + " as received? This adds all its items to stock — "
                      + "only do this once the goods have actually arrived.", ButtonType.YES, ButtonType.NO);

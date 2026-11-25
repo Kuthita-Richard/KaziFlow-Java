@@ -168,6 +168,8 @@ public class SettingsView {
                 "Manage →", "#16a34a", "module_pay"},
             {"📎", "Attached Files",        "How big a file kept with an expense, purchase or employee may be, and which kinds are accepted.",
                 String.format(java.util.Locale.ROOT, "Up to %s MB", com.kaziflow.services.Attachments.maxMegabytes() == Math.floor(com.kaziflow.services.Attachments.maxMegabytes()) ? String.valueOf((long) com.kaziflow.services.Attachments.maxMegabytes()) : String.valueOf(com.kaziflow.services.Attachments.maxMegabytes())), "#2563eb", "module_files"},
+            {"✅", "Approval Rules",        "From which amount a purchase can be received or a stock count applied only after a second person approves, and who that person is.",
+                approvalRulesSummary(), "#d97706", "module_approvals"},
             {"🧪", "Demo Company",         "Sample suppliers, employees, products and transactions for trying the system out. Nothing is loaded unless you ask, and it can be removed again.",
                 com.kaziflow.services.DemoDataService.isPresent() ? "Demo data loaded" : "Not loaded",
                 com.kaziflow.services.DemoDataService.isPresent() ? "#d97706" : "", "module_demo"},
@@ -262,6 +264,9 @@ public class SettingsView {
         }
         if (title.equals("Attached Files")) {
             card.setOnMouseClicked(e -> buildAttachmentSettingsDialog().showAndWait());
+        }
+        if (title.equals("Approval Rules")) {
+            card.setOnMouseClicked(e -> buildApprovalRulesDialog().showAndWait());
         }
         if (title.equals("Data Management")) {
             card.setOnMouseClicked(e -> {
@@ -859,6 +864,97 @@ public class SettingsView {
             }
         });
     }
+
+    private static String approvalRulesSummary() {
+        long on = com.kaziflow.services.Approvals.rules().stream().filter(com.kaziflow.services.Approvals.Rule::active).count();
+        return on == 0 ? "No approvals required" : on + (on == 1 ? " rule on" : " rules on");
+    }
+
+    /** How a rule deletion is confirmed; replaced by the checks. */
+    java.util.function.Function<String, Boolean> confirmRuleDelete = msg -> {
+        Alert a = new Alert(Alert.AlertType.CONFIRMATION, msg, ButtonType.YES, ButtonType.NO); a.setHeaderText(null);
+        return a.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
+    };
+
+    /** Approval rules: list, add, edit, switch off, delete. Built without being shown so it can be tested. */
+    javafx.scene.control.Dialog<ButtonType> buildApprovalRulesDialog() {
+        javafx.scene.control.Dialog<ButtonType> d = new javafx.scene.control.Dialog<>();
+        d.setTitle("Approval Rules"); d.setHeaderText("Which actions need a second person's approval, from what amount.");
+        d.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        VBox list = new VBox(6); list.setId("apr-rules");
+        ComboBox<com.kaziflow.services.Approvals.Subject> subject = new ComboBox<>(javafx.collections.FXCollections.observableArrayList(com.kaziflow.services.Approvals.Subject.values()));
+        subject.setId("apr-subject"); subject.setConverter(new javafx.util.StringConverter<>() {
+            @Override public String toString(com.kaziflow.services.Approvals.Subject x) { return x == null ? "" : x.label; }
+            @Override public com.kaziflow.services.Approvals.Subject fromString(String t) { return null; } });
+        subject.getSelectionModel().selectFirst();
+        TextField name = new TextField(); name.setId("apr-name"); name.setPromptText("e.g. Large purchases");
+        TextField min = new TextField(); min.setId("apr-min"); min.setPromptText("From amount (KES), e.g. 10000");
+        ComboBox<com.kaziflow.services.SpecialPermissions.Definition> approver = new ComboBox<>(javafx.collections.FXCollections.observableArrayList(com.kaziflow.services.SpecialPermissions.list()));
+        approver.setId("apr-approver"); approver.setConverter(new javafx.util.StringConverter<>() {
+            @Override public String toString(com.kaziflow.services.SpecialPermissions.Definition x) { return x == null ? "" : x.label(); }
+            @Override public com.kaziflow.services.SpecialPermissions.Definition fromString(String t) { return null; } });
+        approver.getItems().stream().filter(x -> x.key().equals(com.kaziflow.services.Approvals.Subject.PURCHASE_RECEIVE.defaultAction)).findFirst().ifPresent(x -> approver.getSelectionModel().select(x));
+        CheckBox self = new CheckBox("The person who asked may approve it too (for a one-person business)"); self.setId("apr-self");
+        CheckBox active = new CheckBox("Rule is on"); active.setId("apr-active"); active.setSelected(true);
+        Label err = new Label(); err.setId("apr-error"); err.setWrapText(true); err.setStyle("-fx-text-fill:#b91c1c;"); err.setManaged(false); err.setVisible(false);
+        Button save = new Button("Save rule"); save.setId("apr-save");
+        Button clear = new Button("Clear"); clear.setId("apr-clear");
+        final Integer[] editing = {null};
+        Label formTitle = new Label("Add a rule"); formTitle.setId("apr-form-title"); formTitle.setStyle("-fx-font-weight:bold;");
+        Runnable[] reload = new Runnable[1];
+        Runnable resetForm = () -> {
+            editing[0] = null; formTitle.setText("Add a rule"); name.clear(); min.clear(); self.setSelected(false); active.setSelected(true);
+            subject.getSelectionModel().selectFirst();
+            approver.getItems().stream().filter(x -> x.key().equals(com.kaziflow.services.Approvals.Subject.PURCHASE_RECEIVE.defaultAction)).findFirst().ifPresent(x -> approver.getSelectionModel().select(x));
+        };
+        reload[0] = () -> {
+            list.getChildren().clear();
+            if (!com.kaziflow.services.PermissionService.getInstance().canPerform(com.kaziflow.services.Approvals.MANAGE_RULES)) {
+                Label l = new Label("You do not have permission to manage approval rules."); l.setId("apr-noperm"); list.getChildren().add(l); return;
+            }
+            java.util.List<com.kaziflow.services.Approvals.Rule> rules = com.kaziflow.services.Approvals.rules();
+            if (rules.isEmpty()) { Label l = new Label("No rules yet: nothing needs approval. Add one below."); l.setId("apr-none"); l.setStyle("-fx-text-fill:#94a3b8;"); list.getChildren().add(l); }
+            for (com.kaziflow.services.Approvals.Rule r : rules) {
+                String who = com.kaziflow.services.SpecialPermissions.list().stream().filter(x -> x.key().equals(r.approverAction())).map(com.kaziflow.services.SpecialPermissions.Definition::label).findFirst().orElse(r.approverAction());
+                Label t = new Label(r.name() + " — " + r.subject().label + " from " + com.kaziflow.services.Approvals.money(r.minAmount()));
+                t.setStyle("-fx-font-weight:bold;");
+                Label m = new Label("approved by: " + who + (r.allowSelfApproval() ? "  ·  the requester may approve" : "") + (r.active() ? "" : "  ·  SWITCHED OFF"));
+                m.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;");
+                VBox text = new VBox(2, t, m); HBox.setHgrow(text, Priority.ALWAYS);
+                Button edit = new Button("Edit"); edit.setId("apr-edit-" + r.id());
+                edit.setOnAction(e -> { editing[0] = r.id(); formTitle.setText("Edit rule"); name.setText(r.name()); min.setText(trimAmount(r.minAmount()));
+                    subject.getSelectionModel().select(r.subject()); self.setSelected(r.allowSelfApproval()); active.setSelected(r.active());
+                    approver.getItems().stream().filter(x -> x.key().equals(r.approverAction())).findFirst().ifPresent(x -> approver.getSelectionModel().select(x)); });
+                Button del = new Button("Delete"); del.setId("apr-delete-" + r.id()); del.setStyle("-fx-text-fill:#dc2626;");
+                del.setOnAction(e -> {
+                    if (!confirmRuleDelete.apply("Delete the rule \"" + r.name() + "\"? Actions it covered will no longer need approval.")) return;
+                    String msg = com.kaziflow.services.Approvals.deleteRule(r.id());
+                    if (msg != null) { err.setText(msg); err.setManaged(true); err.setVisible(true); } else { err.setManaged(false); err.setVisible(false); reload[0].run(); }
+                });
+                HBox row = new HBox(8, text, edit, del); row.setAlignment(Pos.CENTER_LEFT); row.setId("apr-rule-" + r.id());
+                row.setStyle("-fx-background-color:#f8fafc;-fx-background-radius:8;-fx-padding:8 10;");
+                list.getChildren().add(row);
+            }
+        };
+        save.setOnAction(e -> {
+            double amount;
+            try { amount = Double.parseDouble(min.getText().trim().replace(',', '.')); }
+            catch (NumberFormatException ex) { err.setText("The amount must be a number, for example 10000."); err.setManaged(true); err.setVisible(true); return; }
+            com.kaziflow.services.SpecialPermissions.Definition who = approver.getValue();
+            String msg = com.kaziflow.services.Approvals.saveRule(editing[0], subject.getValue(), name.getText(), amount, who == null ? null : who.key(), self.isSelected(), active.isSelected());
+            if (msg != null) { err.setText(msg); err.setManaged(true); err.setVisible(true); return; }
+            err.setManaged(false); err.setVisible(false); resetForm.run(); reload[0].run();
+        });
+        clear.setOnAction(e -> { err.setManaged(false); err.setVisible(false); resetForm.run(); });
+        VBox form = new VBox(6, formTitle, new Label("Applies to"), subject, new Label("Rule name"), name, new Label("From this amount (KES)"), min,
+                new Label("Who approves"), approver, self, active, new HBox(8, save, clear), err);
+        VBox box = new VBox(14, list, new Separator(), form); box.setPrefWidth(640);
+        d.getDialogPane().setContent(box);
+        reload[0].run();
+        return d;
+    }
+
+    private static String trimAmount(double v) { return v == Math.floor(v) ? String.valueOf((long) v) : String.valueOf(v); }
 
     /** Attached-file limits: maximum size and accepted extensions. Built without being shown so it can be tested. */
     javafx.scene.control.Dialog<ButtonType> buildAttachmentSettingsDialog() {
