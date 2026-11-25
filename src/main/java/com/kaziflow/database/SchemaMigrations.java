@@ -32,6 +32,7 @@ public final class SchemaMigrations {
         com.kaziflow.services.AuditLog.ensureHashColumns();
         com.kaziflow.services.NumberSequence.ensureTable();
         com.kaziflow.services.Attachments.ensureTable();
+        com.kaziflow.services.Approvals.ensureTable();
         PaymentMethodMigration.run();       // last: sales has all its columns by now; rebuilds it without the payment_method CHECK
     }
 }
