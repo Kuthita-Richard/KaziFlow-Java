@@ -71,6 +71,10 @@ public class AttachmentsUiCheck {
         int id1 = Attachments.list(Target.EXPENSE, e1).get(0).id();
         check("the row has Open, Save a copy and Delete buttons", onFx(() -> find(p, "att-open-" + id1) != null && find(p, "att-save-" + id1) != null && find(p, "att-del-" + id1) != null));
         check("the empty message is gone", onFx(() -> find(p, "att-empty") == null));
+        String rawUtc = Attachments.list(Target.EXPENSE, e1).get(0).createdAtUtc();
+        check("the row shows the upload time in the computer's local time (not the stored UTC text)",
+              rawUtc != null && onFx(() -> all(p).stream().anyMatch(n -> n instanceof Label l && l.getText().contains(com.kaziflow.utils.DbTime.display(rawUtc))))
+              && (java.util.TimeZone.getDefault().getRawOffset() == 0 || onFx(() -> all(p).stream().noneMatch(n -> n instanceof Label l && l.getText().contains(rawUtc)))));
         Path f2 = dir.resolve("copy.pdf"); Files.write(f2, pdf(300));
         String dupErr = onFx(() -> p.attach(f2));
         check("attaching the same bytes again: refused, naming the original", dupErr != null && dupErr.contains("inv.pdf"));
