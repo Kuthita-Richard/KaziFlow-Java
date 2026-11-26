@@ -68,4 +68,18 @@ public class Purchase {
     public List<PurchaseItem> getItems() { return items; }
     public void setItems(List<PurchaseItem> items) { this.items = items; }
     public int getItemCount() { return items != null ? items.size() : 0; }
+
+    // ── Added in v12.5 (what the order screens always asked for but the table could not keep) ──
+    private Integer paymentTermsDays;     // days allowed to pay after the order; null = not stated
+    private LocalDate expectedDate;       // when the goods are expected (NOT the payment due date)
+    private String supplierInvoiceNo;     // the supplier's own invoice number, as printed
+    private String supplierEtimsNo;       // the eTIMS invoice number printed on the supplier's invoice (for claiming input VAT)
+    public Integer getPaymentTermsDays() { return paymentTermsDays; }
+    public void setPaymentTermsDays(Integer d) { this.paymentTermsDays = d; }
+    public LocalDate getExpectedDate() { return expectedDate; }
+    public void setExpectedDate(LocalDate d) { this.expectedDate = d; }
+    public String getSupplierInvoiceNo() { return supplierInvoiceNo; }
+    public void setSupplierInvoiceNo(String s) { this.supplierInvoiceNo = s; }
+    public String getSupplierEtimsNo() { return supplierEtimsNo; }
+    public void setSupplierEtimsNo(String s) { this.supplierEtimsNo = s; }
 }

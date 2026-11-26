@@ -38,8 +38,9 @@ public class PurchaseDAO {
         String sql = """
             INSERT INTO purchases (purchase_number, supplier_id, subtotal, vat_amount,
             total_amount, amount_paid, balance, status, payment_method, payment_status,
-            due_date, notes, created_by, received_by)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            due_date, notes, created_by, received_by,
+            payment_terms_days, expected_date, supplier_invoice_no, supplier_etims_no)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """;
         try (Connection conn = getConn()) {
             conn.setAutoCommit(false);
@@ -58,8 +59,14 @@ public class PurchaseDAO {
                 ps.setString(10, purchase.getPaymentStatus() != null ? purchase.getPaymentStatus() : "unpaid");
                 ps.setObject(11, purchase.getDueDate() != null ? purchase.getDueDate().toString() : null);
                 ps.setString(12, purchase.getNotes());
-                ps.setInt(13, purchase.getCreatedBy());
-                ps.setInt(14, purchase.getReceivedBy());
+                // created_by / received_by are foreign keys to users: "nobody yet" is NULL, never 0 (a pending order has no receiver,
+                // and 0 made the whole save fail with a foreign-key error — the live "New Purchase Order" dialog saved exactly that shape)
+                if (purchase.getCreatedBy() > 0) ps.setInt(13, purchase.getCreatedBy()); else ps.setNull(13, Types.INTEGER);
+                if (purchase.getReceivedBy() > 0) ps.setInt(14, purchase.getReceivedBy()); else ps.setNull(14, Types.INTEGER);
+                if (purchase.getPaymentTermsDays() == null) ps.setNull(15, Types.INTEGER); else ps.setInt(15, purchase.getPaymentTermsDays());
+                ps.setObject(16, purchase.getExpectedDate() != null ? purchase.getExpectedDate().toString() : null);
+                ps.setString(17, blankToNull(purchase.getSupplierInvoiceNo()));
+                ps.setString(18, blankToNull(purchase.getSupplierEtimsNo()));
                 ps.executeUpdate();
 
                 ResultSet keys = ps.getGeneratedKeys();
@@ -92,6 +99,18 @@ public class PurchaseDAO {
                 return null;
             }
         } catch (SQLException e) { e.printStackTrace(); return null; }
+    }
+
+    private static String blankToNull(String s) { return s == null || s.isBlank() ? null : s.trim(); }
+
+    /** The columns the order screens collect but the first schema could not keep (idempotent; run by SchemaMigrations). */
+    public void ensureColumns() {
+        try (Connection conn = getConn(); Statement st = conn.createStatement()) {
+            java.util.Set<String> have = new java.util.HashSet<>();
+            try (ResultSet rs = st.executeQuery("PRAGMA table_info(purchases)")) { while (rs.next()) have.add(rs.getString("name")); }
+            String[][] cols = {{"payment_terms_days", "INTEGER"}, {"expected_date", "DATE"}, {"supplier_invoice_no", "TEXT"}, {"supplier_etims_no", "TEXT"}};
+            for (String[] c : cols) if (!have.contains(c[0])) st.execute("ALTER TABLE purchases ADD COLUMN " + c[0] + " " + c[1]);
+        } catch (SQLException e) { e.printStackTrace(); }
     }
 
     private void savePurchaseItem(int purchaseId, PurchaseItem item, Connection conn) throws SQLException {
@@ -208,6 +227,10 @@ public class PurchaseDAO {
         p.setPaymentMethod(rs.getString("payment_method"));
         p.setPaymentStatus(rs.getString("payment_status"));
         p.setNotes(rs.getString("notes"));
+        try { String d = rs.getString("due_date"); if (d != null && !d.isBlank()) p.setDueDate(java.time.LocalDate.parse(d.substring(0, 10))); } catch (Exception ignored) {}
+        try { int days = rs.getInt("payment_terms_days"); if (!rs.wasNull()) p.setPaymentTermsDays(days); } catch (Exception ignored) {}
+        try { String d = rs.getString("expected_date"); if (d != null && !d.isBlank()) p.setExpectedDate(java.time.LocalDate.parse(d.substring(0, 10))); } catch (Exception ignored) {}
+        try { p.setSupplierInvoiceNo(rs.getString("supplier_invoice_no")); p.setSupplierEtimsNo(rs.getString("supplier_etims_no")); } catch (Exception ignored) {}
         try {
             String ts = rs.getString("created_at");
             if (ts != null) p.setCreatedAt(com.kaziflow.utils.DbTime.fromUtc(ts));      // stored in UTC, shown in local time
