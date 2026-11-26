@@ -57,6 +57,9 @@ Order chosen: attachments (DONE as v12.3) -> approvals engine (DONE as v12.4: pu
 Approvals facts: services/Approvals (rules, requests, gate), views/ApprovalsPanel/Banner/Prompt, utils/Amounts (typed money), guide §4.14. SQLite rule: a transaction that reads then writes must start with BEGIN IMMEDIATE (audit writer races); tools/checks/TxnRaceProbe measures it (SaleDAO 0/300); 28 other transaction sites unmeasured (a possible next unit: a transaction-safety sweep). Owner should check Stock Take history for old counts stuck in 'draft'.
 Attachments facts: services/Attachments (all rules), views/AttachmentsPanel (track/badge/dialog), Attachments.Target registry, guide §4.13 and §11 "Attachments", AuditLog.flush() for tests. Early commit messages say "v13.1" (unpushed-history was left alone); the changelog is v12.3.
 
+## Owner instruction (v12.4): NOTHING is deleted — "unfinished work" is finished
+AddPurchaseDialog / NewPurchaseView / PurchaseOrderView (purchasing drafts) -> v12.5; LeaveRequestView (leave types, entitlements, balances, approvals) -> v12.6. Then the import wizard, a transaction-safety sweep, Sales analytics. Read the changelogs (v11.17, v11.20, v11.39) for why they exist.
+
 ## NEXT
 Sales analytics (depth plan §5; was labelled v12.3): TabbedAnalyticsPage base (shared period/compare, button tab bar, per-tab definitions + export); tabs Summary (sales over time + weekday×hour heat map using localtime), Products, Categories, Customers (no credit tender at the till), Staff/cashier (voids not recorded), Payments (check sales.mpesa_ref exists first), Discounts & refunds. NO Shifts/Z-report tab, no placeholders. Add a "Sales" tab to the Reports host. Every number = definition + engine function + drill + hand-computed check + mutation test + render + zone run.
 Inventory analytics (was labelled v12.4): Summary, Valuation (stock pie moves here), Movement, Ageing/dead stock, ABC, Reorder, Expiry, Shrinkage.
@@ -67,4 +70,4 @@ Then R3 finance, R4 compliance (eTIMS needs KRA onboarding), R5 people/payroll, 
 
 ## Pending on the owner's side (ask, don't assume)
 Confirm v12.1/v12.2 pushed. Windows checks: (1) a sale completes, (2) receipt time equals clock, (3) "today's sales" around midnight, (4) Reports → Overview, (5) Settings → Payment Methods and Demo Company, (6) M-Pesa flow.
-Decisions owed: support email + website; EULA licensor entity; product version number; final product name; which verticals first; statutory books?; who handles KRA eTIMS; starter packs locked vs editable; stock value definition (Overview assumes COST); branch architecture; delete LeaveRequestView?; clean old demo rows from his DB.
+Decisions owed: support email + website; EULA licensor entity; product version number; final product name; which verticals first; statutory books?; who handles KRA eTIMS; starter packs locked vs editable; stock value definition (Overview assumes COST); branch architecture; (LeaveRequestView: owner said do NOT delete, finish it); clean old demo rows from his DB.
