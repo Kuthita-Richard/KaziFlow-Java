@@ -1,502 +1,273 @@
 package com.kaziflow.views;
 
-import com.kaziflow.dao.ProductDAO;
 import com.kaziflow.dao.PurchaseDAO;
+import com.kaziflow.dao.ProductDAO;
 import com.kaziflow.dao.SupplierDAO;
 import com.kaziflow.models.Product;
 import com.kaziflow.models.Purchase;
-import com.kaziflow.models.PurchaseItem;
 import com.kaziflow.models.Supplier;
-import com.kaziflow.utils.KESFormatter;
+import com.kaziflow.services.Approvals;
+import com.kaziflow.services.AuditLog;
+import com.kaziflow.services.PaymentMethods;
+import com.kaziflow.services.PurchaseDraft;
+import com.kaziflow.utils.Amounts;
+import com.kaziflow.utils.PaymentMethodCombo;
 import com.kaziflow.utils.SessionManager;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.util.StringConverter;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 /**
- * Full Purchase Order creation screen.
- * Supplier selection → product search → line items → totals → save.
+ * The full purchase order form. All the arithmetic, validation and rules live in {@link PurchaseDraft}; this screen collects
+ * the fields, shows what the draft says, and saves through {@link PurchaseDAO}.
+ *
+ * <p>Two modes of the same form: {@link Mode#ORDER} (goods are ordered, not here yet: saved as "waiting for delivery", no stock
+ * added; has an expected-delivery date) and {@link Mode#RECEIVED} (goods are already here: stock is added when saved). An
+ * order big enough to need an approval to be received is saved as waiting even in received mode, and the person is told first.
+ *
+ * <p>The root is a plain VBox (no ScrollPane): the page that hosts it adds scrolling. Everything a person does is also a public
+ * method, and every control has an id, so the checks drive the same code a click does.
  */
 public class NewPurchaseView {
 
-    private VBox root;
+    public enum Mode { ORDER, RECEIVED }
 
-    // State
-    private Supplier selectedSupplier;
-    private final ObservableList<PurchaseItem> cartItems = FXCollections.observableArrayList();
-    private final List<Product> allProducts;
-
-    // UI refs
-    private Label supplierLabel;
-    private TableView<PurchaseItem> itemsTable;
-    private Label subtotalLabel, vatLabel, totalLabel;
-    private ComboBox<String> productSearch;
-    private TextField qtyField, unitCostField;
-    private Button addItemBtn, saveBtn;
-    private Label poNumberLabel;
-
-    private final SupplierDAO supplierDAO = new SupplierDAO();
-    private final ProductDAO productDAO   = new ProductDAO();
+    private final Mode mode;
+    private final Runnable onSaved;
+    private final PurchaseDraft draft = new PurchaseDraft();
     private final PurchaseDAO purchaseDAO = new PurchaseDAO();
+    private final List<Product> allProducts = new ProductDAO().findAll();
+    private final List<Supplier> suppliers = new SupplierDAO().findAll();
+    private Supplier supplier;
 
-    private final Runnable onSaved; // callback to refresh parent
+    /** Asks whether to go ahead when the order will be held for approval; replaced by the checks. */
+    public Function<String, Boolean> confirmHeld = msg -> {
+        Alert a = new Alert(Alert.AlertType.CONFIRMATION, msg, ButtonType.OK, ButtonType.CANCEL);
+        a.setHeaderText("Save as waiting for approval?");
+        return a.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+    };
+    /** Tells the person the order was saved; replaced by the checks. */
+    public java.util.function.Consumer<Purchase> savedNotice = p -> {
+        try { com.kaziflow.utils.Toast.success(com.kaziflow.utils.SceneManager.getInstance().getStage(), "Purchase order " + p.getPurchaseNumber() + " saved", PurchaseDraft.money(p.getTotalAmount()) + " · " + PurchaseDraft.statusLabel(p.getStatus())); }
+        catch (Exception ignored) { }
+    };
 
-    public NewPurchaseView(Runnable onSaved) {
-        this.onSaved = onSaved;
-        this.allProducts = productDAO.findAll();
-        buildUI();
+    private final VBox root = new VBox(16);
+    private final VBox linesBox = new VBox(6);
+    private final Label message = new Label(), notice = new Label(), supplierInfo = new Label();
+    private final Label subtotalL = new Label(), vatL = new Label(), totalL = new Label(), balanceL = new Label();
+    private ComboBox<Supplier> supplierCombo;
+    private ComboBox<Product> productCombo;
+    private TextField productSearch, qtyField, costField, termsField, paidField, invoiceField, etimsField;
+    private ComboBox<String> statusCombo, payCombo;
+    private DatePicker deliveryPicker;
+    private TextArea notesArea;
+    private CheckBox vatBox;
+    private Button saveBtn;
+
+    public NewPurchaseView(Runnable onSaved) { this(Mode.ORDER, onSaved); }
+
+    public NewPurchaseView(Mode mode, Runnable onSaved) {
+        this.mode = mode; this.onSaved = onSaved;
+        root.setPadding(new Insets(20)); root.setStyle("-fx-background-color:#f8fafc;");
+        VBox left = new VBox(16, supplierCard(), itemEntryCard(), itemsCard());
+        VBox right = new VBox(16, summaryCard(), detailsCard());
+        HBox.setHgrow(left, Priority.ALWAYS); right.setPrefWidth(340); right.setMinWidth(320);
+        HBox cols = new HBox(16, left, right);
+        message.setId("po-error"); message.setWrapText(true); message.setStyle("-fx-text-fill:#b91c1c;-fx-font-weight:bold;"); message.setManaged(false); message.setVisible(false);
+        root.getChildren().addAll(header(), cols, message);
+        refresh();
     }
 
     public VBox getRoot() { return root; }
+    public PurchaseDraft draft() { return draft; }
+    public Mode mode() { return mode; }
+    public String message() { return message.isVisible() ? message.getText() : null; }
+    public String noticeText() { return notice.isVisible() ? notice.getText() : null; }
 
-    // ─────────────────────────────────────────────────────────────────────────
+    // ── what a person does (also the test API) ───────────────────────────────────────────────────────────────────
 
-    private void buildUI() {
-        root = new VBox(0);
-        root.setStyle("-fx-background-color: #f8fafc;");
-
-        root.getChildren().addAll(buildTopBar(), buildContent());
+    public void chooseSupplier(Supplier s) {
+        supplier = s; supplierCombo.setValue(s);
+        if (s != null) {
+            termsField.setText(String.valueOf(s.getPaymentTerms()));   // the supplier's usual terms, in days: a starting point, editable
+            supplierInfo.setText((s.getPhone() == null ? "" : s.getPhone()) + (s.getEmail() == null || s.getEmail().isBlank() ? "" : "  ·  " + s.getEmail())
+                    + "\nUsual terms: " + s.getPaymentTerms() + " days  ·  We owe them: " + PurchaseDraft.money(s.getOutstandingBalance()));
+        } else supplierInfo.setText("No supplier selected");
+        refresh();
     }
 
-    private HBox buildTopBar() {
-        HBox bar = new HBox(); bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setPadding(new Insets(16, 24, 16, 24));
-        bar.setStyle("-fx-background-color: white; -fx-border-color: transparent transparent #e2e8f0 transparent; -fx-border-width: 0 0 1 0;");
-
-        VBox titleBox = new VBox(2);
-        Label title = new Label("New Purchase Order");
-        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
-        poNumberLabel = new Label("PO# will be auto-generated");
-        poNumberLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
-        titleBox.getChildren().addAll(title, poNumberLabel);
-
-        Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
-
-        Button cancelBtn = new Button("✕ Cancel");
-        cancelBtn.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 38px; -fx-padding: 0 16; -fx-cursor: hand; -fx-font-size: 13px;");
-        cancelBtn.setOnAction(e -> { if (onSaved != null) onSaved.run(); });
-
-        saveBtn = new Button("✓ Save Purchase Order");
-        saveBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 38px; -fx-padding: 0 18; -fx-cursor: hand; -fx-font-size: 13px;");
-        saveBtn.setDisable(true);
-        saveBtn.setOnAction(e -> savePurchaseOrder());
-
-        bar.getChildren().addAll(titleBox, sp, cancelBtn, saveBtn);
-        bar.setSpacing(10);
-        return bar;
+    /** @return null when added, else why not. */
+    public String addLine(Product p, double qty, double unitCost) {
+        String err = draft.addLine(p.getId(), p.getName(), p.getSku(), qty, unitCost);
+        if (err != null) { say(err); return err; }
+        say(null); refresh(); return null;
     }
 
-    private HBox buildContent() {
-        HBox row = new HBox(20);
-        row.setPadding(new Insets(24));
+    public String setQuantity(int index, double qty) {
+        String err = draft.setQuantity(index, qty);
+        if (err != null) say(err); else say(null);
+        refresh(); return err;
+    }
 
-        // ── Left: main form ──
-        VBox left = new VBox(20);
-        HBox.setHgrow(left, Priority.ALWAYS);
-        left.getChildren().addAll(buildSupplierCard(), buildItemEntryCard(), buildItemsTable());
+    public void removeLine(int index) { draft.removeLine(index); refresh(); }
 
-        // ── Right: summary + meta ──
-        VBox right = buildRightPanel();
-        right.setPrefWidth(300);
+    /** @return the saved purchase, or null (then {@link #message()} says why, unless the person declined the held-for-approval question). */
+    public Purchase save() {
+        String err = sync();
+        if (err != null) { say(err); return null; }
+        List<String> problems = draft.problems();
+        if (!problems.isEmpty()) { say(String.join(" ", problems)); return null; }
+        String held = draft.statusNotice();
+        if (held != null && !confirmHeld.apply(held)) return null;
+        Integer uid = null;
+        try { uid = SessionManager.getInstance().getCurrentUser() == null ? null : SessionManager.getInstance().getCurrentUser().getId(); } catch (Exception ignored) { }
+        Purchase saved = purchaseDAO.save(draft.toPurchase(LocalDate.now(), uid));
+        if (saved == null) { say("The order could not be saved, so nothing was recorded."); return null; }
+        AuditLog.logPurchaseOrder(saved.getId(), saved.getPurchaseNumber(), saved.getTotalAmount());
+        say(null); savedNotice.accept(saved);
+        if (onSaved != null) onSaved.run();
+        return saved;
+    }
 
-        row.getChildren().addAll(left, right);
+    // ── fields -> draft ──────────────────────────────────────────────────────────────────────────────────────────
+
+    /** Copies what is typed into the draft; @return a plain-words problem with the typing itself, or null. */
+    String sync() {
+        draft.supplier(supplier == null ? 0 : supplier.getId(), supplier == null ? null : supplier.getName());
+        draft.status(mode == Mode.RECEIVED || statusCombo.getSelectionModel().getSelectedIndex() == 1 ? PurchaseDraft.RECEIVED : PurchaseDraft.PENDING);
+        draft.paymentMethod(payCombo.getValue());
+        draft.vatApplies(vatBox.isSelected());
+        draft.notes(notesArea.getText()); draft.supplierInvoiceNo(invoiceField.getText()); draft.supplierEtimsNo(etimsField.getText());
+        draft.expectedDate(mode == Mode.ORDER ? deliveryPicker.getValue() : null);
+        String paid = paidField.getText() == null ? "" : paidField.getText().trim();
+        if (paid.isEmpty()) draft.amountPaid(0);
+        else { Double v = Amounts.parse(paid); if (v == null) return "The amount paid must be a number, for example 5000 or 5,000."; draft.amountPaid(v); }
+        String t = termsField.getText() == null ? "" : termsField.getText().trim();
+        if (t.isEmpty()) draft.termsDays(null);
+        else { if (!t.matches("\\d{1,4}")) return "Payment terms are a whole number of days, for example 30."; draft.termsDays(Integer.parseInt(t)); }
+        return null;
+    }
+
+    // ── drawing ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+    private void refresh() {
+        sync();   // a typing problem is reported on Save; while typing the totals simply use what is valid so far
+        linesBox.getChildren().clear();
+        List<PurchaseDraft.Line> lines = draft.lines();
+        if (lines.isEmpty()) { Label l = new Label("No products yet. Search above and add them."); l.setId("po-empty"); l.setStyle("-fx-text-fill:#94a3b8;"); linesBox.getChildren().add(l); }
+        for (int i = 0; i < lines.size(); i++) linesBox.getChildren().add(lineRow(i, lines.get(i)));
+        subtotalL.setText(PurchaseDraft.money(draft.subtotal())); vatL.setText(PurchaseDraft.money(draft.vat()));
+        totalL.setText(PurchaseDraft.money(draft.total())); balanceL.setText(PurchaseDraft.money(Math.max(0, draft.balance())));
+        String n = draft.statusNotice();
+        notice.setText(n == null ? "" : n); notice.setVisible(n != null); notice.setManaged(n != null);
+        saveBtn.setDisable(supplier == null || lines.isEmpty());
+    }
+
+    private HBox lineRow(int i, PurchaseDraft.Line l) {
+        Label name = new Label(l.name() + (l.sku() == null ? "" : "  [" + l.sku() + "]")); name.setStyle("-fx-font-weight:bold;-fx-text-fill:#1e293b;"); HBox.setHgrow(name, Priority.ALWAYS); name.setMaxWidth(Double.MAX_VALUE);
+        TextField q = new TextField(trim(l.quantity())); q.setId("po-qty-" + i); q.setPrefWidth(70);
+        q.setOnAction(e -> { Double v = Amounts.parse(q.getText()); if (v == null) say("The quantity must be a number."); else setQuantity(i, v); });
+        Label cost = new Label("× " + PurchaseDraft.money(l.unitCost())); cost.setStyle("-fx-text-fill:#64748b;");
+        Label tot = new Label(PurchaseDraft.money(l.total())); tot.setId("po-line-total-" + i); tot.setStyle("-fx-font-weight:bold;"); tot.setMinWidth(Region.USE_PREF_SIZE);
+        Button x = new Button("✕"); x.setId("po-remove-" + i); x.setStyle("-fx-text-fill:#dc2626;-fx-background-color:transparent;"); x.setOnAction(e -> removeLine(i));
+        HBox row = new HBox(10, name, q, cost, tot, x); row.setAlignment(Pos.CENTER_LEFT); row.setId("po-line-" + i);
+        row.setStyle("-fx-background-color:#f8fafc;-fx-background-radius:8;-fx-padding:6 10;");
         return row;
     }
 
-    // ─── Supplier Card ──────────────────────────────────────────────────────
-
-    private VBox buildSupplierCard() {
-        VBox card = card();
-
-        HBox header = new HBox(10); header.setAlignment(Pos.CENTER_LEFT);
-        Label title = new Label("Supplier Details"); title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
-        header.getChildren().add(title);
-
-        // Supplier search combo
-        ComboBox<String> supplierCombo = new ComboBox<>();
-        supplierCombo.setPromptText("Search and select supplier...");
-        supplierCombo.setEditable(true);
-        supplierCombo.setPrefWidth(340);
-        supplierCombo.setPrefHeight(36);
-
-        List<Supplier> suppliers = supplierDAO.findAll();
-        suppliers.forEach(s -> supplierCombo.getItems().add(s.getId() + " — " + s.getName() + " (" + s.getPhone() + ")"));
-
-        supplierLabel = new Label("No supplier selected");
-        supplierLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
-
-        supplierCombo.valueProperty().addListener((obs, o, v) -> {
-            if (v != null && v.contains(" — ")) {
-                int id;
-                try { id = Integer.parseInt(v.split(" — ")[0].trim()); } catch (Exception ex) { return; }
-                selectedSupplier = suppliers.stream().filter(s -> s.getId() == id).findFirst().orElse(null);
-                if (selectedSupplier != null) {
-                    supplierLabel.setText(selectedSupplier.getName() + "  •  " + selectedSupplier.getPhone() + "  •  " + selectedSupplier.getPaymentTerms() + " days terms");
-                    supplierLabel.setStyle("-fx-text-fill: #16a34a; -fx-font-size: 12px; -fx-font-weight: bold;");
-                    refreshSaveButton();
-                }
-            }
-        });
-
-        card.getChildren().addAll(header, supplierCombo, supplierLabel);
-        return card;
-    }
-
-    // ─── Item Entry Card ────────────────────────────────────────────────────
-
-    private VBox buildItemEntryCard() {
-        VBox card = card();
-
-        Label title = new Label("Add Items to Order");
-        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
-
-        HBox entryRow = new HBox(12); entryRow.setAlignment(Pos.CENTER_LEFT);
-
-        // Product search
-        productSearch = new ComboBox<>();
-        productSearch.setEditable(true);
-        productSearch.setPromptText("Search product by name or SKU...");
-        productSearch.setPrefWidth(300);
-        productSearch.setPrefHeight(36);
-        allProducts.forEach(p -> productSearch.getItems().add(p.getId() + " — " + p.getName() + " [" + p.getSku() + "]"));
-
-        // Auto-fill unit cost when product selected
-        productSearch.valueProperty().addListener((obs, o, v) -> {
-            if (v != null && v.contains(" — ")) {
-                int id;
-                try { id = Integer.parseInt(v.split(" — ")[0].trim()); } catch (Exception ex) { return; }
-                allProducts.stream().filter(p -> p.getId() == id).findFirst().ifPresent(p ->
-                    unitCostField.setText(String.valueOf((int) p.getCostPrice()))
-                );
-            }
-        });
-
-        // Quantity
-        Label qtyLbl = new Label("Qty"); qtyLbl.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;");
-        qtyField = new TextField("1");
-        qtyField.setPrefWidth(70); qtyField.setPrefHeight(36);
-        qtyField.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
-
-        // Unit cost
-        Label costLbl = new Label("Unit Cost (KES)"); costLbl.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;");
-        unitCostField = new TextField("0");
-        unitCostField.setPrefWidth(110); unitCostField.setPrefHeight(36);
-        unitCostField.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
-
-        addItemBtn = new Button("+ Add to Order");
-        addItemBtn.setStyle("-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6; -fx-pref-height: 36px; -fx-padding: 0 16; -fx-cursor: hand; -fx-font-size: 13px;");
-        addItemBtn.setOnAction(e -> addItemToCart());
-
-        entryRow.getChildren().addAll(
-            productSearch,
-            new VBox(2, qtyLbl, qtyField),
-            new VBox(2, costLbl, unitCostField),
-            addItemBtn
-        );
-        entryRow.setAlignment(Pos.BOTTOM_LEFT);
-
-        card.getChildren().addAll(title, entryRow);
-        return card;
-    }
-
-    // ─── Items Table ────────────────────────────────────────────────────────
-
-    @SuppressWarnings("unchecked")
-    private VBox buildItemsTable() {
-        VBox card = card();
-
-        HBox header = new HBox(); header.setAlignment(Pos.CENTER_LEFT);
-        Label title = new Label("Order Items");
-        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+    private HBox header() {
+        Label title = new Label(mode == Mode.RECEIVED ? "Record Goods Received" : "New Purchase Order"); title.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#1e293b;");
+        Label sub = new Label(mode == Mode.RECEIVED ? "Goods are already here: saving adds them to stock." : "Order ahead: stock is added when you receive the goods.");
+        sub.setStyle("-fx-text-fill:#64748b;"); sub.setId("po-subtitle");
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
-        Button clearBtn = new Button("✕ Clear All");
-        clearBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #dc2626; -fx-cursor: hand; -fx-font-size: 12px; -fx-border-color: transparent;");
-        clearBtn.setOnAction(e -> { cartItems.clear(); refreshTotals(); });
-        header.getChildren().addAll(title, sp, clearBtn);
+        saveBtn = new Button(mode == Mode.RECEIVED ? "✓ Save and add to stock" : "✓ Save Purchase Order"); saveBtn.setId("po-save");
+        saveBtn.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;");
+        saveBtn.setOnAction(e -> save());
+        HBox h = new HBox(12, new VBox(2, title, sub), sp, saveBtn); h.setAlignment(Pos.CENTER_LEFT);
+        return h;
+    }
 
-        itemsTable = new TableView<>();
-        itemsTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        itemsTable.setPrefHeight(220);
-        itemsTable.setPlaceholder(new Label("No items added. Search for products above."));
-        itemsTable.setStyle("-fx-background-color: white;");
-        itemsTable.setItems(cartItems);
+    private VBox supplierCard() {
+        supplierCombo = new ComboBox<>(javafx.collections.FXCollections.observableArrayList(suppliers)); supplierCombo.setId("po-supplier");
+        supplierCombo.setPromptText("Choose a supplier…"); supplierCombo.setPrefWidth(360);
+        supplierCombo.setConverter(new StringConverter<>() { @Override public String toString(Supplier s) { return s == null ? "" : s.getName(); } @Override public Supplier fromString(String t) { return null; } });
+        supplierCombo.setOnAction(e -> { if (supplierCombo.getValue() != supplier) chooseSupplier(supplierCombo.getValue()); });
+        supplierInfo.setId("po-supplier-card"); supplierInfo.setText("No supplier selected"); supplierInfo.setStyle("-fx-text-fill:#64748b;"); supplierInfo.setWrapText(true);
+        return card("Supplier", supplierCombo, supplierInfo);
+    }
 
-        TableColumn<PurchaseItem,String> nameCol = new TableColumn<>("PRODUCT");
-        nameCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getProductName()));
-        nameCol.setPrefWidth(240);
-
-        TableColumn<PurchaseItem,String> qtyCol = new TableColumn<>("QTY");
-        qtyCol.setCellValueFactory(d -> new SimpleStringProperty(String.valueOf((int) d.getValue().getQuantity())));
-        qtyCol.setCellFactory(c -> editableQtyCell());
-        qtyCol.setPrefWidth(80);
-
-        TableColumn<PurchaseItem,String> unitCol = new TableColumn<>("UNIT COST");
-        unitCol.setCellValueFactory(d -> new SimpleStringProperty(KESFormatter.formatNumber(d.getValue().getUnitCost())));
-        unitCol.setPrefWidth(110);
-
-        TableColumn<PurchaseItem,String> totalCol = new TableColumn<>("SUBTOTAL");
-        totalCol.setCellValueFactory(d -> new SimpleStringProperty(KESFormatter.format(d.getValue().getLineTotal())));
-        totalCol.setPrefWidth(120);
-
-        TableColumn<PurchaseItem,Void> removeCol = new TableColumn<>("");
-        removeCol.setPrefWidth(50);
-        removeCol.setCellFactory(c -> new TableCell<>() {
-            private final Button btn = new Button("✕");
-            { btn.setStyle("-fx-background-color: transparent; -fx-text-fill: #dc2626; -fx-cursor: hand; -fx-font-size: 13px; -fx-border-color: transparent;");
-              btn.setOnAction(e -> { cartItems.remove(getTableView().getItems().get(getIndex())); refreshTotals(); }); }
-            @Override protected void updateItem(Void v, boolean empty) { super.updateItem(v, empty); setGraphic(empty ? null : btn); }
+    private VBox itemEntryCard() {
+        productSearch = new TextField(); productSearch.setId("po-search"); productSearch.setPromptText("Search a product by name or SKU");
+        productCombo = new ComboBox<>(); productCombo.setId("po-product"); productCombo.setPrefWidth(420); productCombo.setPromptText("Choose a product…");
+        productCombo.setConverter(new StringConverter<>() { @Override public String toString(Product p) { return p == null ? "" : p.getName() + " [" + p.getSku() + "]"; } @Override public Product fromString(String t) { return null; } });
+        filterProducts("");
+        productSearch.textProperty().addListener((o, a, b) -> filterProducts(b));
+        qtyField = new TextField("1"); qtyField.setId("po-qty"); qtyField.setPrefWidth(80);
+        costField = new TextField("0"); costField.setId("po-cost"); costField.setPrefWidth(110); costField.setPromptText("Unit cost, no VAT");
+        productCombo.setOnAction(e -> { Product p = productCombo.getValue(); if (p != null) costField.setText(trim(p.getCostPrice())); });
+        Button add = new Button("+ Add to order"); add.setId("po-add"); add.setStyle("-fx-background-color:#0f766e;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:6;");
+        add.setOnAction(e -> {
+            Product p = productCombo.getValue(); Double q = Amounts.parse(qtyField.getText()), c = Amounts.parse(costField.getText());
+            if (p == null) { say("Choose a product first."); return; }
+            if (q == null) { say("The quantity must be a number."); return; }
+            if (c == null) { say("The unit cost must be a number, for example 1250 or 1,250.50."); return; }
+            if (addLine(p, q, c) == null) { productCombo.setValue(null); qtyField.setText("1"); costField.setText("0"); }
         });
-
-        itemsTable.getColumns().addAll(nameCol, qtyCol, unitCol, totalCol, removeCol);
-
-        card.getChildren().addAll(header, itemsTable);
-        return card;
+        HBox row = new HBox(10, productCombo, new Label("Qty"), qtyField, new Label("Cost"), costField, add); row.setAlignment(Pos.CENTER_LEFT);
+        return card("Add products", productSearch, row);
     }
 
-    private TableCell<PurchaseItem,String> editableQtyCell() {
-        return new TableCell<>() {
-            private final TextField tf = new TextField();
-            {
-                tf.setPrefWidth(60);
-                tf.setStyle("-fx-font-size: 13px;");
-                tf.setOnAction(e -> commitEdit(tf.getText()));
-                tf.focusedProperty().addListener((obs, o, focused) -> { if (!focused) commitEdit(tf.getText()); });
-            }
-            @Override protected void updateItem(String v, boolean empty) {
-                super.updateItem(v, empty);
-                if (empty || v == null) { setGraphic(null); return; }
-                tf.setText(v);
-                setGraphic(tf);
-            }
-            @Override public void commitEdit(String newVal) {
-                super.commitEdit(newVal);
-                try {
-                    double qty = Double.parseDouble(newVal);
-                    if (qty <= 0) return;
-                    getTableView().getItems().get(getIndex()).setQuantity(qty);
-                    refreshTotals();
-                    getTableView().refresh();
-                } catch (NumberFormatException ignored) {}
-            }
-        };
+    private void filterProducts(String q) {
+        String f = q == null ? "" : q.trim().toLowerCase();
+        productCombo.getItems().setAll(allProducts.stream().filter(p -> f.isEmpty() || p.getName().toLowerCase().contains(f) || (p.getSku() != null && p.getSku().toLowerCase().contains(f))).limit(100).toList());
     }
 
-    // ─── Right Panel ────────────────────────────────────────────────────────
+    private VBox itemsCard() { return card("Order lines", linesBox); }
 
-    private VBox buildRightPanel() {
-        VBox panel = new VBox(16);
-
-        // Order summary
-        VBox summaryCard = card();
-        Label summaryTitle = new Label("Order Summary");
-        summaryTitle.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
-
-        subtotalLabel = new Label("KES 0.00");
-        vatLabel      = new Label("KES 0.00");
-        totalLabel    = new Label("KES 0.00");
-
-        summaryCard.getChildren().addAll(
-            summaryTitle,
-            summaryRow("Subtotal:", subtotalLabel),
-            summaryRow("VAT (16%):", vatLabel),
-            divider(),
-            summaryRowBold("TOTAL:", totalLabel)
-        );
-
-        // Order details
-        VBox detailsCard = card();
-        Label detailsTitle = new Label("Order Details");
-        detailsTitle.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
-
-        // Expected delivery date
-        Label delivLabel = new Label("Expected Delivery");
-        delivLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;");
-        DatePicker delivDate = new DatePicker(LocalDate.now().plusDays(7));
-        delivDate.setPrefWidth(230); delivDate.setPrefHeight(34);
-
-        // Payment terms
-        Label termsLabel = new Label("Payment Terms");
-        termsLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;");
-        ComboBox<String> termsCombo = new ComboBox<>();
-        termsCombo.getItems().addAll("Immediate", "Net 7", "Net 15", "Net 30", "Net 60");
-        termsCombo.setValue("Net 30"); termsCombo.setPrefWidth(230); termsCombo.setPrefHeight(34);
-
-        // Status
-        Label statusLabel = new Label("Order Status");
-        statusLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;");
-        ComboBox<String> statusCombo = new ComboBox<>();
-        statusCombo.getItems().addAll("draft", "pending", "confirmed", "received");
-        statusCombo.setValue("confirmed"); statusCombo.setPrefWidth(230); statusCombo.setPrefHeight(34);
-
-        // Notes
-        Label notesLabel = new Label("Notes / Remarks");
-        notesLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;");
-        TextArea notesArea = new TextArea();
-        notesArea.setPromptText("Optional notes for this purchase order...");
-        notesArea.setPrefRowCount(3); notesArea.setPrefWidth(230);
-        notesArea.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 12px;");
-
-        detailsCard.getChildren().addAll(detailsTitle, delivLabel, delivDate, termsLabel, termsCombo, statusLabel, statusCombo, notesLabel, notesArea);
-
-        // Wire save button metadata
-        saveBtn.setUserData(new Object[]{ delivDate, termsCombo, statusCombo, notesArea });
-
-        panel.getChildren().addAll(summaryCard, detailsCard);
-        return panel;
+    private VBox summaryCard() {
+        subtotalL.setId("po-subtotal"); vatL.setId("po-vat"); totalL.setId("po-total"); balanceL.setId("po-balance");
+        totalL.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#2563eb;");
+        vatBox = new CheckBox("VAT applies to this order"); vatBox.setId("po-vat-applies"); vatBox.setSelected(draft.vatApplies());
+        vatBox.setOnAction(e -> refresh());
+        notice.setId("po-notice"); notice.setWrapText(true); notice.setStyle("-fx-text-fill:#92400e;-fx-background-color:#fef3c7;-fx-background-radius:8;-fx-padding:8 10;"); notice.setManaged(false); notice.setVisible(false);
+        return card("Summary", line("Subtotal (no VAT)", subtotalL), vatBox, line("VAT", vatL), line("Total", totalL), line("Still to pay", balanceL), notice);
     }
 
-    // ─── Logic ───────────────────────────────────────────────────────────────
-
-    private void addItemToCart() {
-        String productVal = productSearch.getValue();
-        if (productVal == null || productVal.isBlank()) {
-            showError("Select a product first.");
-            return;
-        }
-
-        int productId;
-        try { productId = Integer.parseInt(productVal.split(" — ")[0].trim()); }
-        catch (Exception e) { showError("Invalid product selection."); return; }
-
-        Product product = allProducts.stream().filter(p -> p.getId() == productId).findFirst().orElse(null);
-        if (product == null) { showError("Product not found."); return; }
-
-        double qty, cost;
-        try { qty = Double.parseDouble(qtyField.getText()); }
-        catch (Exception e) { showError("Invalid quantity."); return; }
-        try { cost = Double.parseDouble(unitCostField.getText()); }
-        catch (Exception e) { showError("Invalid unit cost."); return; }
-
-        if (qty <= 0) { showError("Quantity must be greater than 0."); return; }
-        if (cost < 0)  { showError("Unit cost cannot be negative."); return; }
-
-        // Check if product already in cart
-        for (PurchaseItem existing : cartItems) {
-            if (existing.getProductId() == productId) {
-                existing.setQuantity(existing.getQuantity() + qty);
-                itemsTable.refresh();
-                refreshTotals();
-                return;
-            }
-        }
-
-        PurchaseItem item = new PurchaseItem();
-        item.setProductId(product.getId());
-        item.setProductName(product.getName());
-        item.setQuantity(qty);
-        item.setUnitCost(cost);
-
-        cartItems.add(item);
-        refreshTotals();
-        refreshSaveButton();
-
-        // Reset entry fields
-        productSearch.setValue(null);
-        qtyField.setText("1");
-        unitCostField.setText("0");
-    }
-
-    private void refreshTotals() {
-        double subtotal = cartItems.stream().mapToDouble(PurchaseItem::getLineTotal).sum();
-        double vat = subtotal * com.kaziflow.services.VATConfig.getInstance().getRate();
-        double total = subtotal + vat;
-
-        subtotalLabel.setText(KESFormatter.format(subtotal));
-        vatLabel.setText(KESFormatter.format(vat));
-        totalLabel.setText(KESFormatter.format(total));
-        totalLabel.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
-
-        refreshSaveButton();
-    }
-
-    private void refreshSaveButton() {
-        saveBtn.setDisable(selectedSupplier == null || cartItems.isEmpty());
-    }
-
-    @SuppressWarnings("unchecked")
-    private void savePurchaseOrder() {
-        if (selectedSupplier == null || cartItems.isEmpty()) return;
-
-        Object[] meta = (Object[]) saveBtn.getUserData();
-        DatePicker delivDate    = meta != null ? (DatePicker)     meta[0] : null;
-        ComboBox<String> terms  = meta != null ? (ComboBox<String>)meta[1] : null;
-        ComboBox<String> status = meta != null ? (ComboBox<String>)meta[2] : null;
-        TextArea notes          = meta != null ? (TextArea)        meta[3] : null;
-
-        double subtotal = cartItems.stream().mapToDouble(PurchaseItem::getLineTotal).sum();
-        double vat = subtotal * com.kaziflow.services.VATConfig.getInstance().getRate();
-        double total = subtotal + vat;
-
-        Purchase po = new Purchase();
-        po.setSupplierId(selectedSupplier.getId());
-        po.setSupplierName(selectedSupplier.getName());
-        po.setSubtotal(subtotal);
-        po.setVatAmount(vat);
-        po.setTotalAmount(total);
-        po.setStatus(status != null ? status.getValue() : "confirmed");
-        po.setPaymentTerms(terms != null ? terms.getValue() : "Net 30");
-        po.setNotes(notes != null ? notes.getText() : "");
-        po.setDueDate(delivDate != null ? delivDate.getValue() : LocalDate.now().plusDays(7));
-        po.setCreatedBy(SessionManager.getInstance().getCurrentUser() != null
-            ? SessionManager.getInstance().getCurrentUser().getId() : 1);
-        po.setItems(new ArrayList<>(cartItems));
-
-        Purchase saved = purchaseDAO.save(po);
-        if (saved != null) {
-            Alert ok = new Alert(Alert.AlertType.INFORMATION,
-                "Purchase Order " + saved.getPurchaseNumber() + " saved!\nTotal: " + KESFormatter.format(total),
-                ButtonType.OK);
-            ok.setTitle("Purchase Order Created"); ok.setHeaderText(null);
-            ok.showAndWait();
-            if (onSaved != null) onSaved.run();
-        } else {
-            showError("Failed to save purchase order. Please try again.");
-        }
-    }
-
-    // ─── Helpers ─────────────────────────────────────────────────────────────
-
-    private VBox card() {
-        VBox c = new VBox(12);
-        c.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+    private VBox detailsCard() {
+        statusCombo = new ComboBox<>(javafx.collections.FXCollections.observableArrayList("Waiting for delivery", "Received — goods are here")); statusCombo.setId("po-status"); statusCombo.getSelectionModel().selectFirst();
+        statusCombo.setOnAction(e -> refresh());
+        deliveryPicker = new DatePicker(); deliveryPicker.setId("po-delivery"); deliveryPicker.setPromptText("Expected delivery date");
+        termsField = new TextField(); termsField.setId("po-terms"); termsField.setPromptText("Days to pay, e.g. 30");
+        payCombo = PaymentMethodCombo.create(PaymentMethods.Scope.PURCHASES, "credit"); payCombo.setId("po-payment");
+        paidField = new TextField(); paidField.setId("po-paid"); paidField.setPromptText("Paid now (leave empty if none)");
+        paidField.textProperty().addListener((o, a, b) -> refresh());
+        termsField.textProperty().addListener((o, a, b) -> refresh());
+        invoiceField = new TextField(); invoiceField.setId("po-invoice"); invoiceField.setPromptText("Supplier's invoice number");
+        etimsField = new TextField(); etimsField.setId("po-etims"); etimsField.setPromptText("eTIMS invoice no. printed on it");
+        notesArea = new TextArea(); notesArea.setId("po-notes"); notesArea.setPromptText("Notes"); notesArea.setPrefRowCount(3);
+        VBox c = card("Details");
+        if (mode == Mode.ORDER) { c.getChildren().addAll(new Label("Status"), statusCombo, new Label("Expected delivery"), deliveryPicker); }
+        c.getChildren().addAll(new Label("Days allowed to pay"), termsField, new Label("How it is paid"), payCombo, new Label("Paid so far (KES)"), paidField,
+                new Label("Supplier's invoice number"), invoiceField, new Label("Supplier's eTIMS number"), etimsField, new Label("Notes"), notesArea);
         return c;
     }
 
-    private HBox summaryRow(String label, Label valueLabel) {
-        HBox row = new HBox(); row.setAlignment(Pos.CENTER_LEFT);
-        row.setPadding(new Insets(4, 0, 4, 0));
-        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill: #475569; -fx-font-size: 13px;");
-        Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
-        valueLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #1e293b;");
-        row.getChildren().addAll(lbl, sp, valueLabel);
-        return row;
-    }
+    // ── small helpers ────────────────────────────────────────────────────────────────────────────────────────────
 
-    private HBox summaryRowBold(String label, Label valueLabel) {
-        HBox row = summaryRow(label, valueLabel);
-        row.getChildren().stream().filter(n -> n instanceof Label).forEach(n ->
-            ((Label) n).setStyle("-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #1e293b;")
-        );
-        return row;
+    private void say(String s) { message.setText(s == null ? "" : s); message.setVisible(s != null); message.setManaged(s != null); }
+    private static HBox line(String k, Label v) { Label l = new Label(k); l.setStyle("-fx-text-fill:#64748b;"); Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS); return new HBox(8, l, sp, v); }
+    private static VBox card(String title, javafx.scene.Node... nodes) {
+        Label t = new Label(title); t.setStyle("-fx-font-size:15px;-fx-font-weight:bold;-fx-text-fill:#1e293b;");
+        VBox b = new VBox(8, t); b.getChildren().addAll(nodes); b.setPadding(new Insets(16));
+        b.setStyle("-fx-background-color:white;-fx-background-radius:12;-fx-border-color:#e2e8f0;-fx-border-radius:12;");
+        return b;
     }
-
-    private Region divider() {
-        Region r = new Region(); r.setPrefHeight(1);
-        r.setStyle("-fx-background-color: #e2e8f0; -fx-margin: 4 0;");
-        return r;
-    }
-
-    private void showError(String msg) {
-        Alert a = new Alert(Alert.AlertType.WARNING, msg, ButtonType.OK);
-        com.kaziflow.utils.DialogUtils.makeResizable(a);
-        a.setHeaderText(null); a.setTitle("Validation"); a.show();
-    }
+    private static String trim(double d) { return d == Math.floor(d) ? String.valueOf((long) d) : String.valueOf(d); }
 }

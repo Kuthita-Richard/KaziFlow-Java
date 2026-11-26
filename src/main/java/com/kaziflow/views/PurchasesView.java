@@ -27,6 +27,7 @@ import java.util.List;
 public class PurchasesView {
 
     private VBox root;
+    private StackPane area;   // the tab content; a full page (the order desk) temporarily replaces it
     // Suppliers tab
     private ObservableList<Supplier> supplierData = FXCollections.observableArrayList();
     private TableView<Supplier> supplierTable;
@@ -54,7 +55,7 @@ public class PurchasesView {
         Button orderTab   = tabBtn("Purchase Orders",  false);
         Button returnsTab = tabBtn("Returns",          false);
 
-        StackPane area = new StackPane(); area.setStyle("-fx-background-color:#f8fafc;"); VBox.setVgrow(area, Priority.ALWAYS);
+        area = new StackPane(); area.setStyle("-fx-background-color:#f8fafc;"); VBox.setVgrow(area, Priority.ALWAYS);
         VBox suppView    = buildSuppliersView();
         VBox orderView   = buildPurchaseOrdersView();
         VBox returnsView = buildReturnsView();
@@ -256,9 +257,16 @@ public class PurchasesView {
     private VBox buildPurchaseOrdersView() {
         VBox view = new VBox(0); view.setStyle("-fx-background-color:#f8fafc;");
         Button newOrderBtn = new Button("+ New Purchase Order");
-        newOrderBtn.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;");
-        newOrderBtn.setOnAction(e -> showNewPurchaseOrderDialog());
-        view.getChildren().addAll(pageHeader("Purchase Orders","Purchases › Purchase Orders",newOrderBtn), buildPurchaseOrdersBody());
+        newOrderBtn.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;");
+        newOrderBtn.setOnAction(e -> openPage(new PurchaseOrderView(() -> { loadPurchases(); SceneManager.getInstance().refreshView("dashboard"); })));
+        Button receivedBtn = new Button("📥 Record Goods Received");
+        receivedBtn.setStyle("-fx-background-color:#0f766e;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 16;-fx-cursor:hand;");
+        receivedBtn.setOnAction(e -> new AddPurchaseDialog(() -> { loadPurchases(); SceneManager.getInstance().refreshView("dashboard"); }).show());
+        Button quickBtn = new Button("⚡ Quick Order");
+        quickBtn.setStyle("-fx-background-color:white;-fx-text-fill:#2563eb;-fx-font-weight:bold;-fx-background-radius:8;-fx-border-color:#2563eb;-fx-border-radius:8;-fx-pref-height:38px;-fx-padding:0 16;-fx-cursor:hand;");
+        quickBtn.setOnAction(e -> showNewPurchaseOrderDialog());
+        HBox actions = new HBox(10, quickBtn, receivedBtn, newOrderBtn); actions.setAlignment(Pos.CENTER_RIGHT);
+        view.getChildren().addAll(pageHeader("Purchase Orders","Purchases › Purchase Orders",actions), buildPurchaseOrdersBody());
         return view;
     }
 
@@ -423,11 +431,9 @@ public class PurchasesView {
         if (!supplierCombo.getItems().isEmpty()) supplierCombo.setValue(supplierCombo.getItems().get(0));
         supplierCombo.setPrefWidth(240);
 
-        DatePicker poDate = new DatePicker(LocalDate.now()); poDate.setPrefWidth(160);
-
         ComboBox<String> pmtCombo = com.kaziflow.utils.PaymentMethodCombo.create(com.kaziflow.services.PaymentMethods.Scope.PURCHASES, "credit"); pmtCombo.setPrefWidth(150);
 
-        headerRow.getChildren().addAll(lbl("Supplier:"), supplierCombo, lbl("Date:"), poDate, lbl("Payment:"), pmtCombo);
+        headerRow.getChildren().addAll(lbl("Supplier:"), supplierCombo, lbl("Payment:"), pmtCombo);
 
         // ── Add Item Row ──
         HBox addItemRow = new HBox(10); addItemRow.setAlignment(Pos.CENTER_LEFT);
@@ -555,19 +561,15 @@ public class PurchasesView {
                     String[] suppParts = supplierCombo.getValue().split(":",2);
                     int suppId = Integer.parseInt(suppParts[0]);
 
-                    Purchase po = new Purchase();
-                    po.setSupplierId(suppId);
-                    po.setSupplierName(suppParts[1]);
-                    po.setStatus("pending");
-                    po.setPaymentMethod(pmtCombo.getValue());
-                    po.setPaymentStatus("unpaid");
-                    po.setNotes(notesField.getText().trim());
-
-                    double total=0; for(PurchaseItem pi:lineItems) total+=pi.getLineTotal();
-                    po.setTotalAmount(total);
-                    po.setItems(lineItems);
-
-                    try { po.setCreatedBy(SessionManager.getInstance().getCurrentUser().getId()); } catch(Exception ignored){}
+                    Supplier chosen = suppliers.stream().filter(x -> x.getId() == suppId).findFirst().orElse(null);
+                    com.kaziflow.services.PurchaseDraft draft = new com.kaziflow.services.PurchaseDraft().supplier(suppId, suppParts[1]).status("pending")
+                            .paymentMethod(pmtCombo.getValue()).notes(notesField.getText()).termsDays(chosen == null ? null : chosen.getPaymentTerms());
+                    for (PurchaseItem pi : lineItems) draft.addLine(pi.getProductId(), pi.getProductName(), pi.getSku(), pi.getQuantity(), pi.getUnitCost());
+                    java.util.List<String> problems = draft.problems();
+                    if (!problems.isEmpty()) { Toast.error(SceneManager.getInstance().getStage(), "PO not saved", String.join(" ", problems)); return; }
+                    Integer uid = null;
+                    try { uid = SessionManager.getInstance().getCurrentUser().getId(); } catch (Exception ignored) { }
+                    Purchase po = draft.toPurchase(LocalDate.now(), uid);   // records VAT, the due date from the supplier's terms, and no receiver for a pending order
 
                     Purchase saved = purchaseDAO.save(po);
                     if (saved!=null) {
@@ -585,9 +587,21 @@ public class PurchasesView {
         });
     }
 
+    /** Shows a full page in place of the tab content, with a way back; the purchase list is reloaded when the person returns. */
+    private void openPage(javafx.scene.Node page) {
+        javafx.scene.Node before = area.getChildren().isEmpty() ? null : area.getChildren().get(0);
+        Button back = new Button("← Back to purchase orders");
+        back.setStyle("-fx-background-color:transparent;-fx-text-fill:#2563eb;-fx-font-weight:bold;-fx-cursor:hand;");
+        back.setOnAction(e -> { if (before != null) area.getChildren().setAll(before); loadPurchases(); });
+        HBox bar = new HBox(back); bar.setPadding(new Insets(10, 20, 6, 20)); bar.setStyle("-fx-background-color:white;-fx-border-color:transparent transparent #e2e8f0 transparent;-fx-border-width:0 0 1 0;");
+        ScrollPane sp = new ScrollPane(page); sp.setFitToWidth(true); sp.setStyle("-fx-background-color:transparent;"); VBox.setVgrow(sp, Priority.ALWAYS);
+        VBox host = new VBox(0, bar, sp);
+        area.getChildren().setAll(host);
+    }
+
     // ═══ SHARED HELPERS ═══════════════════════════════════════════════════════
 
-    private HBox pageHeader(String title, String breadcrumb, Button action) {
+    private HBox pageHeader(String title, String breadcrumb, javafx.scene.Node action) {
         HBox bar = new HBox(); bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(16,24,16,24));
         bar.setStyle("-fx-background-color:white;-fx-border-color:transparent transparent #e2e8f0 transparent;-fx-border-width:0 0 1 0;");
