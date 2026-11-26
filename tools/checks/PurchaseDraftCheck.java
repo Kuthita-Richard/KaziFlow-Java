@@ -45,6 +45,14 @@ public class PurchaseDraftCheck {
         check("a zero cost is allowed (a free sample)", new PurchaseDraft().addLine(p1, "Cement", "P1", 1, 0) == null);
         check("setQuantity rejects 0, NaN", d.setQuantity(0, 0) != null && d.setQuantity(0, Double.NaN) != null && d.lines().get(0).quantity() == 5);
 
+        // ---- rounding: each line is held to the cent, then the lines are added (so what is printed adds up)
+        PurchaseDraft r1 = new PurchaseDraft().vatApplies(false); r1.addLine(p1, "Cement", "P1", 3, 0.333);
+        check("3 x 0.333 = 0.999 is the line 1.00 (not 0.999)", r1.lines().get(0).total() == 1.00 && r1.subtotal() == 1.00);
+        PurchaseDraft r2 = new PurchaseDraft().vatApplies(false); r2.addLine(p1, "Cement", "P1", 1, 0.1); r2.addLine(p2, "Nails", "P2", 1, 0.2);
+        check("0.1 + 0.2 is exactly 0.3 (no 0.30000000000000004)", r2.subtotal() == 0.3 && r2.total() == 0.3);
+        PurchaseDraft r3 = new PurchaseDraft().vatApplies(false); r3.addLine(p1, "Cement", "P1", 1, 0.004); r3.addLine(p2, "Nails", "P2", 1, 0.004);
+        check("two lines of 0.004 are two lines of 0.00: the subtotal is 0.00, not 0.01 (rounded per line, then added)", r3.lines().get(0).total() == 0.0 && r3.subtotal() == 0.0);
+
         // ---- VAT switch and rate
         d.vatApplies(false);
         check("VAT does not apply (supplier not registered): VAT 0, total = subtotal 5,655.80", d.vat() == 0 && near(d.total(), 5655.80));
@@ -117,7 +125,11 @@ public class PurchaseDraftCheck {
                 && num("SELECT COUNT(*) FROM purchases WHERE id=" + noUser.getId() + " AND created_by IS NULL AND received_by IS NULL") == 1);
         Purchase asLiveDialogDoes = new Purchase(); asLiveDialogDoes.setSupplierId(sup); asLiveDialogDoes.setStatus("pending"); asLiveDialogDoes.setPaymentMethod("credit"); asLiveDialogDoes.setPaymentStatus("unpaid"); asLiveDialogDoes.setTotalAmount(50); asLiveDialogDoes.setCreatedBy(1);
         asLiveDialogDoes.setItems(new ArrayList<>(List.of(new com.kaziflow.models.PurchaseItem(p2, "Nails", 1, 50))));
-        check("the shape the old quick dialog saved (created_by set, received_by never set) saves", dao.save(asLiveDialogDoes) != null && num("SELECT COUNT(*) FROM purchases WHERE received_by IS NULL AND created_by=1") >= 1);
+        asLiveDialogDoes.setSupplierInvoiceNo("   "); asLiveDialogDoes.setSupplierEtimsNo("");
+        Purchase liveSaved = dao.save(asLiveDialogDoes);
+        check("the shape the old quick dialog saved (created_by set, received_by never set) saves", liveSaved != null && num("SELECT COUNT(*) FROM purchases WHERE received_by IS NULL AND created_by=1") >= 1);
+        check("blank invoice / eTIMS numbers handed straight to the DAO are stored as NULL, not as empty text", liveSaved != null
+                && num("SELECT COUNT(*) FROM purchases WHERE id=" + liveSaved.getId() + " AND supplier_invoice_no IS NULL AND supplier_etims_no IS NULL") == 1);
         check("a pending order added no stock (P1 still 10)", num("SELECT stock_quantity FROM products WHERE sku='P1'") == 10);
         PurchaseDraft f = new PurchaseDraft().supplier(sup, "S"); f.addLine(p2, "Nails", "P2", 4, 25);   // 100 + 16 = 116
         f.status("received").amountPaid(116).termsDays(30).supplierEtimsNo("ETIMS-77-5521").paymentMethod("cash");
@@ -130,6 +142,13 @@ public class PurchaseDraftCheck {
         sql("INSERT INTO approval_rules (subject, name, min_amount, approver_action) VALUES ('PURCHASE_RECEIVE','Large',3000,'approve_purchase_receive')");
         check("total 3,982.95 >= 3,000: needs approval; the notice names the total and says PENDING", e.needsApprovalToReceive() && e.statusNotice() != null && e.statusNotice().contains("3,982.95") && e.statusNotice().contains("PENDING"));
         check("asked for pending: no notice (nothing is changed)", e.status("pending").statusNotice() == null);
+        sql("UPDATE approval_rules SET min_amount = 3500");
+        check("the rule looks at the TOTAL (3,982.95), not the subtotal (3,433.58): at 3,500 it still applies", e.needsApprovalToReceive());
+        sql("UPDATE approval_rules SET min_amount = 3982.95");
+        check("exactly the total: applies; one cent more: does not", e.needsApprovalToReceive());
+        sql("UPDATE approval_rules SET min_amount = 3982.96");
+        check("a threshold one cent above the total does not apply", !e.needsApprovalToReceive());
+        sql("UPDATE approval_rules SET min_amount = 3000");
         e.status("received");
         Purchase held = e.toPurchase(TODAY, 1);
         check("toPurchase already stores it as pending (received_by 0), so what the screen shows is what is saved", held.getStatus().equals("pending") && held.getReceivedBy() == 0);
