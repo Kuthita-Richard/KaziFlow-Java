@@ -29,6 +29,7 @@ public final class SchemaMigrations {
         new DeliveryDAO().ensureTables();
         new StockTakeDAO().ensureTables();
         new PurchaseDAO().ensureColumns();
+        com.kaziflow.services.LeaveService.ensureTables();
         new CustomerDAO().ensureLoyaltyColumn();
         com.kaziflow.services.AuditLog.ensureHashColumns();
         com.kaziflow.services.NumberSequence.ensureTable();
