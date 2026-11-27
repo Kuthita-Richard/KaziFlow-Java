@@ -54,8 +54,8 @@ public class NewPurchaseView {
     };
     /** Tells the person the order was saved; replaced by the checks. */
     public java.util.function.Consumer<Purchase> savedNotice = p -> {
-        try { com.kaziflow.utils.Toast.success(com.kaziflow.utils.SceneManager.getInstance().getStage(), "Purchase order " + p.getPurchaseNumber() + " saved", PurchaseDraft.money(p.getTotalAmount()) + " · " + PurchaseDraft.statusLabel(p.getStatus())); }
-        catch (Exception ignored) { }
+        javafx.stage.Stage st = com.kaziflow.utils.SceneManager.getInstance().getStage();
+        if (st != null) com.kaziflow.utils.Toast.success(st, "Purchase order " + p.getPurchaseNumber() + " saved", PurchaseDraft.money(p.getTotalAmount()) + " · " + PurchaseDraft.statusLabel(p.getStatus()));
     };
 
     private final VBox root = new VBox(16);
@@ -242,7 +242,7 @@ public class NewPurchaseView {
 
     private VBox detailsCard() {
         statusCombo = new ComboBox<>(javafx.collections.FXCollections.observableArrayList("Waiting for delivery", "Received — goods are here")); statusCombo.setId("po-status"); statusCombo.getSelectionModel().selectFirst();
-        statusCombo.setOnAction(e -> refresh());
+        statusCombo.valueProperty().addListener((o, a, b) -> refresh());   // the value, not a click: keyboard and code changes count too
         deliveryPicker = new DatePicker(); deliveryPicker.setId("po-delivery"); deliveryPicker.setPromptText("Expected delivery date");
         termsField = new TextField(); termsField.setId("po-terms"); termsField.setPromptText("Days to pay, e.g. 30");
         payCombo = PaymentMethodCombo.create(PaymentMethods.Scope.PURCHASES, "credit"); payCombo.setId("po-payment");
