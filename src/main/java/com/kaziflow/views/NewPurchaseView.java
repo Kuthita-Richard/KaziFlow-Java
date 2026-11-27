@@ -71,6 +71,8 @@ public class NewPurchaseView {
     private CheckBox vatBox;
     private Button saveBtn;
 
+    public NewPurchaseView() { this(Mode.ORDER, null); }
+
     public NewPurchaseView(Runnable onSaved) { this(Mode.ORDER, onSaved); }
 
     public NewPurchaseView(Mode mode, Runnable onSaved) {

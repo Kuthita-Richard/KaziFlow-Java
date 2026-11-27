@@ -54,6 +54,9 @@ public class PurchaseOrderView extends VBox {
         formHolder.getChildren().setAll(form.getRoot());
     }
 
+    /** The page itself (every screen exposes its root; the empty-database smoke check builds each one through it). */
+    public VBox getRoot() { return this; }
+
     /** The form currently on the page. */
     public NewPurchaseView form() { return form; }
 
