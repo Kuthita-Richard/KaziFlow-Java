@@ -19,7 +19,7 @@ public class PurchaseDAO {
         String sql = """
             SELECT p.*, s.name as supplier_name FROM purchases p
             JOIN suppliers s ON p.supplier_id = s.id
-            ORDER BY p.created_at DESC
+            ORDER BY p.created_at DESC, p.id DESC
         """;
         try (Connection conn = getConn(); Statement stmt = conn.createStatement()) {
             ResultSet rs = stmt.executeQuery(sql);

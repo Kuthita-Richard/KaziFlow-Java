@@ -189,6 +189,8 @@ public class PurchaseScreensCheck {
         NewPurchaseView before2 = desk2.form();
         onFx(() -> { desk2.form().chooseSupplier(s1); desk2.form().addLine(p2, 2, 100); desk2.form().savedNotice = p -> { }; return desk2.form().save(); });
         check("saving through the desk: the list grows by one, the totals refresh, and the form starts afresh", onFx(() -> desk2.historyRows() == (int) Math.min(15, orders + 1) && desk2.form() != before2 && desk2.form().draft().lines().isEmpty() && desk2.owedText().equals(PurchaseDraft.money(pdao.getTotalOutstanding()))));
+        int newest = (int) num("SELECT MAX(id) FROM purchases");
+        check("the newest order is listed first even when several were saved within the same second", onFx(() -> all(desk2).stream().filter(n -> n.getId() != null && n.getId().startsWith("pov-order-")).map(Node::getId).findFirst().orElse("").equals("pov-order-" + newest)));
         int[] deskChanged = {0};
         PurchaseOrderView desk3 = onFx(() -> new PurchaseOrderView(() -> deskChanged[0]++));
         onFx(() -> { desk3.form().chooseSupplier(s1); desk3.form().addLine(p2, 1, 10); desk3.form().savedNotice = p -> { }; return desk3.form().save(); });

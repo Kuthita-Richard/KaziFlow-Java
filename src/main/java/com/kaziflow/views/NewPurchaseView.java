@@ -174,8 +174,8 @@ public class NewPurchaseView {
         Label name = new Label(l.name() + (l.sku() == null ? "" : "  [" + l.sku() + "]")); name.setStyle("-fx-font-weight:bold;-fx-text-fill:#1e293b;"); HBox.setHgrow(name, Priority.ALWAYS); name.setMaxWidth(Double.MAX_VALUE);
         TextField q = new TextField(trim(l.quantity())); q.setId("po-qty-" + i); q.setPrefWidth(70);
         q.setOnAction(e -> { Double v = Amounts.parse(q.getText()); if (v == null) say("The quantity must be a number."); else setQuantity(i, v); });
-        Label cost = new Label("× " + PurchaseDraft.money(l.unitCost())); cost.setStyle("-fx-text-fill:#64748b;");
-        Label tot = new Label(PurchaseDraft.money(l.total())); tot.setId("po-line-total-" + i); tot.setStyle("-fx-font-weight:bold;"); tot.setMinWidth(Region.USE_PREF_SIZE);
+        Label cost = new Label("× " + PurchaseDraft.money(l.unitCost())); cost.setStyle("-fx-text-fill:#64748b;"); cost.setMinWidth(130); cost.setAlignment(Pos.CENTER_RIGHT);
+        Label tot = new Label(PurchaseDraft.money(l.total())); tot.setId("po-line-total-" + i); tot.setStyle("-fx-font-weight:bold;"); tot.setMinWidth(120); tot.setAlignment(Pos.CENTER_RIGHT);
         Button x = new Button("✕"); x.setId("po-remove-" + i); x.setStyle("-fx-text-fill:#dc2626;-fx-background-color:transparent;"); x.setOnAction(e -> removeLine(i));
         HBox row = new HBox(10, name, q, cost, tot, x); row.setAlignment(Pos.CENTER_LEFT); row.setId("po-line-" + i);
         row.setStyle("-fx-background-color:#f8fafc;-fx-background-radius:8;-fx-padding:6 10;");
@@ -220,7 +220,11 @@ public class NewPurchaseView {
             if (c == null) { say("The unit cost must be a number, for example 1250 or 1,250.50."); return; }
             if (addLine(p, q, c) == null) { productCombo.setValue(null); qtyField.setText("1"); costField.setText("0"); }
         });
-        HBox row = new HBox(10, productCombo, new Label("Qty"), qtyField, new Label("Cost"), costField, add); row.setAlignment(Pos.CENTER_LEFT);
+        productCombo.setPrefWidth(300);
+        Label qtyL = new Label("Qty"), costL = new Label("Cost");
+        for (Label l : new Label[]{qtyL, costL}) l.setMinWidth(Region.USE_PREF_SIZE);
+        add.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = new HBox(10, productCombo, qtyL, qtyField, costL, costField, add); row.setAlignment(Pos.CENTER_LEFT);
         return card("Add products", productSearch, row);
     }
 
