@@ -78,7 +78,7 @@ public final class LeaveService {
         } catch (SQLException e) { e.printStackTrace(); }
         try {
             SpecialPermissions.register(APPROVE, "Approve leave", "Approve or refuse leave requests.");
-            SpecialPermissions.register(MANAGE, "Manage leave setup", "Edit leave types, entitlements, public holidays and working days.");
+            SpecialPermissions.register(MANAGE, "Manage leave and attendance setup", "Edit leave types, entitlements, public holidays, working days and the late cut-off.");
         } catch (SQLException e) { /* registered on the next start */ }
     }
 
