@@ -147,6 +147,10 @@ public class LeaveServiceCheck {
         Result yb = LeaveService.apply(brian, annual.id(), d("2026-12-28"), d("2027-01-05"), null);
         check("across New Year: 2026 takes 4 days (28-31 Dec), 2027 takes 2 (Jan 1 is a holiday; 4, 5 Jan): 6 in all", yb.ok() && LeaveService.byId(yb.id()).days() == 6
                 && LeaveService.balance(brian, annual.id(), 2026).pending() == 4 && LeaveService.balance(brian, annual.id(), 2027).pending() == 2 && LeaveService.balance(brian, annual.id(), 2026).remaining() == 17.0 && LeaveService.balance(brian, annual.id(), 2027).remaining() == 19.0);
+        check("preview with a leave type that does not exist: a problem, not a crash", LeaveService.preview(amina, 99999, d("2026-11-02"), d("2026-11-03")).problem() != null && LeaveService.preview(amina, 99999, d("2026-11-02"), d("2026-11-03")).problem().contains("leave type"));
+        LeaveService.Preview twoYears = LeaveService.preview(larry, mat.id(), d("2026-12-01"), d("2027-04-01"));
+        check("a request whose FIRST year fits (31 of 90) but whose SECOND does not (91 of 90 in 2027) is refused, naming 2027", twoYears.problem() != null && twoYears.problem().contains("2027") && twoYears.problem().contains("needs 91"));
+        check("the same request ending Mar 31 (90 days in 2027) just fits", LeaveService.preview(larry, mat.id(), d("2026-12-01"), d("2027-03-31")).problem() == null);
         // Sick for the approval re-check later
         Result s1 = LeaveService.apply(brian, type("Sick").id(), d("2026-11-16"), d("2026-11-27"), null);
         check("Sick (14): Nov 16-27 = 10 days", s1.ok());
@@ -194,7 +198,11 @@ public class LeaveServiceCheck {
         String recheck = LeaveService.decide(s2.id(), true, null);
         check("approving the 4-day one would take Brian over 10 (10 approved + 4): refused at approval time, naming the numbers", recheck != null && recheck.contains("over the 10 days") && recheck.contains("10 already approved") && LeaveService.byId(s2.id()).status() == Status.PENDING);
         check("it can still be refused", LeaveService.decide(s2.id(), false, "Over the sick-leave limit") == null);
-        // overlap re-check at approval: two pending requests that overlap cannot both exist (the second is refused when made)
+        // overlap re-check at approval: requests made before any overlap check existed (legacy rows) can overlap
+        sql("INSERT INTO leave_requests (employee_id, leave_type, leave_type_id, start_date, end_date, days_count, status) VALUES (" + larry + ", 'Annual', " + annual.id() + ", '2026-03-03', '2026-03-04', 2, 'pending')");
+        int legacyOverlap = one("SELECT id FROM leave_requests WHERE employee_id=" + larry + " AND leave_type='Annual'");
+        String ovErr = LeaveService.decide(legacyOverlap, true, null);
+        check("a legacy pending request that overlaps Larry's APPROVED leave (Mar 2-3) cannot be approved: refused naming the dates", ovErr != null && ovErr.contains("overlaps") && ovErr.contains("2026-03-02") && LeaveService.byId(legacyOverlap).status() == Status.PENDING);
         // lists and who is on leave
         check("list by status", LeaveService.list(Status.APPROVED, null, null).stream().allMatch(l -> l.status() == Status.APPROVED) && LeaveService.list(Status.PENDING, null, null).stream().allMatch(l -> l.status() == Status.PENDING));
         check("list by employee: only Brian's", LeaveService.list(null, brian, null).stream().allMatch(l -> l.employeeId() == brian) && LeaveService.list(null, brian, null).size() == 4);
@@ -202,11 +210,14 @@ public class LeaveServiceCheck {
         check("newest first", LeaveService.list(null, null, null).get(0).id() > LeaveService.list(null, null, null).get(1).id());
         Set<Integer> on = LeaveService.onLeave(d("2026-11-04"));
         check("on leave on Wed 4 Nov: Amina (A1 approved) and the other Amina (approved); not Brian (unpaid is pending)", on.contains(amina) && on.contains(amina2) && !on.contains(brian));
+        check("an approved leave covers its FIRST and LAST day: Amina on Mon 2 and on Fri 6 Nov, not on Fri 30 Oct nor Mon 9 Nov", LeaveService.onLeave(d("2026-11-02")).contains(amina) && LeaveService.onLeave(d("2026-11-06")).contains(amina)
+                && !LeaveService.onLeave(d("2026-10-30")).contains(amina) && !LeaveService.onLeave(d("2026-11-09")).contains(amina));
         check("not on leave on Sat 7 Nov; pending A3 (Nov 16-27) does not count but Brian's approved Sick (Nov 16-27) does", !LeaveService.onLeave(d("2026-11-07")).contains(amina) && LeaveService.onLeave(d("2026-11-20")).contains(brian) && !LeaveService.onLeave(d("2026-11-20")).contains(amina));
+        check("(setup) the legacy 'Study' type gets a limit of 4 days and is switched off", LeaveService.saveType(type("Study").id(), "Study", 4.0, false, true, false) == null);
         List<Balance> all = LeaveService.balances(2026);
         long limited = LeaveService.types(true).stream().filter(t -> t.daysPerYear() != null).count();
         int activePeople = one("SELECT COUNT(*) FROM employees WHERE status <> 'inactive'");
-        check("balances for the year: every ACTIVE employee (4: Larry, both Aminas, Brian) x every active type with a limit, none for the inactive employee", activePeople == 4 && all.size() == activePeople * limited && all.stream().noneMatch(b -> b.employeeId() == chege));
+        check("balances for the year: every ACTIVE employee (4: Larry, both Aminas, Brian) x every ACTIVE type with a limit (a switched-off one is left out), none for the inactive employee", activePeople == 4 && all.stream().noneMatch(b -> "Study".equals(b.typeName())) && all.size() == activePeople * limited && all.stream().noneMatch(b -> b.employeeId() == chege));
         check("the balances table agrees with balance(): Amina / Annual remaining 4", all.stream().filter(b -> b.employeeId() == amina && b.typeName().equals("Annual")).findFirst().get().remaining() == 4.0);
 
         // ---- deleting types and holidays
@@ -220,9 +231,27 @@ public class LeaveServiceCheck {
         // types: added Compassionate = 1; changed: Annual, annual, Annual(back), Sick(14), Maternity, Paternity off, Paternity on, Sick(10) = 8; deleted: Compassionate, Casual = 2
         // holidays added 3, deleted 1; work days changed 2 (Mon-Sat, Mon-Fri); self-approval changed 2
         check("audit: 10 requests, 4 approvals, 2 refusals", audit("LEAVE_REQUESTED") == 10 && audit("LEAVE_APPROVED") == 4 && audit("LEAVE_REFUSED") == 2);
-        check("audit: leave types 1 added / 8 changed / 2 deleted", audit("LEAVE_TYPE_ADDED") == 1 && audit("LEAVE_TYPE_CHANGED") == 8 && audit("LEAVE_TYPE_DELETED") == 2);
+        check("audit: leave types 1 added / 9 changed / 2 deleted", audit("LEAVE_TYPE_ADDED") == 1 && audit("LEAVE_TYPE_CHANGED") == 9 && audit("LEAVE_TYPE_DELETED") == 2);
         check("audit: holidays 3 added / 1 deleted; work days 2; self-approval 2", audit("HOLIDAY_ADDED") == 3 && audit("HOLIDAY_DELETED") == 1 && audit("WORK_DAYS_CHANGED") == 2 && audit("LEAVE_SELF_APPROVAL") == 2);
         check("the approve and manage permissions are in the catalog", SpecialPermissions.list().stream().map(SpecialPermissions.Definition::key).toList().containsAll(List.of("approve_leave", "manage_leave_setup")));
+
+        // ---- two people deciding the SAME request at the same moment: exactly one wins (25 rounds)
+        List<Integer> ids = new ArrayList<>();
+        LocalDate day = d("2028-01-03");   // a Monday
+        for (int k = 0; k < 25; k++) { Result r = LeaveService.apply(brian, type("Unpaid").id(), day.plusDays(7L * k), day.plusDays(7L * k), null); if (r.ok()) ids.add(r.id()); }
+        check("(setup) 25 one-day requests on 25 different Mondays", ids.size() == 25);
+        int bothWon = 0, noneWon = 0;
+        for (int rid : ids) {
+            java.util.concurrent.CyclicBarrier gate = new java.util.concurrent.CyclicBarrier(2); String[] res = new String[2];
+            Thread[] th = new Thread[2];
+            for (int k = 0; k < 2; k++) { final int kk = k; th[k] = new Thread(() -> { try { gate.await(); res[kk] = LeaveService.decide(rid, true, null); } catch (Exception e) { res[kk] = "error " + e; } }); th[k].start(); }
+            th[0].join(); th[1].join();
+            int wins = (res[0] == null ? 1 : 0) + (res[1] == null ? 1 : 0);
+            if (wins == 2) bothWon++; if (wins == 0) noneWon++;
+        }
+        AuditLog.flush();
+        check("two simultaneous decisions on one request: it is never decided twice (0 of 25 rounds), and always decided once", bothWon == 0 && noneWon == 0
+                && one("SELECT COUNT(*) FROM audit_log WHERE action='LEAVE_APPROVED'") == 4 + 25);
 
         System.out.println(pass + " passed, " + fail + " failed");
         System.exit(fail == 0 ? 0 : 1);

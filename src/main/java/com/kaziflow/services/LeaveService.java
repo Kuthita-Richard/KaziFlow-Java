@@ -211,7 +211,7 @@ public final class LeaveService {
 
     /** Days of [start, end] that count for this type: every day for a calendar-days type, else working days that are not public holidays. */
     public static int countDays(LocalDate start, LocalDate end, LeaveType type, Set<DayOfWeek> workDays, Collection<Holiday> holidays) {
-        if (start == null || end == null || end.isBefore(start)) return 0;
+        if (start == null || end == null) return 0;   // (end before start: the loop below simply does not run)
         int n = 0;
         for (LocalDate d = start; !d.isAfter(end); d = d.plusDays(1)) {
             if (type.calendarDays()) { n++; continue; }
