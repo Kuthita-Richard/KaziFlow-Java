@@ -94,9 +94,11 @@ public class AttendanceServiceCheck {
 
         // ---- check-out
         check("check-out for someone with no record: asks for the check-in first", AttendanceService.checkOut(brian, day, t("17:00")) != null && AttendanceService.checkOut(brian, day, t("17:00")).contains("check-in first"));
-        check("(Brian arrives 08:00 on that day)", AttendanceService.record(brian, day, "present", t("08:00"), null, null) == null);
+        check("(Brian arrives 08:00 on that day, note: front desk)", AttendanceService.record(brian, day, "present", t("08:00"), null, "front desk") == null);
+        check("check-out for a day that is recorded but has NO check-in (Brian on day 2: present, no times) asks for the check-in first", AttendanceService.checkOut(brian, day2, t("17:00")) != null && AttendanceService.checkOut(brian, day2, t("17:00")).contains("check-in first") && row(day2, brian).checkOut() == null);
         check("a check-out before the check-in is refused; 17:00 is accepted and keeps the check-in and status", AttendanceService.checkOut(brian, day, t("07:00")) != null && AttendanceService.checkOut(brian, day, t("17:00")) == null
-                && row(day, brian).checkIn().equals(t("08:00")) && row(day, brian).checkOut().equals(t("17:00")) && row(day, brian).status().equals("present"));
+                && row(day, brian).checkIn().equals(t("08:00")) && row(day, brian).checkOut().equals(t("17:00")) && row(day, brian).status().equals("present") && "front desk".equals(row(day, brian).notes()));
+        check("checking out a LATE person keeps them late (Amina, 08:40 in, late) and her check-in", AttendanceService.checkOut(amina, day, t("17:30")) == null && row(day, amina).status().equals("late") && row(day, amina).checkIn().equals(t("08:40")) && row(day, amina).checkOut().equals(t("17:30")));
         check("check-out for an absent record is refused, naming the status", AttendanceService.record(amina, day3, "absent", null, null, null) == null && AttendanceService.checkOut(amina, day3, t("17:00")).contains("absent"));
         check("check-out for an inactive/unknown employee is refused", AttendanceService.checkOut(chege, day, t("17:00")) != null && AttendanceService.checkOut(99999, day, t("17:00")) != null);
 
@@ -116,7 +118,7 @@ public class AttendanceServiceCheck {
 
         // ---- audit (hand-counted). recorded: Amina present, Amina late, Brian day2, Amina today, Amina day3 (08:00-08:01), Dina on-leave, Dina present, Brian present, Brian check-out, Amina absent day3 = 10
         //      mark-all: day2, day2 again, day3 = 3.   setup: 09:00 then 08:30 = 2
-        check("audit: 10 recordings, 3 mark-all runs, 2 setup changes", audit("ATTENDANCE_RECORDED") == 10 && audit("ATTENDANCE_MARK_ALL") == 3 && audit("ATTENDANCE_SETUP") == 2);
+        check("audit: 11 recordings, 3 mark-all runs, 2 setup changes", audit("ATTENDANCE_RECORDED") == 11 && audit("ATTENDANCE_MARK_ALL") == 3 && audit("ATTENDANCE_SETUP") == 2);
         check("the setup permission is in the catalog under its broader name", SpecialPermissions.list().stream().anyMatch(d -> d.key().equals("manage_leave_setup") && d.label().contains("attendance")));
 
         System.out.println(pass + " passed, " + fail + " failed");
