@@ -63,8 +63,12 @@ public class LeaveServiceCheck {
 
         // ---- leave types
         check("blank name / 61 chars refused", LeaveService.saveType(null, "  ", 5.0, false, true, true) != null && LeaveService.saveType(null, "n".repeat(61), 5.0, false, true, true) != null);
-        check("negative, 367 and NaN days refused", LeaveService.saveType(null, "Bad", -1.0, false, true, true) != null && LeaveService.saveType(null, "Bad", 367.0, false, true, true) != null && LeaveService.saveType(null, "Bad", Double.NaN, false, true, true) != null && type("Bad") == null);
-        check("a duplicate name (any capitals) is refused", LeaveService.saveType(null, "ANNUAL", 5.0, false, true, true) != null);
+        check("negative, 367 and NaN days refused by the service itself (the message says 0 to 366)", LeaveService.saveType(null, "Bad", -1.0, false, true, true) != null && LeaveService.saveType(null, "Bad", -1.0, false, true, true).contains("0 to 366")
+                && LeaveService.saveType(null, "Bad", 367.0, false, true, true) != null && LeaveService.saveType(null, "Bad", 367.0, false, true, true).contains("0 to 366")
+                && LeaveService.saveType(null, "Bad", Double.NaN, false, true, true) != null && LeaveService.saveType(null, "Bad", Double.NaN, false, true, true).contains("0 to 366") && type("Bad") == null);
+        check("366 days a year is the most that is accepted", LeaveService.saveType(null, "Bad", 366.0, false, true, true) == null && LeaveService.deleteType(type("Bad").id()) == null);
+        check("a duplicate name is refused by the service (says it already exists), whatever the capitals", LeaveService.saveType(null, "Annual", 5.0, false, true, true) != null && LeaveService.saveType(null, "Annual", 5.0, false, true, true).contains("already exists")
+                && LeaveService.saveType(null, "ANNUAL", 5.0, false, true, true) != null && LeaveService.saveType(null, "ANNUAL", 5.0, false, true, true).contains("already exists"));
         check("Annual: 21 working days a year", LeaveService.saveType(type("Annual").id(), "Annual", 21.0, false, true, true) == null && type("Annual").daysPerYear() == 21.0);
         check("editing a type keeping its own name (different capitals) is allowed", LeaveService.saveType(type("Annual").id(), "annual", 21.0, false, true, true) == null && type("Annual") != null);
         check("Annual renamed back", LeaveService.saveType(type("Annual").id(), "Annual", 21.0, false, true, true) == null);
@@ -77,6 +81,11 @@ public class LeaveServiceCheck {
         // ---- holidays and work days
         check("holiday validation: no date, blank name refused", LeaveService.addHoliday(null, "x", false) != null && LeaveService.addHoliday(d("2026-11-11"), " ", false) != null);
         check("add: Christmas (every year), New Year (every year), a one-off on 2026-11-11", LeaveService.addHoliday(d("2026-12-25"), "Christmas", true) == null && LeaveService.addHoliday(d("2027-01-01"), "New Year", true) == null && LeaveService.addHoliday(d("2026-11-11"), "One-off day", false) == null);
+        Holiday christmas = LeaveService.holidays().stream().filter(h -> h.name().equals("Christmas")).findFirst().get();
+        login(clerkU);
+        String noDel = LeaveService.deleteHoliday(christmas.id());
+        login(adminU);
+        check("without the permission an EXISTING holiday cannot be deleted (and the message says why)", noDel != null && noDel.contains("permission") && LeaveService.holidays().stream().anyMatch(h -> h.id() == christmas.id()));
         check("the same holiday twice is refused; the list is by date", LeaveService.addHoliday(d("2026-12-25"), "christmas", true) != null && LeaveService.holidays().size() == 3 && LeaveService.holidays().get(0).date().equals(d("2026-11-11")));
         check("no work day chosen refused", LeaveService.saveWorkDays(Set.of()) != null && LeaveService.saveWorkDays(null) != null);
         sql("INSERT OR REPLACE INTO settings (key,value) VALUES ('work_days','0,8,x')");
@@ -221,7 +230,8 @@ public class LeaveServiceCheck {
         check("the balances table agrees with balance(): Amina / Annual remaining 4", all.stream().filter(b -> b.employeeId() == amina && b.typeName().equals("Annual")).findFirst().get().remaining() == 4.0);
 
         // ---- deleting types and holidays
-        check("a type with requests behind it cannot be deleted (switch it off)", LeaveService.deleteType(annual.id()) != null && type("Annual") != null);
+        String delUsed = LeaveService.deleteType(annual.id());
+        check("a type with requests behind it cannot be deleted: the service says to switch it off", delUsed != null && delUsed.contains("Switch it off") && type("Annual") != null);
         Holiday oneOff = LeaveService.holidays().stream().filter(h -> h.name().equals("One-off day")).findFirst().get();
         check("a holiday can be deleted; deleting it again says it is gone", LeaveService.deleteHoliday(oneOff.id()) == null && LeaveService.holidays().size() == 2 && LeaveService.deleteHoliday(oneOff.id()) != null);
         check("(the one-off holiday no longer reduces days: Mon 9 - Fri 13 Nov is 5 again)", LeaveService.daysFor(annual, d("2026-11-09"), d("2026-11-13")) == 5);
@@ -231,7 +241,7 @@ public class LeaveServiceCheck {
         // types: added Compassionate = 1; changed: Annual, annual, Annual(back), Sick(14), Maternity, Paternity off, Paternity on, Sick(10) = 8; deleted: Compassionate, Casual = 2
         // holidays added 3, deleted 1; work days changed 2 (Mon-Sat, Mon-Fri); self-approval changed 2
         check("audit: 10 requests, 4 approvals, 2 refusals", audit("LEAVE_REQUESTED") == 10 && audit("LEAVE_APPROVED") == 4 && audit("LEAVE_REFUSED") == 2);
-        check("audit: leave types 1 added / 9 changed / 2 deleted", audit("LEAVE_TYPE_ADDED") == 1 && audit("LEAVE_TYPE_CHANGED") == 9 && audit("LEAVE_TYPE_DELETED") == 2);
+        check("audit: leave types 2 added (Compassionate, the 366-day test type) / 9 changed / 3 deleted (those two and Casual)", audit("LEAVE_TYPE_ADDED") == 2 && audit("LEAVE_TYPE_CHANGED") == 9 && audit("LEAVE_TYPE_DELETED") == 3);
         check("audit: holidays 3 added / 1 deleted; work days 2; self-approval 2", audit("HOLIDAY_ADDED") == 3 && audit("HOLIDAY_DELETED") == 1 && audit("WORK_DAYS_CHANGED") == 2 && audit("LEAVE_SELF_APPROVAL") == 2);
         check("the approve and manage permissions are in the catalog", SpecialPermissions.list().stream().map(SpecialPermissions.Definition::key).toList().containsAll(List.of("approve_leave", "manage_leave_setup")));
 
