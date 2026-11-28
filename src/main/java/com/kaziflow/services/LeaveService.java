@@ -339,7 +339,7 @@ public final class LeaveService {
         return query(w + " ORDER BY lr.created_at DESC, lr.id DESC");
     }
 
-    static Leave byId(int id) { List<Leave> l = query(" WHERE lr.id = " + id); return l.isEmpty() ? null : l.get(0); }
+    public static Leave byId(int id) { List<Leave> l = query(" WHERE lr.id = " + id); return l.isEmpty() ? null : l.get(0); }
 
     private static List<Leave> query(String tail) {
         List<Leave> out = new ArrayList<>();
@@ -394,7 +394,9 @@ public final class LeaveService {
     // ── helpers ──────────────────────────────────────────────────────────────────────────────────────────────────
 
     private static String overlapProblem(int employeeId, LocalDate start, LocalDate end, Integer exceptId, boolean approvedOnly) {
-        for (Leave l : list(null, employeeId, null)) {
+        List<Leave> theirs = new ArrayList<>(list(null, employeeId, null));
+        theirs.sort(Comparator.comparing(Leave::start).thenComparingInt(Leave::id));   // name the EARLIEST conflict, so the message is the same every time
+        for (Leave l : theirs) {
             if (exceptId != null && l.id() == exceptId) continue;
             if (l.status() == Status.REJECTED || (approvedOnly && l.status() != Status.APPROVED)) continue;
             if (!end.isBefore(l.start()) && !start.isAfter(l.end()))
