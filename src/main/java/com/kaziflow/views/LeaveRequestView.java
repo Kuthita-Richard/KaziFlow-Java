@@ -155,7 +155,7 @@ public class LeaveRequestView {
         if (l.status() == Status.PENDING) {
             Label st = new Label("Waiting"); st.setId("lv-status-" + l.id()); st.setStyle("-fx-font-weight:bold;-fx-text-fill:#d97706;"); st.setMinWidth(Region.USE_PREF_SIZE);
             Button ok = new Button("Approve"); ok.setId("lv-approve-" + l.id()); ok.setStyle("-fx-background-color:#16a34a;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:6;"); ok.setOnAction(e -> approve(l));
-            Button no = new Button("Refuse…"); no.setId("lv-refuse-" + l.id()); no.setStyle("-fx-text-fill:#dc2626;"); no.setOnAction(e -> { String why = askReason.apply(l); if (why != null) refuse(l, why); });
+            Button no = new Button("Refuse…"); no.setId("lv-refuse-" + l.id()); no.setStyle("-fx-text-fill:#dc2626;"); no.setOnAction(e -> { hideMessage(); String why = askReason.apply(l); if (why != null) refuse(l, why); });   // a new action starts without the last error
             r.getChildren().addAll(st, ok, no);
         } else {
             boolean ok = l.status() == Status.APPROVED;

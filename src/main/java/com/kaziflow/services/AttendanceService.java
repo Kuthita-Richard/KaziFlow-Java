@@ -51,13 +51,18 @@ public final class AttendanceService {
     /** @return null when saved, else why not. */
     public static String saveLateAfter(String hhmm) {
         if (!PermissionService.getInstance().canPerform(LeaveService.MANAGE)) return "You do not have permission to change attendance setup.";
-        LocalTime t;
-        try { t = LocalTime.parse(hhmm == null ? "" : hhmm.trim(), HHMM); } catch (Exception e) { return "Enter the time as hours and minutes, for example 08:30."; }
+        LocalTime t = parseHHMM(hhmm);
+        if (t == null) return "Enter the time as hours and minutes, for example 08:30.";
         try (Connection c = DatabaseManager.getInstance().getConnection(); PreparedStatement ps = c.prepareStatement("INSERT OR REPLACE INTO settings (key, value) VALUES (?,?)")) {
             ps.setString(1, SETTING_LATE_AFTER); ps.setString(2, t.format(HHMM)); ps.executeUpdate();
             AuditLog.log("ATTENDANCE_SETUP", "Late after " + t.format(HHMM), "employees", null);
             return null;
         } catch (SQLException e) { e.printStackTrace(); return "The setting could not be saved."; }
+    }
+
+    /** "08:30" -> 08:30; null when it is not hours and minutes (two-digit hour, as saved). */
+    public static LocalTime parseHHMM(String text) {
+        try { return LocalTime.parse(text == null ? "" : text.trim(), HHMM); } catch (Exception e) { return null; }
     }
 
     /** What a check-in time means: present up to and including the cut-off, late after it. */

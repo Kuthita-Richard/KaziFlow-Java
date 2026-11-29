@@ -127,7 +127,12 @@ public final class LeaveSetupDialogs {
         ((Button) d.getDialogPane().lookupButton(saveT)).addEventFilter(javafx.event.ActionEvent.ACTION, ev -> {
             Set<DayOfWeek> chosen = EnumSet.noneOf(DayOfWeek.class);
             for (DayOfWeek w : DayOfWeek.values()) if (((CheckBox) days.lookup("#ww-" + w.getValue())).isSelected()) chosen.add(w);
-            String err = LeaveService.saveWorkDays(chosen);
+            // check EVERYTHING before saving anything, so a mistake in one field never leaves the others half-saved
+            String err = null;
+            if (!canManage()) err = "You do not have permission to change this.";
+            else if (chosen.isEmpty()) err = "Choose at least one working day.";
+            else if (AttendanceService.parseHHMM(late.getText()) == null) err = "Enter the late time as hours and minutes, for example 08:30.";
+            if (err == null) err = LeaveService.saveWorkDays(chosen);
             if (err == null) err = AttendanceService.saveLateAfter(late.getText());
             if (err == null) err = LeaveService.saveSelfApproval(self.isSelected());
             if (err != null) { show(error, err); ev.consume(); }
