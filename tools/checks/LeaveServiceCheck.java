@@ -229,6 +229,8 @@ public class LeaveServiceCheck {
         check("balances for the year: every ACTIVE employee (4: Larry, both Aminas, Brian) x every ACTIVE type with a limit (a switched-off one is left out), none for the inactive employee", activePeople == 4 && all.stream().noneMatch(b -> "Study".equals(b.typeName())) && all.size() == activePeople * limited && all.stream().noneMatch(b -> b.employeeId() == chege));
         check("the balances table agrees with balance(): Amina / Annual remaining 4", all.stream().filter(b -> b.employeeId() == amina && b.typeName().equals("Annual")).findFirst().get().remaining() == 4.0);
 
+        // approved days in 2026: E2 5 + A1 5 + A4 2 + Brian's sick 10 + Larry's legacy 'Study' (Mon 2 - Tue 3 Mar) 2 = 24; none approved in 2027
+        check("approved days in a year across every employee and type: 2026 = 24, 2027 = 0", LeaveService.approvedDays(2026) == 24 && LeaveService.approvedDays(2027) == 0);
         // ---- deleting types and holidays
         String delUsed = LeaveService.deleteType(annual.id());
         check("a type with requests behind it cannot be deleted: the service says to switch it off", delUsed != null && delUsed.contains("Switch it off") && type("Annual") != null);

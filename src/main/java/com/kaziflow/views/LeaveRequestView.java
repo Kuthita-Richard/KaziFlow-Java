@@ -1,363 +1,280 @@
 package com.kaziflow.views;
 
 import com.kaziflow.dao.EmployeeDAO;
-import com.kaziflow.database.DatabaseManager;
 import com.kaziflow.models.Employee;
-import com.kaziflow.utils.SessionManager;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
+import com.kaziflow.services.LeaveService;
+import com.kaziflow.services.LeaveService.Balance;
+import com.kaziflow.services.LeaveService.Leave;
+import com.kaziflow.services.LeaveService.LeaveType;
+import com.kaziflow.services.LeaveService.Status;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.util.StringConverter;
 
-import java.sql.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 
+/**
+ * Leave: who is away, who is waiting for an answer, and how many days each person has left. All the rules (how days are
+ * counted, balances, overlaps, who may decide) live in {@link LeaveService}; this screen asks and reports.
+ *
+ * <p>Two views behind a button bar (no TabPane: its content is not reachable headless): <b>Requests</b> (filter by status and
+ * type, approve or refuse, a reason is required to refuse) and <b>Balances</b> (every active person against every leave type that has a limit,
+ * for a year). Everything a person does is also a public method and every control has an id, so the checks drive what a click drives.
+ */
 public class LeaveRequestView {
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd MMM yyyy");
 
-    private VBox root;
-    private TableView<LeaveRecord> table;
-    private ObservableList<LeaveRecord> data = FXCollections.observableArrayList();
-    private final EmployeeDAO employeeDAO = new EmployeeDAO();
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd MMM yyyy");
+    /** Asks for the reason of a refusal; null = cancelled. Replaced by the checks. */
+    public Function<Leave, String> askReason = l -> {
+        TextInputDialog d = new TextInputDialog();
+        d.setTitle("Refuse leave"); d.setHeaderText("Why is " + l.employeeName() + "'s " + l.typeName() + " leave refused?"); d.setContentText("Reason:");
+        Optional<String> s = d.showAndWait();
+        return s.orElse(null);
+    };
 
-    public LeaveRequestView() { buildUI(); }
+    private final VBox root = new VBox();
+    private final VBox content = new VBox(14);
+    private final VBox stats = new VBox();
+    private final Label message = new Label();
+    private final Button requestsTab = new Button("Requests"), balancesTab = new Button("Balances");
+    private ComboBox<String> statusFilter;
+    private ComboBox<LeaveType> typeFilter;
+    private boolean showingBalances;
+    private int balanceYear = LocalDate.now().getYear();
+    private Status status;           // null = all
+    private Integer typeId;          // null = all
+
+    public LeaveRequestView() {
+        root.setStyle("-fx-background-color:#f8fafc;");
+        message.setId("lv-error"); message.setWrapText(true); message.setStyle("-fx-text-fill:#b91c1c;-fx-font-weight:bold;"); hideMessage();
+        requestsTab.setId("lv-tab-requests"); balancesTab.setId("lv-tab-balances");
+        requestsTab.setOnAction(e -> showRequests()); balancesTab.setOnAction(e -> showBalances(balanceYear));
+        Label title = new Label("Leave"); title.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#1e293b;");
+        Label crumb = new Label("Employees › Leave"); crumb.setStyle("-fx-text-fill:#94a3b8;-fx-font-size:12px;");
+        Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
+        Button record = new Button("+ Record Leave"); record.setId("lv-record");
+        record.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;");
+        record.setOnAction(e -> recordDialog(null).showAndWait());
+        HBox top = new HBox(12, new VBox(2, title, crumb), sp, record); top.setAlignment(Pos.CENTER_LEFT); top.setPadding(new Insets(20, 24, 8, 24));
+        HBox tabs = new HBox(8, requestsTab, balancesTab); tabs.setPadding(new Insets(0, 24, 0, 24));
+        content.setPadding(new Insets(8, 24, 24, 24));
+        stats.setPadding(new Insets(4, 24, 0, 24));
+        root.getChildren().addAll(top, stats, tabs, content);
+        VBox.setVgrow(content, Priority.ALWAYS);
+        showRequests();
+    }
+
     public VBox getRoot() { return root; }
+    public final String messageText() { return message.isVisible() ? message.getText() : null; }
+    public final int rowCount() { return (int) content.getChildren().stream().filter(n -> n.getId() != null && n.getId().startsWith("lv-row-")).count(); }
+    public final boolean showingBalances() { return showingBalances; }
 
-    public static class LeaveRecord {
-        public int id;
-        public int employeeId;
-        public String employeeName;
-        public String leaveType;
-        public LocalDate startDate;
-        public LocalDate endDate;
-        public int days;
-        public String reason;
-        public String status;
-        public String reviewerNotes;
-        public String createdAt;
+    // ── what a person does (also the test API) ───────────────────────────────────────────────────────────────────
 
-        public String getDateRange() {
-            String s = startDate != null ? startDate.format(DATE_FMT) : "—";
-            String e = endDate   != null ? endDate.format(DATE_FMT)   : "—";
-            return s + " → " + e;
+    /** @return null when decided, else why not (also shown). */
+    public String approve(Leave l) { return done(LeaveService.decide(l.id(), true, null)); }
+
+    public String refuse(Leave l, String reason) { return done(LeaveService.decide(l.id(), false, reason)); }
+
+    private String done(String error) {
+        if (error != null) { message.setText(error); message.setManaged(true); message.setVisible(true); return error; }
+        hideMessage(); redraw(); return null;
+    }
+
+    public void showRequests() { showingBalances = false; redraw(); }
+    public void showBalances(int year) { showingBalances = true; balanceYear = year; redraw(); }
+    public void filter(Status s, Integer type) { this.status = s; this.typeId = type; showingBalances = false; redraw(); }
+
+    // ── drawing ──────────────────────────────────────────────────────────────────────────────────────────────────
+
+    private void redraw() {
+        style(requestsTab, !showingBalances); style(balancesTab, showingBalances);
+        stats.getChildren().setAll(statsRow());
+        content.getChildren().clear();
+        content.getChildren().add(message);
+        if (showingBalances) drawBalances(); else drawRequests();
+    }
+
+    private HBox statsRow() {
+        List<Leave> waiting = LeaveService.list(Status.PENDING, null, null);
+        java.util.Set<Integer> away = LeaveService.onLeave(LocalDate.now());
+        List<String> names = LeaveService.activeNames(away);
+        String who = names.isEmpty() ? "nobody" : String.join(", ", names.stream().limit(3).toList()) + (names.size() > 3 ? " +" + (names.size() - 3) + " more" : "");
+        int year = LocalDate.now().getYear();
+        HBox row = new HBox(14, stat("lv-stat-waiting", "Waiting for an answer", String.valueOf(waiting.size()), waiting.isEmpty() ? "nothing to decide" : "needs a decision", "#d97706"),
+                stat("lv-stat-today", "On leave today", String.valueOf(away.size()), who, "#7c3aed"),
+                stat("lv-stat-days", "Approved days in " + year, String.valueOf(LeaveService.approvedDays(year)), "working days (calendar days for types that count them)", "#16a34a"));
+        return row;
+    }
+
+    private static VBox stat(String id, String caption, String value, String note, String colour) {
+        Label c = new Label(caption); c.setStyle("-fx-text-fill:#64748b;-fx-font-size:12px;");
+        Label v = new Label(value); v.setId(id); v.setStyle("-fx-font-size:26px;-fx-font-weight:bold;-fx-text-fill:" + colour + ";");
+        Label n = new Label(note); n.setStyle("-fx-text-fill:#94a3b8;-fx-font-size:11px;"); n.setWrapText(true);
+        VBox b = new VBox(2, c, v, n); b.setPadding(new Insets(14, 18, 14, 18)); b.setPrefWidth(260);
+        b.setStyle("-fx-background-color:white;-fx-background-radius:12;-fx-border-color:#e2e8f0;-fx-border-radius:12;");
+        return b;
+    }
+
+    private void drawRequests() {
+        statusFilter = new ComboBox<>(javafx.collections.FXCollections.observableArrayList("All", "Waiting", "Approved", "Refused")); statusFilter.setId("lv-filter-status");
+        statusFilter.getSelectionModel().select(status == null ? 0 : status == Status.PENDING ? 1 : status == Status.APPROVED ? 2 : 3);
+        statusFilter.setOnAction(e -> { int i = statusFilter.getSelectionModel().getSelectedIndex(); status = i == 1 ? Status.PENDING : i == 2 ? Status.APPROVED : i == 3 ? Status.REJECTED : null; redraw(); });
+        typeFilter = new ComboBox<>(javafx.collections.FXCollections.observableArrayList(LeaveService.types(false))); typeFilter.setId("lv-filter-type"); typeFilter.setPromptText("All types");
+        typeFilter.setConverter(typeConverter());
+        if (typeId != null) typeFilter.getItems().stream().filter(t -> t.id() == typeId).findFirst().ifPresent(t -> typeFilter.setValue(t));
+        typeFilter.setOnAction(e -> { typeId = typeFilter.getValue() == null ? null : typeFilter.getValue().id(); redraw(); });
+        Button clear = new Button("Clear filters"); clear.setId("lv-filter-clear"); clear.setOnAction(e -> filter(null, null));
+        HBox bar = new HBox(10, new Label("Show"), statusFilter, typeFilter, clear); bar.setAlignment(Pos.CENTER_LEFT);
+        content.getChildren().add(bar);
+        List<Leave> list = LeaveService.list(status, null, typeId);
+        if (list.isEmpty()) {
+            Label l = new Label(LeaveService.list(null, null, null).isEmpty() ? "No leave has been recorded yet." : "No leave matches these filters.");
+            l.setId("lv-empty"); l.setStyle("-fx-text-fill:#94a3b8;"); content.getChildren().add(l); return;
+        }
+        for (Leave l : list) content.getChildren().add(row(l));
+    }
+
+    private HBox row(Leave l) {
+        Label head = new Label(l.employeeName() + "  ·  " + l.typeName()); head.setStyle("-fx-font-weight:bold;-fx-text-fill:#1e293b;");
+        String span = l.start().equals(l.end()) ? l.start().format(DAY) : l.start().format(DAY) + " → " + l.end().format(DAY);
+        Label meta = new Label(span + "  ·  " + l.days() + (l.days() == 1 ? " day" : " days") + (l.reason() == null ? "" : "  ·  " + l.reason()));
+        meta.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;"); meta.setWrapText(true); meta.setMinHeight(Region.USE_PREF_SIZE);
+        VBox text = new VBox(2, head, meta);
+        if (l.status() == Status.REJECTED && l.reviewerNote() != null) { Label why = new Label("Reason: " + l.reviewerNote()); why.setId("lv-reason-" + l.id()); why.setWrapText(true); why.setStyle("-fx-text-fill:#475569;-fx-font-size:11px;"); text.getChildren().add(why); }
+        else if (l.status() == Status.APPROVED && l.reviewerNote() != null) { Label n = new Label("Note: " + l.reviewerNote()); n.setWrapText(true); n.setStyle("-fx-text-fill:#475569;-fx-font-size:11px;"); text.getChildren().add(n); }
+        HBox.setHgrow(text, Priority.ALWAYS); text.setMinWidth(0);
+        HBox r = new HBox(10, text); r.setAlignment(Pos.CENTER_LEFT); r.setId("lv-row-" + l.id());
+        r.setStyle("-fx-background-color:white;-fx-background-radius:8;-fx-padding:10 14;-fx-border-color:#e2e8f0;-fx-border-radius:8;");
+        if (l.status() == Status.PENDING) {
+            Label st = new Label("Waiting"); st.setId("lv-status-" + l.id()); st.setStyle("-fx-font-weight:bold;-fx-text-fill:#d97706;"); st.setMinWidth(Region.USE_PREF_SIZE);
+            Button ok = new Button("Approve"); ok.setId("lv-approve-" + l.id()); ok.setStyle("-fx-background-color:#16a34a;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:6;"); ok.setOnAction(e -> approve(l));
+            Button no = new Button("Refuse…"); no.setId("lv-refuse-" + l.id()); no.setStyle("-fx-text-fill:#dc2626;"); no.setOnAction(e -> { String why = askReason.apply(l); if (why != null) refuse(l, why); });
+            r.getChildren().addAll(st, ok, no);
+        } else {
+            boolean ok = l.status() == Status.APPROVED;
+            Label st = new Label((ok ? "Approved" : "Refused") + (l.approvedByName() == null ? "" : " by " + l.approvedByName())); st.setId("lv-status-" + l.id());
+            st.setStyle("-fx-font-weight:bold;-fx-text-fill:" + (ok ? "#16a34a" : "#dc2626") + ";"); st.setMinWidth(Region.USE_PREF_SIZE);
+            r.getChildren().add(st);
+        }
+        return r;
+    }
+
+    private void drawBalances() {
+        ComboBox<Integer> year = new ComboBox<>(javafx.collections.FXCollections.observableArrayList(balanceYear - 1, balanceYear, balanceYear + 1)); year.setId("lv-year");
+        year.setValue(balanceYear); year.setOnAction(e -> { if (year.getValue() != null && year.getValue() != balanceYear) showBalances(year.getValue()); });
+        HBox bar = new HBox(10, new Label("Year"), year); bar.setAlignment(Pos.CENTER_LEFT);
+        content.getChildren().add(bar);
+        List<LeaveType> limited = LeaveService.types(true).stream().filter(t -> t.daysPerYear() != null).toList();
+        if (limited.isEmpty()) {
+            Label l = new Label("No leave type has a days-per-year limit yet, so there are no balances. Set one under Settings → Leave Types.");
+            l.setId("lv-no-limits"); l.setWrapText(true); l.setStyle("-fx-text-fill:#94a3b8;"); content.getChildren().add(l); return;
+        }
+        List<Balance> all = LeaveService.balances(balanceYear);
+        if (all.isEmpty()) { Label l = new Label("There are no active employees."); l.setId("lv-no-people"); l.setStyle("-fx-text-fill:#94a3b8;"); content.getChildren().add(l); return; }
+        GridPane g = new GridPane(); g.setHgap(18); g.setVgap(8); g.setPadding(new Insets(14)); g.setId("lv-balances");
+        g.setStyle("-fx-background-color:white;-fx-background-radius:12;-fx-border-color:#e2e8f0;-fx-border-radius:12;");
+        Label h0 = new Label("Employee"); h0.setStyle("-fx-font-weight:bold;-fx-text-fill:#64748b;"); g.add(h0, 0, 0);
+        for (int c = 0; c < limited.size(); c++) { Label h = new Label(limited.get(c).name() + " (" + LeaveService.trim(limited.get(c).daysPerYear()) + ")"); h.setStyle("-fx-font-weight:bold;-fx-text-fill:#64748b;"); g.add(h, c + 1, 0); }
+        java.util.LinkedHashMap<Integer, String> people = new java.util.LinkedHashMap<>();
+        for (Balance b : all) people.putIfAbsent(b.employeeId(), b.employeeName());
+        int r = 1;
+        for (var p : people.entrySet()) {
+            Label n = new Label(p.getValue()); n.setStyle("-fx-font-weight:bold;-fx-text-fill:#1e293b;"); g.add(n, 0, r);
+            for (int c = 0; c < limited.size(); c++) {
+                int tid = limited.get(c).id();
+                Balance b = all.stream().filter(x -> x.employeeId() == p.getKey() && x.typeId() == tid).findFirst().get();
+                Label cell = new Label(balanceText(b)); cell.setId("lv-bal-" + p.getKey() + "-" + tid);
+                cell.setStyle("-fx-text-fill:" + (b.remaining() != null && b.remaining() <= 0 ? "#dc2626" : "#1e293b") + ";");
+                g.add(cell, c + 1, r);
+            }
+            r++;
+        }
+        content.getChildren().add(g);
+    }
+
+    /** "16 left of 21 (7 waiting)" — what is left after approved and waiting days. */
+    public static String balanceText(Balance b) {
+        String s = LeaveService.trim(b.remaining()) + " left of " + LeaveService.trim(b.entitled());
+        return b.pending() > 0 ? s + " (" + b.pending() + " waiting)" : s;
+    }
+
+    // ── recording leave ──────────────────────────────────────────────────────────────────────────────────────────
+
+    /** The form (also usable on its own). Choosing dates shows what the request would come to before it is saved. */
+    public static class RecordForm extends VBox {
+        private final Runnable onSaved;
+        private final ComboBox<Employee> emp = new ComboBox<>(javafx.collections.FXCollections.observableArrayList(
+                new EmployeeDAO().findAll().stream().filter(e -> !"inactive".equals(e.getStatus())).toList()));
+        private final ComboBox<LeaveType> type = new ComboBox<>(javafx.collections.FXCollections.observableArrayList(LeaveService.types(true)));
+        private final DatePicker start = new DatePicker(), end = new DatePicker();
+        private final TextArea reason = new TextArea();
+        private final Label preview = new Label(), error = new Label();
+        private final Button save = new Button("Save request");
+
+        public RecordForm(Runnable onSaved) {
+            super(10);
+            this.onSaved = onSaved; setPadding(new Insets(16)); setPrefWidth(460);
+            emp.setId("lv-emp"); emp.setPromptText("Choose an employee"); emp.setPrefWidth(300);
+            emp.setConverter(new StringConverter<>() { @Override public String toString(Employee e) { return e == null ? "" : e.getName(); } @Override public Employee fromString(String s) { return null; } });
+            type.setId("lv-type"); type.setPromptText("Choose a leave type"); type.setPrefWidth(300); type.setConverter(typeConverter());
+            start.setId("lv-start"); end.setId("lv-end"); reason.setId("lv-reason"); reason.setPromptText("Reason (optional)"); reason.setPrefRowCount(2);
+            preview.setId("lv-preview"); preview.setWrapText(true);
+            error.setId("lv-form-error"); error.setWrapText(true); error.setStyle("-fx-text-fill:#b91c1c;"); error.setManaged(false); error.setVisible(false);
+            save.setId("lv-save"); save.setDisable(true); save.setOnAction(e -> save());
+            emp.setOnAction(e -> update()); type.setOnAction(e -> update());
+            start.valueProperty().addListener((o, a, b) -> { if (end.getValue() == null || (b != null && end.getValue().isBefore(b))) end.setValue(b); update(); });
+            end.valueProperty().addListener((o, a, b) -> update());
+            getChildren().addAll(new Label("Employee"), emp, new Label("Leave type"), type, new Label("First day"), start, new Label("Last day"), end, new Label("Reason"), reason, preview, error, save);
+            update();
+        }
+
+        public void choose(Employee e, LeaveType t, LocalDate from, LocalDate to) { emp.setValue(e); type.setValue(t); start.setValue(from); end.setValue(to); update(); }
+        public String previewText() { return preview.getText(); }
+        public boolean canSave() { return !save.isDisable(); }
+        public String errorText() { return error.isVisible() ? error.getText() : null; }
+
+        private void update() {
+            error.setVisible(false); error.setManaged(false);
+            Employee e = emp.getValue(); LeaveType t = type.getValue();
+            if (e == null || t == null || start.getValue() == null || end.getValue() == null) { preview.setText("Choose the employee, the type and the days."); preview.setStyle("-fx-text-fill:#94a3b8;"); save.setDisable(true); return; }
+            LeaveService.Preview p = LeaveService.preview(e.getId(), t.id(), start.getValue(), end.getValue());
+            if (p.problem() != null) { preview.setText(p.problem()); preview.setStyle("-fx-text-fill:#b91c1c;"); save.setDisable(true); return; }
+            String left = p.remainingAfter() == null ? "no limit for this type" : LeaveService.trim(p.remainingAfter()) + " days left after this";
+            preview.setText(p.days() + (p.days() == 1 ? " day" : " days") + " counted  ·  " + left); preview.setStyle("-fx-text-fill:#16a34a;-fx-font-weight:bold;"); save.setDisable(false);
+        }
+
+        /** @return the new request's id, or null (then {@link #errorText()} says why). */
+        public Integer save() {
+            LeaveService.Result r = LeaveService.apply(emp.getValue() == null ? 0 : emp.getValue().getId(), type.getValue() == null ? 0 : type.getValue().id(), start.getValue(), end.getValue(), reason.getText());
+            if (!r.ok()) { error.setText(r.error()); error.setManaged(true); error.setVisible(true); return null; }
+            if (onSaved != null) onSaved.run();
+            return r.id();
         }
     }
 
-    private void buildUI() {
-        root = new VBox(0);
-        root.setStyle("-fx-background-color: #f8fafc;");
-        root.getChildren().addAll(buildTopBar(), buildContent());
-        loadData();
+    /** The "Record Leave" window; built without being shown so it can be tested. */
+    public Dialog<ButtonType> recordDialog(Runnable extra) {
+        Dialog<ButtonType> d = new Dialog<>();
+        d.setTitle("Record Leave"); d.setHeaderText("A request that then waits for someone to approve it.");
+        d.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        d.getDialogPane().setContent(new RecordForm(() -> { redraw(); if (extra != null) extra.run(); d.close(); }));
+        return d;
     }
 
-    private HBox buildTopBar() {
-        HBox bar = new HBox(); bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setPadding(new Insets(16, 24, 16, 24));
-        bar.setStyle("-fx-background-color: white; -fx-border-color: transparent transparent #e2e8f0 transparent; -fx-border-width: 0 0 1 0;");
+    // ── helpers ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-        VBox titleBox = new VBox(2);
-        Label title = new Label("Leave Management"); title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
-        Label bc = new Label("Employees › Leave Requests"); bc.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
-        titleBox.getChildren().addAll(title, bc);
-
-        Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
-
-        Button applyBtn = new Button("+ Apply for Leave");
-        applyBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 38px; -fx-padding: 0 18; -fx-cursor: hand; -fx-font-size: 13px;");
-        applyBtn.setOnAction(e -> showApplyDialog());
-
-        bar.getChildren().addAll(titleBox, sp, applyBtn);
-        return bar;
+    private static StringConverter<LeaveType> typeConverter() {
+        return new StringConverter<>() { @Override public String toString(LeaveType t) { return t == null ? "" : t.name() + (t.active() ? "" : " (off)"); } @Override public LeaveType fromString(String s) { return null; } };
     }
-
-    private VBox buildContent() {
-        VBox content = new VBox(20); content.setPadding(new Insets(24));
-
-        // Stats
-        HBox statsRow = new HBox(16);
-        int pending  = countByStatus("pending");
-        int approved = countByStatus("approved");
-        int onLeave  = countActiveLeaves();
-        statsRow.getChildren().addAll(
-            statCard("Pending Review",  String.valueOf(pending),  "Requires attention",  "#d97706"),
-            statCard("Approved",        String.valueOf(com.kaziflow.services.PeopleStats.leaveCount("approved", java.time.Year.now().getValue())), "This year", "#16a34a"),
-            statCard("Currently on Leave", String.valueOf(onLeave), "Active leave today", "#2563eb"),
-            statCard("Days Approved",   String.valueOf(com.kaziflow.services.PeopleStats.approvedLeaveDays(java.time.Year.now().getValue())), "Leave days, this year", "#7c3aed")
-        );
-        for (var c : statsRow.getChildren()) HBox.setHgrow((Region)c, Priority.ALWAYS);
-
-        // Filter bar
-        HBox filterBar = new HBox(10); filterBar.setAlignment(Pos.CENTER_LEFT);
-        TextField search = new TextField();
-        search.setPromptText("Search by employee name...");
-        search.getStyleClass().add("search-box");
-        search.setPrefWidth(260);
-        search.textProperty().addListener((obs, o, v) -> {
-            if (v.isBlank()) loadData();
-            else data.setAll(getAllLeaves().stream()
-                .filter(r -> r.employeeName.toLowerCase().contains(v.toLowerCase())).toList());
-        });
-
-        ComboBox<String> statusFilter = new ComboBox<>();
-        statusFilter.getItems().addAll("All Statuses", "pending", "approved", "rejected", "cancelled");
-        statusFilter.setValue("All Statuses"); statusFilter.setPrefHeight(36);
-        statusFilter.setOnAction(e -> {
-            String val = statusFilter.getValue();
-            if ("All Statuses".equals(val)) loadData();
-            else data.setAll(getAllLeaves().stream().filter(r -> val.equals(r.status)).toList());
-        });
-
-        ComboBox<String> typeFilter = new ComboBox<>();
-        typeFilter.getItems().addAll("Leave Type", "Annual", "Sick", "Maternity", "Paternity", "Casual", "Unpaid");
-        typeFilter.setValue("Leave Type"); typeFilter.setPrefHeight(36);
-
-        filterBar.getChildren().addAll(search, statusFilter, typeFilter);
-
-        // Table
-        VBox tableCard = new VBox(0);
-        tableCard.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1;");
-        table = buildTable();
-        tableCard.getChildren().add(table);
-
-        content.getChildren().addAll(statsRow, filterBar, tableCard);
-        return content;
+    private static void style(Button b, boolean active) {
+        b.setStyle(active ? "-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;" : "-fx-background-color:#e2e8f0;-fx-text-fill:#334155;-fx-background-radius:8;");
     }
-
-    @SuppressWarnings("unchecked")
-    private TableView<LeaveRecord> buildTable() {
-        TableView<LeaveRecord> tv = new TableView<>();
-        tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setPrefHeight(480);
-        tv.setStyle("-fx-background-color: white;");
-
-        TableColumn<LeaveRecord,String> empCol = new TableColumn<>("EMPLOYEE");
-        empCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().employeeName));
-        empCol.setPrefWidth(160);
-
-        TableColumn<LeaveRecord,String> typeCol = new TableColumn<>("LEAVE TYPE");
-        typeCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().leaveType));
-        typeCol.setCellFactory(c -> new TableCell<>() {
-            @Override protected void updateItem(String t, boolean empty) {
-                super.updateItem(t, empty);
-                if (empty || t == null) { setGraphic(null); return; }
-                String[] style = switch (t.toLowerCase()) {
-                    case "sick"      -> new String[]{"#fee2e2", "#dc2626"};
-                    case "maternity","paternity" -> new String[]{"#ede9fe", "#7c3aed"};
-                    case "annual"    -> new String[]{"#dcfce7", "#16a34a"};
-                    default          -> new String[]{"#f1f5f9", "#475569"};
-                };
-                Label badge = new Label(t);
-                badge.setStyle("-fx-background-color:"+style[0]+";-fx-text-fill:"+style[1]+";-fx-font-size:11px;-fx-background-radius:20;-fx-padding:3 10;-fx-font-weight:bold;");
-                setGraphic(badge); setText(null);
-            }
-        }); typeCol.setPrefWidth(110);
-
-        TableColumn<LeaveRecord,String> dateCol = new TableColumn<>("DATE RANGE");
-        dateCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getDateRange()));
-        dateCol.setPrefWidth(200);
-
-        TableColumn<LeaveRecord,String> daysCol = new TableColumn<>("DAYS");
-        daysCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().days + " days"));
-        daysCol.setPrefWidth(80);
-
-        TableColumn<LeaveRecord,String> reasonCol = new TableColumn<>("REASON");
-        reasonCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().reason != null ? d.getValue().reason : "—"));
-        reasonCol.setPrefWidth(200);
-
-        TableColumn<LeaveRecord,String> statusCol = new TableColumn<>("STATUS");
-        statusCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().status));
-        statusCol.setCellFactory(c -> new TableCell<>() {
-            @Override protected void updateItem(String s, boolean empty) {
-                super.updateItem(s, empty);
-                if (empty || s == null) { setGraphic(null); return; }
-                String[] style = switch (s) {
-                    case "approved"  -> new String[]{"#dcfce7", "#16a34a", "✓ Approved"};
-                    case "rejected"  -> new String[]{"#fee2e2", "#dc2626", "✗ Rejected"};
-                    case "cancelled" -> new String[]{"#f1f5f9", "#94a3b8", "Cancelled"};
-                    default          -> new String[]{"#fef3c7", "#d97706", "⏳ Pending"};
-                };
-                Label badge = new Label(style[2]);
-                badge.setStyle("-fx-background-color:"+style[0]+";-fx-text-fill:"+style[1]+";-fx-font-size:11px;-fx-font-weight:bold;-fx-background-radius:20;-fx-padding:3 10;");
-                setGraphic(badge); setText(null);
-            }
-        }); statusCol.setPrefWidth(110);
-
-        // Actions (approve/reject for managers)
-        TableColumn<LeaveRecord,Void> actCol = new TableColumn<>("ACTIONS");
-        actCol.setPrefWidth(140);
-        actCol.setCellFactory(c -> new TableCell<>() {
-            private final Button approveBtn = new Button("✓ Approve");
-            private final Button rejectBtn  = new Button("✗ Reject");
-            private final HBox box = new HBox(6, approveBtn, rejectBtn);
-            {
-                approveBtn.setStyle("-fx-background-color: #dcfce7; -fx-text-fill: #16a34a; -fx-font-weight: bold; -fx-border-radius: 4; -fx-background-radius: 4; -fx-font-size: 11px; -fx-cursor: hand; -fx-pref-height: 26px; -fx-padding: 0 8; -fx-border-color: transparent;");
-                rejectBtn.setStyle("-fx-background-color: #fee2e2; -fx-text-fill: #dc2626; -fx-font-weight: bold; -fx-border-radius: 4; -fx-background-radius: 4; -fx-font-size: 11px; -fx-cursor: hand; -fx-pref-height: 26px; -fx-padding: 0 8; -fx-border-color: transparent;");
-                approveBtn.setOnAction(e -> { updateLeaveStatus(getTableView().getItems().get(getIndex()).id, "approved");  loadData(); });
-                rejectBtn.setOnAction(e  -> { updateLeaveStatus(getTableView().getItems().get(getIndex()).id, "rejected"); loadData(); });
-            }
-            @Override protected void updateItem(Void v, boolean empty) {
-                super.updateItem(v, empty);
-                if (empty) { setGraphic(null); return; }
-                LeaveRecord r = getTableView().getItems().get(getIndex());
-                boolean isPending = "pending".equals(r.status);
-                approveBtn.setDisable(!isPending);
-                rejectBtn.setDisable(!isPending);
-                setGraphic(box);
-            }
-        });
-
-        tv.getColumns().addAll(empCol, typeCol, dateCol, daysCol, reasonCol, statusCol, actCol);
-        tv.setItems(data);
-        return tv;
-    }
-
-    private VBox statCard(String label, String value, String note, String color) {
-        VBox card = new VBox(6);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
-        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px; -fx-font-weight: bold;");
-        Label val = new Label(value); val.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: " + color + ";");
-        Label noteL = new Label(note); noteL.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
-        card.getChildren().addAll(lbl, val, noteL);
-        return card;
-    }
-
-    // ─── Data ─────────────────────────────────────────────────────────────
-    private List<LeaveRecord> getAllLeaves() {
-        List<LeaveRecord> list = new ArrayList<>();
-        String sql = """
-            SELECT lr.*, e.name as emp_name
-            FROM leave_requests lr
-            JOIN employees e ON lr.employee_id = e.id
-            ORDER BY lr.created_at DESC
-        """;
-        try (Connection conn = DatabaseManager.getInstance().getConnection();
-             ResultSet rs = conn.createStatement().executeQuery(sql)) {
-            while (rs.next()) {
-                LeaveRecord r = new LeaveRecord();
-                r.id           = rs.getInt("id");
-                r.employeeId   = rs.getInt("employee_id");
-                r.employeeName = rs.getString("emp_name");
-                r.leaveType    = rs.getString("leave_type");
-                r.days         = rs.getInt("days_count");
-                r.reason       = rs.getString("reason");
-                r.status       = rs.getString("status");
-                r.createdAt    = rs.getString("created_at");
-                try { r.startDate = LocalDate.parse(rs.getString("start_date")); } catch (Exception ignored) {}
-                try { r.endDate   = LocalDate.parse(rs.getString("end_date"));   } catch (Exception ignored) {}
-                list.add(r);
-            }
-        } catch (Exception e) { e.printStackTrace(); }
-        return list;
-    }
-
-    private void loadData() { data.setAll(getAllLeaves()); }
-
-    private int countByStatus(String status) {
-        try (Connection conn = DatabaseManager.getInstance().getConnection();
-             PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM leave_requests WHERE status=?")) {
-            ps.setString(1, status);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) return rs.getInt(1);
-        } catch (Exception e) { e.printStackTrace(); }
-        return 0;
-    }
-
-    private int countActiveLeaves() {
-        String today = LocalDate.now().toString();
-        String sql = "SELECT COUNT(*) FROM leave_requests WHERE status='approved' AND start_date <= ? AND end_date >= ?";
-        try (Connection conn = DatabaseManager.getInstance().getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, today); ps.setString(2, today);
-            ResultSet rs = ps.executeQuery();
-            if (rs.next()) return rs.getInt(1);
-        } catch (Exception e) { e.printStackTrace(); }
-        return 0;
-    }
-
-    private void updateLeaveStatus(int id, String status) {
-        try (Connection conn = DatabaseManager.getInstance().getConnection();
-             PreparedStatement ps = conn.prepareStatement("UPDATE leave_requests SET status=? WHERE id=?")) {
-            ps.setString(1, status); ps.setInt(2, id); ps.executeUpdate();
-        } catch (Exception e) { e.printStackTrace(); }
-    }
-
-    private void showApplyDialog() {
-        Dialog<ButtonType> dialog = new Dialog<>();
-        com.kaziflow.utils.DialogUtils.makeResizable(dialog);
-        dialog.setTitle("Apply for Leave");
-        dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color: white;");
-        dialog.getDialogPane().setPrefWidth(460);
-
-        VBox form = new VBox(14); form.setPadding(new Insets(20));
-
-        form.getChildren().add(lbl("Employee *"));
-        ComboBox<String> empCombo = new ComboBox<>();
-        List<Employee> emps = employeeDAO.findAll();
-        emps.forEach(e -> empCombo.getItems().add(e.getId() + ":" + e.getName()));
-        if (!empCombo.getItems().isEmpty()) empCombo.setValue(empCombo.getItems().get(0));
-        empCombo.setPrefHeight(36);
-        form.getChildren().add(empCombo);
-
-        form.getChildren().add(lbl("Leave Type *"));
-        ComboBox<String> typeCombo = new ComboBox<>();
-        typeCombo.getItems().addAll("Annual", "Sick", "Maternity", "Paternity", "Casual", "Unpaid");
-        typeCombo.setValue("Annual"); typeCombo.setPrefHeight(36);
-        form.getChildren().add(typeCombo);
-
-        HBox dateRow = new HBox(16);
-        VBox startBox = new VBox(6); startBox.getChildren().add(lbl("Start Date"));
-        DatePicker startPicker = new DatePicker(LocalDate.now());
-        startBox.getChildren().add(startPicker); HBox.setHgrow(startBox, Priority.ALWAYS);
-
-        VBox endBox = new VBox(6); endBox.getChildren().add(lbl("End Date"));
-        DatePicker endPicker = new DatePicker(LocalDate.now().plusDays(2));
-        endBox.getChildren().add(endPicker); HBox.setHgrow(endBox, Priority.ALWAYS);
-        dateRow.getChildren().addAll(startBox, endBox);
-        form.getChildren().add(dateRow);
-
-        form.getChildren().add(lbl("Reason"));
-        TextArea reasonArea = new TextArea();
-        reasonArea.setPromptText("Brief reason for leave request...");
-        reasonArea.setPrefRowCount(2);
-        reasonArea.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 8;");
-        form.getChildren().add(reasonArea);
-
-        dialog.getDialogPane().setContent(form);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-
-        dialog.showAndWait().ifPresent(result -> {
-            if (result == ButtonType.OK) {
-                String[] parts = empCombo.getValue().split(":");
-                int empId = Integer.parseInt(parts[0]);
-                LocalDate start = startPicker.getValue();
-                LocalDate end   = endPicker.getValue();
-                long days = java.time.temporal.ChronoUnit.DAYS.between(start, end) + 1;
-
-                String sql = "INSERT INTO leave_requests (employee_id, leave_type, start_date, end_date, days_count, reason, status) VALUES (?,?,?,?,?,?,?)";
-                try (Connection conn = DatabaseManager.getInstance().getConnection();
-                     PreparedStatement ps = conn.prepareStatement(sql)) {
-                    ps.setInt(1, empId);
-                    ps.setString(2, typeCombo.getValue());
-                    ps.setString(3, start.toString());
-                    ps.setString(4, end.toString());
-                    ps.setLong(5, days);
-                    ps.setString(6, reasonArea.getText().trim());
-                    ps.setString(7, "pending");
-                    ps.executeUpdate();
-                    loadData();
-                } catch (Exception e) { e.printStackTrace(); }
-            }
-        });
-    }
-
-    private Label lbl(String text) {
-        Label l = new Label(text); l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;"); return l;
-    }
+    private void hideMessage() { message.setManaged(false); message.setVisible(false); }
 }

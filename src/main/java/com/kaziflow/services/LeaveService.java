@@ -384,6 +384,16 @@ public final class LeaveService {
         return sum;
     }
 
+    /** Countable days of all APPROVED leave that fall in one calendar year (every type, every employee). */
+    public static int approvedDays(int year) {
+        Set<DayOfWeek> wd = workDays(); List<Holiday> hol = holidays();
+        Map<Integer, LeaveType> types = new HashMap<>();
+        for (LeaveType t : types(false)) types.put(t.id(), t);
+        int sum = 0;
+        for (Leave l : list(Status.APPROVED, null, null)) { LeaveType t = types.get(l.typeId()); if (t != null) sum += daysInYear(l.start(), l.end(), year, t, wd, hol); }
+        return sum;
+    }
+
     /** Employee ids with approved leave covering this date. */
     public static Set<Integer> onLeave(LocalDate date) {
         Set<Integer> out = new HashSet<>();
@@ -403,6 +413,13 @@ public final class LeaveService {
                 return "This overlaps " + l.employeeName() + "'s " + l.typeName() + " leave from " + l.start() + " to " + l.end() + " (" + l.status().db() + ").";
         }
         return null;
+    }
+
+    /** Names (by name) of the active employees among these ids. */
+    public static List<String> activeNames(Collection<Integer> ids) {
+        List<String> out = new ArrayList<>();
+        for (Map.Entry<Integer, String> e : activeEmployees().entrySet()) if (ids.contains(e.getKey())) out.add(e.getValue());
+        return out;
     }
 
     private static boolean ownEmployee(int userId, int employeeId) {
@@ -442,5 +459,6 @@ public final class LeaveService {
         } catch (SQLException e) { e.printStackTrace(); }
     }
 
-    static String trim(double d) { return d == Math.floor(d) ? String.valueOf((long) d) : String.valueOf(d); }
+    /** 16 / 16.5 — whole numbers without a decimal point. */
+    public static String trim(double d) { return d == Math.floor(d) ? String.valueOf((long) d) : String.valueOf(d); }
 }
