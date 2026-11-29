@@ -124,7 +124,8 @@ public class PeopleScreensCheck {
         onFx(() -> { lv.askReason = l -> "Month-end close"; return null; });
         fire(lroot, "lv-refuse-" + ld.id());
         check("refused with a reason: the row shows 'Refused by Hr' and 'Reason: Month-end close'", LeaveService.byId(ld.id()).status() == Status.REJECTED && onFx(() -> text(lroot, "lv-status-" + ld.id()).equals("Refused by Hr") && text(lroot, "lv-reason-" + ld.id()).equals("Reason: Month-end close")));
-        check("HR approves Brian's: 'Approved by Hr'; waiting falls to 1; no old error left", onFx(() -> lv.approve(lb)) == null && onFx(() -> text(lroot, "lv-status-" + lb.id()).equals("Approved by Hr") && text(lroot, "lv-stat-waiting").equals("1") && lv.messageText() == null && find(lroot, "lv-approve-" + lb.id()) == null));
+        check("(HR's own request fails again, leaving an error on screen)", onFx(() -> lv.approve(la)) != null && onFx(() -> lv.messageText() != null));
+        check("HR approves Brian's: 'Approved by Hr'; waiting falls to 1; the old error is gone", onFx(() -> lv.approve(lb)) == null && onFx(() -> text(lroot, "lv-status-" + lb.id()).equals("Approved by Hr") && text(lroot, "lv-stat-waiting").equals("1") && lv.messageText() == null && find(lroot, "lv-approve-" + lb.id()) == null));
         // filters
         onFx(() -> { lv.filter(Status.PENDING, null); return null; });
         check("filter Waiting: only Amina's", onFx(() -> lv.rowCount() == 1 && find(lroot, "lv-row-" + la.id()) != null));
@@ -134,10 +135,34 @@ public class PeopleScreensCheck {
         check("approved Sick leave: none, so 'No leave matches these filters.'", onFx(() -> lv.rowCount() == 0 && text(lroot, "lv-empty").equals("No leave matches these filters.")));
         fire(lroot, "lv-filter-clear");
         check("clearing the filters shows all 3 again", onFx(() -> lv.rowCount() == 3));
+        @SuppressWarnings("unchecked") ComboBox<String> sf = (ComboBox<String>) onFx(() -> find(lroot, "lv-filter-status"));
+        onFx(() -> { sf.getSelectionModel().select(1); return null; });
+        check("the Status dropdown: 'Waiting' shows only Amina's request", onFx(() -> lv.rowCount() == 1 && find(lroot, "lv-row-" + la.id()) != null));
+        @SuppressWarnings("unchecked") ComboBox<String> sf2 = (ComboBox<String>) onFx(() -> find(lroot, "lv-filter-status"));
+        onFx(() -> { sf2.getSelectionModel().select(2); return null; });
+        check("'Approved' shows only Brian's (and nobody else's)", onFx(() -> lv.rowCount() == 1 && find(lroot, "lv-row-" + lb.id()) != null));
+        @SuppressWarnings("unchecked") ComboBox<String> sf3 = (ComboBox<String>) onFx(() -> find(lroot, "lv-filter-status"));
+        onFx(() -> { sf3.getSelectionModel().select(3); return null; });
+        check("'Refused' shows only Dina's", onFx(() -> lv.rowCount() == 1 && find(lroot, "lv-row-" + ld.id()) != null));
+        @SuppressWarnings("unchecked") ComboBox<String> sf4 = (ComboBox<String>) onFx(() -> find(lroot, "lv-filter-status"));
+        onFx(() -> { sf4.getSelectionModel().select(0); return null; });
+        check("'All' shows all 3", onFx(() -> lv.rowCount() == 3));
+        @SuppressWarnings("unchecked") ComboBox<LeaveType> tf = (ComboBox<LeaveType>) onFx(() -> find(lroot, "lv-filter-type"));
+        onFx(() -> { tf.setValue(type("Sick")); return null; });
+        check("the Type dropdown: Sick has no requests -> 'No leave matches these filters.'", onFx(() -> lv.rowCount() == 0 && text(lroot, "lv-empty").equals("No leave matches these filters.")));
+        fire(lroot, "lv-filter-clear");
         // today
         sql("INSERT INTO leave_requests (employee_id, leave_type, leave_type_id, start_date, end_date, days_count, status) VALUES (" + dina.getId() + ", 'Annual', " + annual.id() + ", '" + LocalDate.now() + "', '" + LocalDate.now() + "', 1, 'approved')");
         onFx(() -> { lv.showRequests(); return null; });
-        check("someone with approved leave today: 'On leave today' is 1 and names Dina", onFx(() -> text(lroot, "lv-stat-today").equals("1") && hasText(lroot, "Dina Wekesa")));
+        check("someone with approved leave today: 'On leave today' is 1 and its note names exactly Dina", onFx(() -> text(lroot, "lv-stat-today").equals("1") && text(lroot, "lv-stat-today-note").equals("Dina Wekesa")));
+        sql("INSERT INTO employees (employee_number, name, status) VALUES ('E9','Eve Atieno','active')");
+        int eve = one("SELECT id FROM employees WHERE employee_number='E9'");
+        for (int person : new int[]{amina.getId(), brian.getId(), eve}) sql("INSERT INTO leave_requests (employee_id, leave_type, leave_type_id, start_date, end_date, days_count, status) VALUES (" + person + ", 'Annual', " + annual.id() + ", '" + LocalDate.now() + "', '" + LocalDate.now() + "', 1, 'approved')");
+        onFx(() -> { lv.showRequests(); return null; });
+        check("four people on leave today: the note lists the first three by name and '+1 more'", onFx(() -> text(lroot, "lv-stat-today").equals("4") && text(lroot, "lv-stat-today-note").equals("Amina Hassan, Brian Otieno, Dina Wekesa +1 more")));
+        sql("DELETE FROM leave_requests WHERE employee_id IN (" + amina.getId() + "," + brian.getId() + "," + eve + ") AND start_date = '" + LocalDate.now() + "'");
+        sql("DELETE FROM employees WHERE id = " + eve);
+        onFx(() -> { lv.showRequests(); return null; });
         check("'Approved days' equals what the service counts for this year", onFx(() -> text(lroot, "lv-stat-days").equals(String.valueOf(LeaveService.approvedDays(LocalDate.now().getYear())))));
 
         // ================= leave: balances =================
@@ -145,8 +170,10 @@ public class PeopleScreensCheck {
         check("Balances: every ACTIVE person x every type with a limit; Brian 'Annual (21)': 16 left of 21 after his 5 approved days", onFx(() -> text(lroot, "lv-bal-" + brian.getId() + "-" + annual.id()).equals("16 left of 21") && hasText(lroot, "Annual (21)")));
         check("Amina has 2 waiting days: '19 left of 21 (2 waiting)'; Dina's Mar 1-2 was refused: '21 left of 21'", onFx(() -> text(lroot, "lv-bal-" + amina.getId() + "-" + annual.id()).equals("19 left of 21 (2 waiting)") && text(lroot, "lv-bal-" + dina.getId() + "-" + annual.id()).equals("21 left of 21")));
         check("the inactive employee has no balance row", one("SELECT COUNT(*) FROM employees WHERE status='inactive'") == 1 && onFx(() -> !hasText(lroot, "Chege")));
-        onFx(() -> { lv.showBalances(2028); return null; });
-        check("another year: 21 left of 21 for Brian (2027's days do not count in 2028)", onFx(() -> text(lroot, "lv-bal-" + brian.getId() + "-" + annual.id()).equals("21 left of 21")));
+        @SuppressWarnings("unchecked") ComboBox<Integer> yc = (ComboBox<Integer>) onFx(() -> find(lroot, "lv-year"));
+        onFx(() -> { yc.setValue(2028); return null; });
+        check("the Year dropdown: 2028 -> 21 left of 21 for Brian (2027's days do not count in 2028)", onFx(() -> text(lroot, "lv-bal-" + brian.getId() + "-" + annual.id()).equals("21 left of 21")));
+        onFx(() -> { lv.showBalances(2027); return null; });
         sql("UPDATE leave_types SET days_per_year = NULL");
         onFx(() -> { lv.showBalances(2027); return null; });
         check("with no leave type limited there are no balances, and the screen says where to set one", onFx(() -> find(lroot, "lv-no-limits") != null && text(lroot, "lv-no-limits").contains("Settings")));

@@ -116,7 +116,7 @@ public class LeaveRequestView {
     private static VBox stat(String id, String caption, String value, String note, String colour) {
         Label c = new Label(caption); c.setStyle("-fx-text-fill:#64748b;-fx-font-size:12px;");
         Label v = new Label(value); v.setId(id); v.setStyle("-fx-font-size:26px;-fx-font-weight:bold;-fx-text-fill:" + colour + ";");
-        Label n = new Label(note); n.setStyle("-fx-text-fill:#94a3b8;-fx-font-size:11px;"); n.setWrapText(true);
+        Label n = new Label(note); n.setId(id + "-note"); n.setStyle("-fx-text-fill:#94a3b8;-fx-font-size:11px;"); n.setWrapText(true);
         VBox b = new VBox(2, c, v, n); b.setPadding(new Insets(14, 18, 14, 18)); b.setPrefWidth(260);
         b.setStyle("-fx-background-color:white;-fx-background-radius:12;-fx-border-color:#e2e8f0;-fx-border-radius:12;");
         return b;
@@ -125,11 +125,11 @@ public class LeaveRequestView {
     private void drawRequests() {
         statusFilter = new ComboBox<>(javafx.collections.FXCollections.observableArrayList("All", "Waiting", "Approved", "Refused")); statusFilter.setId("lv-filter-status");
         statusFilter.getSelectionModel().select(status == null ? 0 : status == Status.PENDING ? 1 : status == Status.APPROVED ? 2 : 3);
-        statusFilter.setOnAction(e -> { int i = statusFilter.getSelectionModel().getSelectedIndex(); status = i == 1 ? Status.PENDING : i == 2 ? Status.APPROVED : i == 3 ? Status.REJECTED : null; redraw(); });
+        statusFilter.getSelectionModel().selectedIndexProperty().addListener((o, a, b) -> { int i = b.intValue(); status = i == 1 ? Status.PENDING : i == 2 ? Status.APPROVED : i == 3 ? Status.REJECTED : null; redraw(); });   // the value, not a click
         typeFilter = new ComboBox<>(javafx.collections.FXCollections.observableArrayList(LeaveService.types(false))); typeFilter.setId("lv-filter-type"); typeFilter.setPromptText("All types");
         typeFilter.setConverter(typeConverter());
         if (typeId != null) typeFilter.getItems().stream().filter(t -> t.id() == typeId).findFirst().ifPresent(t -> typeFilter.setValue(t));
-        typeFilter.setOnAction(e -> { typeId = typeFilter.getValue() == null ? null : typeFilter.getValue().id(); redraw(); });
+        typeFilter.valueProperty().addListener((o, a, b) -> { typeId = b == null ? null : b.id(); redraw(); });
         Button clear = new Button("Clear filters"); clear.setId("lv-filter-clear"); clear.setOnAction(e -> filter(null, null));
         HBox bar = new HBox(10, new Label("Show"), statusFilter, typeFilter, clear); bar.setAlignment(Pos.CENTER_LEFT);
         content.getChildren().add(bar);
@@ -168,7 +168,7 @@ public class LeaveRequestView {
 
     private void drawBalances() {
         ComboBox<Integer> year = new ComboBox<>(javafx.collections.FXCollections.observableArrayList(balanceYear - 1, balanceYear, balanceYear + 1)); year.setId("lv-year");
-        year.setValue(balanceYear); year.setOnAction(e -> { if (year.getValue() != null && year.getValue() != balanceYear) showBalances(year.getValue()); });
+        year.setValue(balanceYear); year.valueProperty().addListener((o, a, b) -> { if (b != null && b != balanceYear) showBalances(b); });
         HBox bar = new HBox(10, new Label("Year"), year); bar.setAlignment(Pos.CENTER_LEFT);
         content.getChildren().add(bar);
         List<LeaveType> limited = LeaveService.types(true).stream().filter(t -> t.daysPerYear() != null).toList();
