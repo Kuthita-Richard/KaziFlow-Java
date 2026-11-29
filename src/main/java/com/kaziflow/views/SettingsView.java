@@ -170,6 +170,12 @@ public class SettingsView {
                 String.format(java.util.Locale.ROOT, "Up to %s MB", com.kaziflow.services.Attachments.maxMegabytes() == Math.floor(com.kaziflow.services.Attachments.maxMegabytes()) ? String.valueOf((long) com.kaziflow.services.Attachments.maxMegabytes()) : String.valueOf(com.kaziflow.services.Attachments.maxMegabytes())), "#2563eb", "module_files"},
             {"✅", "Approval Rules",        "From which amount a purchase can be received or a stock count applied only after a second person approves, and who that person is.",
                 approvalRulesSummary(), "#d97706", "module_approvals"},
+            {"🏖", "Leave Types",           "The kinds of leave, how many days a year each allows (or no limit), and whether it counts working or calendar days.",
+                com.kaziflow.services.LeaveService.types(true).size() + " in use", "#7c3aed", "module_leave_types"},
+            {"📅", "Public Holidays",       "Days that are not counted as working days when leave is worked out.",
+                com.kaziflow.services.LeaveService.holidays().size() + " listed", "#0f766e", "module_holidays"},
+            {"🕘", "Working Week",          "The days the business works, the time after which a check-in is late, and whether people may approve their own leave.",
+                "Late after " + com.kaziflow.services.AttendanceService.lateAfter(), "#475569", "module_workweek"},
             {"🧪", "Demo Company",         "Sample suppliers, employees, products and transactions for trying the system out. Nothing is loaded unless you ask, and it can be removed again.",
                 com.kaziflow.services.DemoDataService.isPresent() ? "Demo data loaded" : "Not loaded",
                 com.kaziflow.services.DemoDataService.isPresent() ? "#d97706" : "", "module_demo"},
@@ -268,6 +274,9 @@ public class SettingsView {
         if (title.equals("Approval Rules")) {
             card.setOnMouseClicked(e -> buildApprovalRulesDialog().showAndWait());
         }
+        if (title.equals("Leave Types")) card.setOnMouseClicked(e -> LeaveSetupDialogs.typesDialog().showAndWait());
+        if (title.equals("Public Holidays")) card.setOnMouseClicked(e -> LeaveSetupDialogs.holidaysDialog().showAndWait());
+        if (title.equals("Working Week")) card.setOnMouseClicked(e -> LeaveSetupDialogs.workWeekDialog().showAndWait());
         if (title.equals("Data Management")) {
             card.setOnMouseClicked(e -> {
                 Alert menu = new Alert(Alert.AlertType.NONE, "Choose an action:",
