@@ -219,6 +219,8 @@ public class PeopleScreensCheck {
         check("it takes effect at once: Mon 1 - Fri 5 Mar 2027 is now 4 working days, not 5", LeaveService.daysFor(annual, d("2027-03-01"), d("2027-03-05")) == 4);
         onFx(() -> { ((DatePicker) find(hroot, "lh-date")).setValue(d("2027-03-03")); ((TextField) find(hroot, "lh-name")).setText("test day"); return null; }); fire(hroot, "lh-add");
         check("the same holiday again is refused", onFx(() -> shown(find(hroot, "lh-error")) && text(hroot, "lh-error").contains("already listed")) && LeaveService.holidays().size() == 1);
+        LeaveSetupDialogs.confirmDelete = m -> false; fire(hroot, "lh-del-" + th.id());
+        check("holiday delete not confirmed: the holiday stays", LeaveService.holidays().size() == 1);
         LeaveSetupDialogs.confirmDelete = m -> true; fire(hroot, "lh-del-" + th.id());
         check("delete confirmed: the holiday is gone (and Mar 1-5 is 5 working days again)", LeaveService.holidays().isEmpty() && LeaveService.daysFor(annual, d("2027-03-01"), d("2027-03-05")) == 5);
         // working week
@@ -233,7 +235,9 @@ public class PeopleScreensCheck {
         check("a bad late time: nothing at all is saved (the working days are unchanged, not half-saved), the message is shown, the dialog stays open", !reached[0] && LeaveService.workDays().contains(DayOfWeek.FRIDAY) && !LeaveService.workDays().contains(DayOfWeek.SATURDAY) && AttendanceService.lateAfter().toString().equals("08:30") && onFx(() -> shown(find(wroot, "ww-error")) && text(wroot, "ww-error").contains("hours and minutes")));
         onFx(() -> { ((TextField) find(wroot, "ww-late")).setText("09:00"); ((CheckBox) find(wroot, "ww-self")).setSelected(true); saveBtn.fire(); return null; });
         check("valid: working days Mon-Thu + Sat, late after 09:00, self-approval on; the dialog's own handler runs (closes)", reached[0] && LeaveService.workDays().equals(EnumSet.of(DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY)) && AttendanceService.lateAfter().toString().equals("09:00") && LeaveService.selfApprovalAllowed());
-        onFx(() -> { for (int i = 1; i <= 5; i++) ((CheckBox) find(wroot, "ww-" + i)).setSelected(true); ((CheckBox) find(wroot, "ww-6")).setSelected(false); return null; });
+        Dialog<ButtonType> wd2 = onFx(LeaveSetupDialogs::workWeekDialog); Node w2 = wd2.getDialogPane().getContent();
+        check("opening the dialog again shows what was SAVED: Friday off, Saturday on, late 09:00, self-approval on", onFx(() -> !((CheckBox) find(w2, "ww-5")).isSelected() && ((CheckBox) find(w2, "ww-6")).isSelected() && ((CheckBox) find(w2, "ww-1")).isSelected()
+                && ((TextField) find(w2, "ww-late")).getText().equals("09:00") && ((CheckBox) find(w2, "ww-self")).isSelected()));
         onFx(() -> { for (int i = 1; i <= 7; i++) ((CheckBox) find(wroot, "ww-" + i)).setSelected(false); saveBtn.fire(); return null; });
         check("no working day chosen is refused and changes nothing", onFx(() -> shown(find(wroot, "ww-error")) && text(wroot, "ww-error").contains("at least one working day")) && LeaveService.workDays().contains(DayOfWeek.SATURDAY));
         // restore
@@ -254,6 +258,7 @@ public class PeopleScreensCheck {
         onFx(() -> { av.confirmMarkAll = m -> true; return null; });
         AttendanceService.MarkResult mr = onFx(() -> av.markAll());
         check("confirmed: Amina and Brian present, Dina on leave; the screen says 'Marked 2 present, 1 on leave; 0 were already recorded.'", mr != null && mr.marked() == 2 && mr.onLeave() == 1 && onFx(() -> av.infoText().equals("Marked 2 present, 1 on leave; 0 were already recorded.") && text(aroot, "at-status-" + amina.getId()).equals("Present") && text(aroot, "at-status-" + dina.getId()).equals("On leave")));
+        check("the stat cards after marking: Present 2, Late 0, Absent 0, On leave 1, Not recorded 0", onFx(() -> text(aroot, "at-stat-present").equals("2") && text(aroot, "at-stat-late").equals("0") && text(aroot, "at-stat-absent").equals("0") && text(aroot, "at-stat-leave").equals("1") && text(aroot, "at-stat-unrecorded").equals("0")));
         check("nobody got a time they did not have: in/out are '—' and hours '—'", onFx(() -> text(aroot, "at-in-" + amina.getId()).equals("—") && text(aroot, "at-out-" + amina.getId()).equals("—") && text(aroot, "at-hours-" + amina.getId()).equals("—")));
         check("a second 'mark everyone' just says everyone is already recorded and asks nothing", onFx(() -> { ask[0] = false; return av.markAll(); }) == null && !ask[0] && onFx(() -> av.infoText().contains("already recorded")));
         // record form
@@ -268,10 +273,15 @@ public class PeopleScreensCheck {
         check("a check-out before the check-in: the service's message is shown", onFx(() -> rf.save()) != null && rf.errorText().contains("after the check-in"));
         onFx(() -> { rf.fill(brian, LocalDate.now(), "present", "08:35", "", "front desk"); return null; });
         check("saved: Brian is late, in 08:35", onFx(() -> rf.save()) == null && onFx(() -> { av.selectDate(LocalDate.now()); return text(aroot, "at-status-" + brian.getId()); }).equals("Late") && onFx(() -> text(aroot, "at-in-" + brian.getId())).equals("08:35"));
+        check("after Brian is recorded late: Present 1 (Amina), Late 1 (Brian), On leave 1 (Dina)", onFx(() -> text(aroot, "at-stat-present").equals("1") && text(aroot, "at-stat-late").equals("1") && text(aroot, "at-stat-leave").equals("1") && text(aroot, "at-stat-absent").equals("0")));
         check("a row with a check-in and no check-out offers 'Check out'; Amina (no times) does not", onFx(() -> find(aroot, "at-checkout-" + brian.getId()) != null && find(aroot, "at-checkout-" + amina.getId()) == null));
         AttendanceService.Row brianRow = AttendanceService.dayReport(LocalDate.now()).stream().filter(r -> r.employeeId() == brian.getId()).findFirst().get();
         check("check out at 17:30: the row shows out 17:30 and 8h 55m worked (08:35 to 17:30), the button goes", onFx(() -> av.checkOut(brianRow, java.time.LocalTime.of(17, 30))) == null && onFx(() -> text(aroot, "at-out-" + brian.getId()).equals("17:30") && text(aroot, "at-hours-" + brian.getId()).equals("8h 55m") && find(aroot, "at-checkout-" + brian.getId()) == null));
         check("check-out before the check-in is refused and shown", onFx(() -> av.checkOut(brianRow, java.time.LocalTime.of(7, 0))) != null && onFx(() -> av.messageText() != null));
+        check("a worked time with single-digit minutes: Amina 08:00 to 16:05 is '8h 05m' (two-digit minutes)", AttendanceService.record(amina.getId(), LocalDate.now(), "present", java.time.LocalTime.of(8, 0), java.time.LocalTime.of(16, 5), null) == null
+                && onFx(() -> { av.selectDate(LocalDate.now()); return text(aroot, "at-hours-" + amina.getId()); }).equals("8h 05m"));
+        onFx(() -> { rf.fill(brian, LocalDate.now(), null, "08:30", "", null); return null; });
+        check("a check-in at exactly the cut-off (08:30) is suggested as 'present', not late", onFx(() -> rf.statusValue()).equals("present"));
         Dialog<ButtonType> editDlg = onFx(() -> av.recordDialog(AttendanceService.dayReport(LocalDate.now()).stream().filter(r -> r.employeeId() == brian.getId()).findFirst().get()));
         AttendanceView.RecordForm editForm = (AttendanceView.RecordForm) editDlg.getDialogPane().getContent();
         check("Edit opens the form filled in: late, 08:35, 17:30", editForm.statusValue().equals("late") && editForm.inText().equals("08:35") && editForm.outText().equals("17:30"));
@@ -282,7 +292,18 @@ public class PeopleScreensCheck {
         check("all departments again: 3 rows", onFx(() -> av.rowCount() == 3));
         // days
         onFx(() -> { av.selectDate(LocalDate.now().minusDays(1)); return null; });
-        check("another day starts clean: Amina 'Not recorded' yesterday (nothing carries over)", onFx(() -> text(aroot, "at-status-" + amina.getId()).equals("Not recorded") && text(aroot, "at-stat-present").equals("0")));
+        check("(Amina is recorded absent yesterday)", AttendanceService.record(amina.getId(), LocalDate.now().minusDays(1), "absent", null, null, null) == null);
+        onFx(() -> { av.selectDate(LocalDate.now().minusDays(1)); return null; });
+        check("yesterday's cards: Absent 1 (Amina), Not recorded 2 (Brian, Dina), Present 0", onFx(() -> text(aroot, "at-stat-absent").equals("1") && text(aroot, "at-stat-unrecorded").equals("2") && text(aroot, "at-stat-present").equals("0") && text(aroot, "at-status-" + amina.getId()).equals("Absent")));
+        login(adminU);
+        AttendanceService.saveLateAfter("09:15");
+        AttendanceView av2 = onFx(AttendanceView::new);
+        check("the Late card names the cut-off from the SETTING (changed to 09:15)", onFx(() -> hasText(av2.getRoot(), "checked in after 09:15")));
+        AttendanceService.saveLateAfter("08:30");
+        login(clerkU);
+        onFx(() -> { av.selectDate(LocalDate.now().minusDays(2)); av.selectDate(LocalDate.now().minusDays(1)); return null; });
+        onFx(() -> { av.selectDate(LocalDate.now().minusDays(2)); return null; });
+        check("another day starts clean: two days ago Amina is 'Not recorded' and Present is 0 (nothing carries over)", onFx(() -> text(aroot, "at-status-" + amina.getId()).equals("Not recorded") && text(aroot, "at-stat-present").equals("0")));
         onFx(() -> { av.selectDate(LocalDate.now().plusDays(1)); return null; });
         check("a day in the future: marking everyone is refused by the service and the message is shown", onFx(() -> av.markAll()) != null && onFx(() -> av.messageText() != null && av.messageText().contains("not happened yet")) && one("SELECT COUNT(*) FROM attendance WHERE date='" + LocalDate.now().plusDays(1) + "'") == 0);
 

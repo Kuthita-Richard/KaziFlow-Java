@@ -130,7 +130,6 @@ public final class LeaveSetupDialogs {
             // check EVERYTHING before saving anything, so a mistake in one field never leaves the others half-saved
             String err = null;
             if (!canManage()) err = "You do not have permission to change this.";
-            else if (chosen.isEmpty()) err = "Choose at least one working day.";
             else if (AttendanceService.parseHHMM(late.getText()) == null) err = "Enter the late time as hours and minutes, for example 08:30.";
             if (err == null) err = LeaveService.saveWorkDays(chosen);
             if (err == null) err = AttendanceService.saveLateAfter(late.getText());
