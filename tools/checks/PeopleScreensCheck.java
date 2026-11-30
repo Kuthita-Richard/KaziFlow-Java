@@ -285,6 +285,29 @@ public class PeopleScreensCheck {
         Dialog<ButtonType> editDlg = onFx(() -> av.recordDialog(AttendanceService.dayReport(LocalDate.now()).stream().filter(r -> r.employeeId() == brian.getId()).findFirst().get()));
         AttendanceView.RecordForm editForm = (AttendanceView.RecordForm) editDlg.getDialogPane().getContent();
         check("Edit opens the form filled in: late, 08:35, 17:30", editForm.statusValue().equals("late") && editForm.inText().equals("08:35") && editForm.outText().equals("17:30"));
+        check("(Amina is recorded absent yesterday)", AttendanceService.record(amina.getId(), LocalDate.now().minusDays(1), "absent", null, null, null) == null);
+        AttendanceView.RecordForm absentForm = onFx(() -> new AttendanceView.RecordForm(null));
+        AttendanceService.Row absentRow = AttendanceService.dayReport(LocalDate.now().minusDays(1)).stream().filter(r -> r.employeeId() == amina.getId()).findFirst().get();
+        onFx(() -> { absentForm.fill(absentRow); return null; });
+        check("Edit on an ABSENT record opens with 'absent' and no times (the status is carried over, not guessed from times)", onFx(() -> absentForm.statusValue()).equals("absent") && absentForm.inText().isEmpty() && absentForm.outText().isEmpty());
+        sql("INSERT INTO attendance (employee_id, date, status, check_in) VALUES (" + dina.getId() + ", '" + LocalDate.now().minusDays(1) + "', 'absent', '08:00')");
+        onFx(() -> { av.selectDate(LocalDate.now().minusDays(1)); return null; });
+        check("a legacy 'absent' record that has a check-in time is not offered 'Check out' (an absent person does not check out)", onFx(() -> find(aroot, "at-checkout-" + dina.getId()) == null));
+        sql("DELETE FROM attendance WHERE employee_id = " + dina.getId() + " AND date = '" + LocalDate.now().minusDays(1) + "'");
+        int[] savedCalls = {0};
+        AttendanceView.RecordForm cbForm = onFx(() -> new AttendanceView.RecordForm(() -> savedCalls[0]++));
+        onFx(() -> { cbForm.fill(dina, LocalDate.now().minusDays(2), "absent", "", "", null); return null; });
+        check("saving through a form tells the screen (callback once); a failed save does not", onFx(() -> cbForm.save()) == null && savedCalls[0] == 1
+                && onFx(() -> { cbForm.fill(dina, LocalDate.now().minusDays(2), "on-leave", "", "", null); return cbForm.save(); }) != null && savedCalls[0] == 1);
+        onFx(() -> { rf.fill(brian, LocalDate.now(), "present", "08:00", "xx", null); return null; });
+        check("a check-out that is not a time is refused with a clear message too", onFx(() -> rf.save()) != null && rf.errorText().contains("check-out time"));
+        login(adminU);
+        AttendanceService.saveLateAfter("09:15");
+        AttendanceView.RecordForm lateForm = onFx(() -> new AttendanceView.RecordForm(null));
+        onFx(() -> { lateForm.fill(brian, LocalDate.now(), null, "08:35", "", null); return null; });
+        check("the suggestion follows the SETTING: with the cut-off at 09:15, a 08:35 check-in is 'present' (it was 'late' at 08:30)", onFx(() -> lateForm.statusValue()).equals("present"));
+        AttendanceService.saveLateAfter("08:30");
+        login(clerkU);
         // departments
         onFx(() -> { av.filterDepartment("Sales"); return null; });
         check("filter by department 'Sales': Amina and Brian only", onFx(() -> av.rowCount() == 2 && find(aroot, "at-row-" + dina.getId()) == null));
@@ -306,6 +329,8 @@ public class PeopleScreensCheck {
         check("another day starts clean: two days ago Amina is 'Not recorded' and Present is 0 (nothing carries over)", onFx(() -> text(aroot, "at-status-" + amina.getId()).equals("Not recorded") && text(aroot, "at-stat-present").equals("0")));
         onFx(() -> { av.selectDate(LocalDate.now().plusDays(1)); return null; });
         check("a day in the future: marking everyone is refused by the service and the message is shown", onFx(() -> av.markAll()) != null && onFx(() -> av.messageText() != null && av.messageText().contains("not happened yet")) && one("SELECT COUNT(*) FROM attendance WHERE date='" + LocalDate.now().plusDays(1) + "'") == 0);
+        onFx(() -> { av.selectDate(LocalDate.now()); return null; });
+        check("moving to another day clears the old message", onFx(() -> av.messageText() == null && av.infoText() == null));
 
         System.out.println(pass + " passed, " + fail + " failed");
         System.exit(fail == 0 ? 0 : 1);
