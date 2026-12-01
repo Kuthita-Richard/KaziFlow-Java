@@ -243,6 +243,13 @@ public class PeopleScreensCheck {
         // restore
         LeaveService.saveWorkDays(EnumSet.range(DayOfWeek.MONDAY, DayOfWeek.FRIDAY)); AttendanceService.saveLateAfter("08:30"); LeaveService.saveSelfApproval(false);
 
+        // ================= dates read and shown day-first =================
+        AttendanceView avDates = onFx(AttendanceView::new);
+        DatePicker dp = (DatePicker) onFx(() -> find(avDates.getRoot(), "at-date"));
+        check("the date pickers show 4 Nov 2026 style and read typed dates day-first (30/11/2026 is 30 November, never month 30)", dp.getConverter().toString(d("2026-11-30")).equals("30 Nov 2026") && dp.getConverter().fromString("30/11/2026").equals(d("2026-11-30"))
+                && dp.getConverter().fromString("4 Nov 2026").equals(d("2026-11-04")) && dp.getConverter().fromString("11/10/2026").equals(d("2026-10-11")) && dp.getConverter().fromString("") == null);
+        DatePicker lvStart = (DatePicker) onFx(() -> find(new LeaveRequestView.RecordForm(null), "lv-start"));
+        check("the leave form's day pickers follow the same convention", lvStart.getConverter().toString(d("2027-03-01")).equals("1 Mar 2027") && lvStart.getConverter().fromString("01/03/2027").equals(d("2027-03-01")));
         // ================= attendance =================
         login(clerkU);
         sql("DELETE FROM leave_requests WHERE start_date = '" + LocalDate.now() + "'");

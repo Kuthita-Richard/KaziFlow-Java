@@ -63,6 +63,9 @@ public class DateRangePicker extends VBox {
         }
     };
 
+    /** Makes any DatePicker show "4 Nov 2026" and read typed dates day-first (never "11/30/2026", never 11/10 meaning 10 November). */
+    public static void dayFirst(DatePicker picker) { picker.setConverter(CONVERTER); }
+
     public DateRangePicker() { this(DateRange.Preset.THIS_MONTH, LocalDate::now); }
 
     public DateRangePicker(DateRange.Preset initial, Supplier<LocalDate> today) {

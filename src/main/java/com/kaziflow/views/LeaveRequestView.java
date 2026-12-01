@@ -224,7 +224,7 @@ public class LeaveRequestView {
             emp.setId("lv-emp"); emp.setPromptText("Choose an employee"); emp.setPrefWidth(300);
             emp.setConverter(new StringConverter<>() { @Override public String toString(Employee e) { return e == null ? "" : e.getName(); } @Override public Employee fromString(String s) { return null; } });
             type.setId("lv-type"); type.setPromptText("Choose a leave type"); type.setPrefWidth(300); type.setConverter(typeConverter());
-            start.setId("lv-start"); end.setId("lv-end"); reason.setId("lv-reason"); reason.setPromptText("Reason (optional)"); reason.setPrefRowCount(2);
+            start.setId("lv-start"); end.setId("lv-end"); com.kaziflow.utils.DateRangePicker.dayFirst(start); com.kaziflow.utils.DateRangePicker.dayFirst(end); reason.setId("lv-reason"); reason.setPromptText("Reason (optional)"); reason.setPrefRowCount(2);
             preview.setId("lv-preview"); preview.setWrapText(true);
             error.setId("lv-form-error"); error.setWrapText(true); error.setStyle("-fx-text-fill:#b91c1c;"); error.setManaged(false); error.setVisible(false);
             save.setId("lv-save"); save.setDisable(true); save.setOnAction(e -> save());

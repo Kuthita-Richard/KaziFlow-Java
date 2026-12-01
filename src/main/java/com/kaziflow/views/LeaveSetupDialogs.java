@@ -89,7 +89,7 @@ public final class LeaveSetupDialogs {
         Dialog<ButtonType> d = new Dialog<>(); d.setTitle("Public Holidays"); d.setHeaderText("Days that are not counted as working days of leave.");
         d.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
         VBox list = new VBox(6); list.setId("lh-list");
-        DatePicker date = new DatePicker(); date.setId("lh-date"); date.setPromptText("Date");
+        DatePicker date = new DatePicker(); date.setId("lh-date"); date.setPromptText("Date"); com.kaziflow.utils.DateRangePicker.dayFirst(date);
         TextField name = new TextField(); name.setId("lh-name"); name.setPromptText("e.g. Christmas Day");
         CheckBox yearly = new CheckBox("Same date every year (for fixed holidays; tick it off for ones that move, like Easter)"); yearly.setId("lh-yearly");
         Label error = errorLabel("lh-error"); Button add = small("Add holiday", "lh-add");

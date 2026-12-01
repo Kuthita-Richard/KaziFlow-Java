@@ -249,7 +249,7 @@ public class NewPurchaseView {
     private VBox detailsCard() {
         statusCombo = new ComboBox<>(javafx.collections.FXCollections.observableArrayList("Waiting for delivery", "Received — goods are here")); statusCombo.setId("po-status"); statusCombo.getSelectionModel().selectFirst();
         statusCombo.valueProperty().addListener((o, a, b) -> refresh());   // the value, not a click: keyboard and code changes count too
-        deliveryPicker = new DatePicker(); deliveryPicker.setId("po-delivery"); deliveryPicker.setPromptText("Expected delivery date");
+        deliveryPicker = new DatePicker(); deliveryPicker.setId("po-delivery"); com.kaziflow.utils.DateRangePicker.dayFirst(deliveryPicker); deliveryPicker.setPromptText("Expected delivery date");
         termsField = new TextField(); termsField.setId("po-terms"); termsField.setPromptText("Days to pay, e.g. 30");
         payCombo = PaymentMethodCombo.create(PaymentMethods.Scope.PURCHASES, "credit"); payCombo.setId("po-payment");
         paidField = new TextField(); paidField.setId("po-paid"); paidField.setPromptText("Paid now (leave empty if none)");

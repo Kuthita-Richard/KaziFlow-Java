@@ -45,7 +45,7 @@ public class AttendanceView {
         root.setStyle("-fx-background-color:#f8fafc;");
         Label title = new Label("Attendance"); title.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#1e293b;");
         Label crumb = new Label("Employees › Attendance"); crumb.setStyle("-fx-text-fill:#94a3b8;-fx-font-size:12px;");
-        datePicker = new DatePicker(date); datePicker.setId("at-date");
+        datePicker = new DatePicker(date); datePicker.setId("at-date"); com.kaziflow.utils.DateRangePicker.dayFirst(datePicker);
         datePicker.setDayCellFactory(p -> new DateCell() { @Override public void updateItem(LocalDate d, boolean empty) { super.updateItem(d, empty); setDisable(empty || d.isAfter(LocalDate.now())); } });
         datePicker.valueProperty().addListener((o, a, b) -> { if (b != null && !b.equals(date)) selectDate(b); });
         Button mark = new Button("✓ Mark Everyone Present"); mark.setId("at-markall"); mark.setOnAction(e -> markAll());
@@ -133,7 +133,7 @@ public class AttendanceView {
         Label dep = new Label(r.department() == null ? "" : r.department()); dep.setStyle("-fx-text-fill:#94a3b8;-fx-font-size:11px;");
         VBox who = new VBox(2, name, dep); who.setPrefWidth(220); who.setMinWidth(160);
         String eff = r.effective();
-        Label st = new Label(label(r)); st.setId("at-status-" + r.employeeId()); st.setMinWidth(130); st.setStyle("-fx-font-weight:bold;-fx-text-fill:" + colour(eff) + ";");
+        Label st = new Label(label(r)); st.setId("at-status-" + r.employeeId()); st.setMinWidth(170); st.setPrefWidth(170);   // fixed, so in/out line up whatever the status says st.setStyle("-fx-font-weight:bold;-fx-text-fill:" + colour(eff) + ";");
         Label in = new Label(r.checkIn() == null ? "—" : r.checkIn().format(HHMM)), out = new Label(r.checkOut() == null ? "—" : r.checkOut().format(HHMM));
         in.setId("at-in-" + r.employeeId()); out.setId("at-out-" + r.employeeId()); in.setMinWidth(50); out.setMinWidth(50);
         Label hrs = new Label(hours(r)); hrs.setId("at-hours-" + r.employeeId()); hrs.setMinWidth(70); hrs.setStyle("-fx-text-fill:#64748b;");
@@ -189,7 +189,7 @@ public class AttendanceView {
             this.onSaved = onSaved; setPadding(new Insets(16)); setPrefWidth(420);
             emp.setId("at-emp"); emp.setPrefWidth(300); emp.setPromptText("Choose an employee");
             emp.setConverter(new StringConverter<>() { @Override public String toString(Employee e) { return e == null ? "" : e.getName(); } @Override public Employee fromString(String s) { return null; } });
-            date.setId("at-fdate"); date.setDayCellFactory(p -> new DateCell() { @Override public void updateItem(LocalDate d, boolean empty) { super.updateItem(d, empty); setDisable(empty || d.isAfter(LocalDate.now())); } });
+            date.setId("at-fdate"); com.kaziflow.utils.DateRangePicker.dayFirst(date); date.setDayCellFactory(p -> new DateCell() { @Override public void updateItem(LocalDate d, boolean empty) { super.updateItem(d, empty); setDisable(empty || d.isAfter(LocalDate.now())); } });
             status.setId("at-fstatus"); status.setPromptText("Choose a status");
             in.setId("at-in"); in.setPromptText("Check-in, e.g. 08:05 (leave empty if not known)"); out.setId("at-out"); out.setPromptText("Check-out, e.g. 17:30 (leave empty if not known)");
             notes.setId("at-notes"); notes.setPromptText("Notes"); notes.setPrefRowCount(2);
