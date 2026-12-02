@@ -39,6 +39,14 @@ public class PeopleFiguresCheck {
         if (n instanceof javafx.scene.control.TableView tv) out.add(tv);
         if (n instanceof Parent p) for (Node c : p.getChildrenUnmodifiable()) findTables(c, out);
     }
+    static int countIds(Node n, String prefix) { int c = n.getId() != null && n.getId().startsWith(prefix) ? 1 : 0; if (n instanceof Parent p) for (Node ch : p.getChildrenUnmodifiable()) c += countIds(ch, prefix); return c; }
+    /** Independent oracle: Monday-Friday days of [a, b] that fall inside year y (this DB has no public holidays). */
+    static int weekdaysInYear(LocalDate a, LocalDate b, int y) {
+        LocalDate s = a.isBefore(LocalDate.of(y, 1, 1)) ? LocalDate.of(y, 1, 1) : a, e = b.isAfter(LocalDate.of(y, 12, 31)) ? LocalDate.of(y, 12, 31) : b;
+        int n = 0; for (LocalDate d = s; !d.isAfter(e); d = d.plusDays(1)) if (d.getDayOfWeek().getValue() <= 5) n++;
+        return n;
+    }
+
     static Map<String, String> screens() throws Exception {
         Map<String, String> m = new LinkedHashMap<>();
         m.put("employees", onFx(() -> text(priv(new EmployeesView(), "buildEmployeeBody"))));
@@ -52,6 +60,7 @@ public class PeopleFiguresCheck {
 
     public static void main(String[] a) throws Exception {
         DatabaseManager.getInstance().initialize();
+        com.kaziflow.database.SchemaMigrations.runAll();   // the app does this at start-up; the new screens need their tables
         ModuleRegistry.getInstance().init();
         User u = new User(); u.setId(1); u.setName("Admin"); SessionManager.getInstance().login(u);
         Platform.startup(() -> {});
@@ -70,8 +79,8 @@ public class PeopleFiguresCheck {
             sql("INSERT INTO employees (employee_number, name, department_id, salary, status) VALUES ('E-" + i + "','Emp " + i + "'," + (i == 4 ? "NULL" : (i == 3 ? "2" : "1")) + ",1000,'active')");
         // employees exist but nobody has applied for leave: the leave tab must be empty, not filled with example requests
         String leaveEmptyText = onFx(() -> text(priv(new EmployeesView(), "buildLeaveRequests")));
-        int leaveRowsShown = onFx(() -> { List<javafx.scene.control.TableView> tv = new ArrayList<>(); findTables(priv(new EmployeesView(), "buildLeaveRequests"), tv); return tv.isEmpty() ? -1 : tv.get(0).getItems().size(); });
-        check("employees but no leave requests: the leave table is empty (it used to show invented John Doe / Jane Smith requests)", leaveRowsShown == 0 && !leaveEmptyText.contains("Family vacation") && !leaveEmptyText.contains("John Doe"));
+        int leaveRowsShown = onFx(() -> countIds(priv(new EmployeesView(), "buildLeaveRequests"), "lv-row-"));
+        check("employees but no leave requests: the leave screen has no rows and says so (it used to show invented John Doe / Jane Smith requests)", leaveRowsShown == 0 && leaveEmptyText.contains("No leave has been recorded yet.") && !leaveEmptyText.contains("Family vacation") && !leaveEmptyText.contains("John Doe") && !leaveEmptyText.contains("Jane Smith"));
         String today = LocalDate.now().toString();
         String[] st = {"present", "present", "late", "absent"};
         for (int i = 0; i < 4; i++)
@@ -93,13 +102,13 @@ public class PeopleFiguresCheck {
         check("data, employees: 2 departments (the employee with none is not a department)", d.get("employees").contains("2 departments"));
         check("data, employees: checked in today = present + late = 3 (75% of 4 active staff)", d.get("employees").contains("75% of active staff") && d.get("employees").contains("Checked In Today | 3"));
         check("data, employees: pending actions = 2 pending leave requests", d.get("employees").contains("Pending Actions | 2"));
-        check("data, attendance tab: present 2, absent 1, late 1 (from the rows, not 'all staff')", d.get("attendance").contains("Present Today | 2") && d.get("attendance").contains("Absent Today | 1") && d.get("attendance").contains("Late Arrivals | 1"));
-        check("data, attendance tab: on leave today = 1 approved leave covering today", d.get("attendance").contains("On Leave | 1"));
-        check("data, leave tab: pending 2, approved this year 3 (last year's excluded), rejected 1, on leave now 1",
-                d.get("leave-tab").contains("Pending Requests | 2") && d.get("leave-tab").contains("Approved | 3") && d.get("leave-tab").contains("Rejected | 1") && d.get("leave-tab").contains("Currently on Leave | 1"));
-        check("data, leave screen: the request list loads from the table (7 rows; it threw 'no such column: days' before)",
-                onFx(() -> { List<javafx.scene.control.TableView> tv = new ArrayList<>(); findTables(new LeaveRequestView().getRoot(), tv); return tv.isEmpty() ? -1 : tv.get(0).getItems().size(); }) == 7);
-        check("data, leave screen: days approved this year = 5+2+3 = 10 (not typed policies)", d.get("leave-screen").contains("Days Approved | 10"));
+        check("data, attendance tab: present 2, late 1, absent 1 (from the rows, not 'all staff')", d.get("attendance").contains("Present | 2 |") && d.get("attendance").contains("Late | 1 |") && d.get("attendance").contains("Absent | 1 |"));
+        check("data, attendance tab: Emp 1 is recorded PRESENT today although approved leave also covers today: the record wins, so the cards say On leave 0 and Not recorded 0 (every one of the 4 is recorded)", d.get("attendance").contains("On leave | 0 |") && d.get("attendance").contains("Not recorded | 0 |"));
+        int expectedApproved = weekdaysInYear(LocalDate.now().minusDays(1), LocalDate.now().plusDays(3), y) + weekdaysInYear(LocalDate.of(y, 1, 10), LocalDate.of(y, 1, 11), y) + weekdaysInYear(LocalDate.of(y, 2, 10), LocalDate.of(y, 2, 12), y) + weekdaysInYear(LocalDate.of(y - 1, 3, 10), LocalDate.of(y - 1, 3, 12), y);
+        check("data, leave tab: 2 waiting; 1 on leave today and it names Emp 1", d.get("leave-tab").contains("Waiting for an answer | 2 |") && d.get("leave-tab").contains("On leave today | 1 | Emp 1 |"));
+        check("data, leave tab: approved days this year = the Monday-Friday days of the three approved requests that fall in " + y + " (counted independently = " + expectedApproved + "; last year's request adds 0), not a typed number", d.get("leave-tab").contains("Approved days in " + y + " | " + expectedApproved + " |"));
+        check("data, leave screen: the request list loads all 7 requests from the table (it threw 'no such column: days' before)", onFx(() -> countIds(new LeaveRequestView().getRoot(), "lv-row-")) == 7);
+        check("data, leave screen: shows the same independently counted approved days", d.get("leave-screen").contains("Approved days in " + y + " | " + expectedApproved + " |"));
         check("data, suppliers: 3 of 4 active = 75%, average terms of ACTIVE suppliers = 45 days",
                 d.get("suppliers").contains("75% of suppliers") && d.get("suppliers").contains("45 days") && !d.get("suppliers").contains("No active suppliers"));
         check("data, orders: 3 orders, 3 this month, average order value KES 200",

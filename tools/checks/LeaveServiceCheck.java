@@ -231,6 +231,10 @@ public class LeaveServiceCheck {
 
         // approved days in 2026: E2 5 + A1 5 + A4 2 + Brian's sick 10 + Larry's legacy 'Study' (Mon 2 - Tue 3 Mar) 2 = 24; none approved in 2027
         check("approved days in a year across every employee and type: 2026 = 24, 2027 = 0", LeaveService.approvedDays(2026) == 24 && LeaveService.approvedDays(2027) == 0);
+        // a request that arrived WITHOUT a type id (an older app version, an import, a restored backup) is still matched to its type by name
+        sql("INSERT INTO leave_requests (employee_id, leave_type, start_date, end_date, days_count, status) VALUES (" + larry + ", ' Annual ', '2026-08-03', '2026-08-04', 2, 'approved')");
+        check("a leave row with no type id but the text 'Annual' still counts: approved days in 2026 become 26 (24 + Mon 3 and Tue 4 Aug = 2); Larry's Annual: approved 2, waiting 2 (the legacy Mar 3-4 row), so 21 - 2 - 2 = 17 left", LeaveService.approvedDays(2026) == 26 && LeaveService.balance(larry, annual.id(), 2026).approved() == 2
+                && LeaveService.balance(larry, annual.id(), 2026).pending() == 2 && LeaveService.balance(larry, annual.id(), 2026).remaining() == 17.0 && LeaveService.list(null, larry, annual.id()).size() == 2 && LeaveService.list(null, larry, type("Study").id()).size() == 1);
         // ---- deleting types and holidays
         String delUsed = LeaveService.deleteType(annual.id());
         check("a type with requests behind it cannot be deleted: the service says to switch it off", delUsed != null && delUsed.contains("Switch it off") && type("Annual") != null);

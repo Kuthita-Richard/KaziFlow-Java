@@ -326,7 +326,7 @@ public final class LeaveService {
 
     // ── reading ──────────────────────────────────────────────────────────────────────────────────────────────────
 
-    private static final String SELECT = "SELECT lr.id, lr.employee_id, e.name, COALESCE(lr.leave_type_id, 0), COALESCE(t.name, lr.leave_type), lr.start_date, lr.end_date, lr.days_count, lr.reason, "
+    private static final String SELECT = "SELECT lr.id, lr.employee_id, e.name, COALESCE(lr.leave_type_id, (SELECT id FROM leave_types WHERE name = TRIM(lr.leave_type)), 0), COALESCE(t.name, lr.leave_type), lr.start_date, lr.end_date, lr.days_count, lr.reason, "
             + "lr.status, lr.approved_by, u.name, lr.reviewer_note, lr.reviewed_at, lr.created_at FROM leave_requests lr JOIN employees e ON e.id = lr.employee_id "
             + "LEFT JOIN leave_types t ON t.id = lr.leave_type_id LEFT JOIN users u ON u.id = lr.approved_by ";
 
@@ -335,7 +335,7 @@ public final class LeaveService {
         StringBuilder w = new StringBuilder(" WHERE 1=1");
         if (status != null) w.append(" AND lr.status = '").append(status.db()).append("'");
         if (employeeId != null) w.append(" AND lr.employee_id = ").append((int) employeeId);
-        if (typeId != null) w.append(" AND lr.leave_type_id = ").append((int) typeId);
+        if (typeId != null) w.append(" AND COALESCE(lr.leave_type_id, (SELECT id FROM leave_types WHERE name = TRIM(lr.leave_type))) = ").append((int) typeId);   // a row without a type id is matched by its type name
         return query(w + " ORDER BY lr.created_at DESC, lr.id DESC");
     }
 
