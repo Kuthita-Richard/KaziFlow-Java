@@ -31,6 +31,7 @@ public final class NumberSequence {
         SALE_RETURN("sale_returns", "return_number", "RET-", 4, "Sales return"),
         STOCK_TRANSFER("stock_transfers", "transfer_number", "TRF-", 4, "Stock transfer"),
         EMPLOYEE("employees", "employee_number", "EMP-", 3, "Employee"),
+        DISPATCH_TASK("dispatch_tasks", "task_number", "TSK-", 4, "Dispatch task"),
         /** The counter inside the local eTIMS serial (LOCAL-2026-000001); use {@link #nextNumber}, the format is not configurable. */
         ETIMS_LOCAL("etims_serials", "sequence", "", 1, "Local eTIMS serial", false);
 
