@@ -188,6 +188,13 @@ public class DispatchServiceCheck {
         DispatchService.workerAccept(d1, wafula, t7, rid());
         check("a task Wafula had ACCEPTED, when reassigned to Njoki: assigned again and the old acceptance time is cleared", DispatchService.byId(t7).acceptedAtUtc() != null && DispatchService.reassign(t7, njoki) == null && DispatchService.byId(t7).status() == Status.ASSIGNED && DispatchService.byId(t7).acceptedAtUtc() == null && DispatchService.byId(t7).assignedTo() == njoki);
         check("an urgent task is stored as urgent", DispatchService.create(delivery, "Urgent drug delivery", null, null, null, null, null, null, wafula, "  URGENT ", null).ok() && DispatchService.list(null, null).stream().anyMatch(x -> x.title().equals("Urgent drug delivery") && x.priority().equals("urgent")));
+        int t8 = newTask(delivery, "Deliver doors", wafula);
+        DispatchService.workerAccept(d1, wafula, t8, rid());
+        check("a worker can decline a task he had already ACCEPTED (something came up), with a reason", DispatchService.workerDecline(d1, wafula, t8, "Vehicle needs repair", rid()).ok() && DispatchService.byId(t8).status() == Status.DECLINED);
+        int t9 = newTask(delivery, "Deliver windows", wafula);
+        DispatchService.workerAccept(d1, wafula, t9, rid());
+        Outcome exact = DispatchService.workerComplete(d1, wafula, t9, "Mama Wanjiku", null, png(300 * 1024), null, null, rid());
+        check("a signature of EXACTLY 300 KB is accepted (the limit is 'over 300 KB')", exact.ok() && exact.task().hasSignature() && DispatchService.signature(t9) != null && DispatchService.signature(t9).length == 300 * 1024);
         int t4 = newTask(delivery, "Deliver tiles", wafula);
         check("cancel needs a reason (empty, 2 characters)", DispatchService.cancel(t4, "") != null && DispatchService.cancel(t4, "no") != null && DispatchService.byId(t4).status() == Status.ASSIGNED);
         DispatchService.workerAccept(d1, wafula, t4, rid());
@@ -209,8 +216,12 @@ public class DispatchServiceCheck {
         List<Task> since = DispatchService.tasksFor(wafula, "2026-06-01 00:00:00");
         check("a later sync returns only what changed AFTER the given time", since.stream().anyMatch(t -> t.id() == t4) && since.stream().noneMatch(t -> t.id() == t3));
         check("a sync with the exact time of the last change returns nothing older or equal", DispatchService.tasksFor(wafula, "2026-06-01 00:00:01").stream().noneMatch(t -> t.id() == t4));
-        check("results are oldest-change first (so the phone can keep the last time it saw)", since.size() < 2 || since.get(0).updatedAtUtc().compareTo(since.get(1).updatedAtUtc()) <= 0);
-        check("desk list: filter by status; filter by worker (8 tasks so far; Njoki has the reassigned paint task, her pallets and the shelves)", DispatchService.list(null, null).size() == 8 && DispatchService.list(Status.COMPLETED, null).stream().allMatch(t -> t.status() == Status.COMPLETED)
+        sql("UPDATE dispatch_tasks SET updated_at = '2026-06-02 12:00:00' WHERE id = " + t6);
+        sql("UPDATE dispatch_tasks SET updated_at = '2026-06-01 08:00:00' WHERE id = " + t9);
+        sql("UPDATE dispatch_tasks SET updated_at = '2026-01-02 00:00:00' WHERE assigned_to = " + wafula + " AND id NOT IN (" + t4 + "," + t9 + "," + t6 + ")");   // isolate the three tasks under test
+        List<Task> ordered = DispatchService.tasksFor(wafula, "2026-06-01 00:00:00");
+        check("results come OLDEST change first: 06-01 00:00:01 (tiles), 06-01 08:00:00 (windows), 06-02 12:00:00 (crates), so the phone can keep the last time it saw", ordered.size() == 3 && ordered.get(0).id() == t4 && ordered.get(1).id() == t9 && ordered.get(2).id() == t6);
+        check("desk list: filter by status; filter by worker (10 tasks so far; Njoki has the reassigned paint task, her pallets and the shelves)", DispatchService.list(null, null).size() == 10 && DispatchService.list(Status.COMPLETED, null).stream().allMatch(t -> t.status() == Status.COMPLETED)
                 && DispatchService.list(null, njoki).stream().allMatch(t -> t.assignedTo() == njoki) && DispatchService.list(null, njoki).size() == 3);
         login(adminU);
         String delUsed = DispatchService.deleteType(delivery);
@@ -241,7 +252,7 @@ public class DispatchServiceCheck {
         // ---- audit (hand-counted)
         check("audit: task types 3 added (Delivery, Loading, Spare) / 2 changed / 1 deleted", audit("TASK_TYPE_ADDED") == 3 && audit("TASK_TYPE_CHANGED") == 2 && audit("TASK_TYPE_DELETED") == 1);
         check("audit: pairing codes, pairings and revocations are recorded", audit("PHONE_PAIRED") >= 5 && audit("PHONE_REVOKED") == 1 && audit("PHONE_PAIRING_CODE") >= 6);
-        check("audit: the lifecycle is recorded (assigned, accept, decline, complete, cancelled, reassigned x2)", audit("TASK_ASSIGNED") >= 6 && audit("TASK_ACCEPT") >= 4 && audit("TASK_DECLINE") == 1 && audit("TASK_COMPLETE") == 2 && audit("TASK_CANCELLED") == 1 && audit("TASK_REASSIGNED") == 2);
+        check("audit: the lifecycle is recorded (assigned, accept, decline, complete, cancelled, reassigned x2)", audit("TASK_ASSIGNED") >= 6 && audit("TASK_ACCEPT") >= 4 && audit("TASK_DECLINE") == 2 && audit("TASK_COMPLETE") == 3 && audit("TASK_CANCELLED") == 1 && audit("TASK_REASSIGNED") == 2);
         check("the task permissions are in the catalog", SpecialPermissions.list().stream().map(SpecialPermissions.Definition::key).toList().containsAll(List.of("assign_tasks", "manage_dispatch_setup")));
 
         System.out.println(pass + " passed, " + fail + " failed");
