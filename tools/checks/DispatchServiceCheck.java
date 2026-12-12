@@ -102,6 +102,8 @@ public class DispatchServiceCheck {
         check("an expired code is refused", !DispatchService.pair(code2, "Njoki's phone").ok());
         Auth au = DispatchService.authenticate(p1.token());
         check("authenticate: a good token gives the device and the worker; it is stamped as seen", au.ok() && au.employeeId() == wafula && DispatchService.devices().get(0).lastSeenAtUtc() != null);
+        sql("UPDATE mobile_devices SET last_seen_at = '2020-01-01 00:00:00' WHERE id = " + au.deviceId());
+        check("authenticate stamps 'last seen' with the current time (it was reset to 2020 first)", DispatchService.authenticate(p1.token()).ok() && DispatchService.devices().stream().filter(d -> d.id() == au.deviceId()).findFirst().get().lastSeenAtUtc().compareTo("2026-01-01") > 0);
         check("authenticate: unknown, short and empty tokens are refused", !DispatchService.authenticate("x".repeat(43)).ok() && !DispatchService.authenticate("short").ok() && !DispatchService.authenticate(null).ok() && !DispatchService.authenticate("").ok());
         int d1 = au.deviceId();
         int d2 = pairPhone(njoki, "Njoki's Samsung");
