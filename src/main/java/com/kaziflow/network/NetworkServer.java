@@ -4,40 +4,55 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.io.Reader;
+import java.security.MessageDigest;
+import java.util.Base64;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicInteger;
+import javax.net.ssl.SSLServerSocket;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.Executors;
 
 /**
- * NetworkServer — the "LAN server mode" host side (Phase 10D).
+ * NetworkServer — the "LAN server mode" host side (Phase 10D, secured in v12.7).
  *
- * Runs on whichever PC is designated the host. Each accepted client
- * connection gets its own dedicated real JDBC Connection to the local
- * SQLite file (via DatabaseManager), held for the lifetime of that socket.
- * This is what preserves transaction correctness: when a client's DAO calls
- * setAutoCommit(false) ... commit(), those calls apply to that same
- * dedicated connection, exactly as they would locally.
- *
- * One line-delimited JSON message per request/response (Gson), over a plain
- * TCP socket — deliberately not HTTP, since every message here is a simple
- * one-shot RPC and a raw socket avoids pulling in an HTTP server dependency
- * or dealing with request/response framing overhead for what's a LAN-only,
- * trusted-network protocol.
+ * TLS only. A session must send the connection code's key before anything else, and no database connection is opened
+ * until it has. Each statement then passes {@link SqlGuard}. Each client session has its own JDBC connection, so
+ * transactions behave as they do locally. A paired computer is TRUSTED with the business data: screen permissions are
+ * enforced by the app on that computer, not here.
  */
 public class NetworkServer {
 
+    private static final int MAX_SESSIONS = 64;
+    private static final int LOGIN_LINE = 512, SESSION_LINE = 4 * 1024 * 1024;
+    private static final int LOGIN_TIMEOUT_MS = 10_000, IDLE_TIMEOUT_MS = 10 * 60_000;
+
     private final int port;
     private ServerSocket serverSocket;
+    private byte[] key;
     private volatile boolean running = false;
+    private final Semaphore sessions = new Semaphore(MAX_SESSIONS);
+    private final AtomicInteger refusedStatements = new AtomicInteger();
 
     public NetworkServer(int port) { this.port = port; }
 
-    public void start() {
+    /** Binds before returning. If TLS cannot be set up the server does not start: there is no unencrypted fallback. */
+    public synchronized void start() {
         if (running) return;
+        try {
+            LanSecurity.ServerIdentity id = LanSecurity.server();
+            key = id.key();
+            SSLServerSocket s = (SSLServerSocket) id.context().getServerSocketFactory().createServerSocket(port);
+            s.setEnabledProtocols(new String[]{"TLSv1.3", "TLSv1.2"});
+            serverSocket = s;
+        } catch (Exception e) {
+            System.err.println("[NetworkServer] NOT started: " + e.getMessage());
+            return;
+        }
         running = true;
         Thread acceptThread = new Thread(this::acceptLoop, "kaziflow-network-server");
         acceptThread.setDaemon(true);
@@ -50,39 +65,70 @@ public class NetworkServer {
     }
 
     public boolean isRunning() { return running; }
+    public int getLocalPort() { return serverSocket == null ? -1 : serverSocket.getLocalPort(); }
+    public int getRefusedStatements() { return refusedStatements.get(); }
 
     private void acceptLoop() {
-        try {
-            serverSocket = new ServerSocket(port);
-            System.out.println("[NetworkServer] Listening on port " + port);
-            while (running) {
+        System.out.println("[NetworkServer] Listening (TLS) on port " + getLocalPort());
+        while (running) {
+            try {
                 Socket client = serverSocket.accept();
-                Executors.newSingleThreadExecutor(r -> {
-                    Thread t = new Thread(r, "kaziflow-client-" + client.getRemoteSocketAddress());
-                    t.setDaemon(true);
-                    return t;
-                }).submit(() -> handleClient(client));
+                client.setTcpNoDelay(true);
+                if (!sessions.tryAcquire()) { client.close(); continue; }
+                Thread t = new Thread(() -> {
+                    try { handleClient(client); } finally { sessions.release(); }
+                }, "kaziflow-client-" + client.getRemoteSocketAddress());
+                t.setDaemon(true);
+                t.start();
+            } catch (IOException e) {
+                if (running) System.err.println("[NetworkServer] Accept error: " + e.getMessage());
             }
-        } catch (IOException e) {
-            if (running) System.err.println("[NetworkServer] Accept loop error: " + e.getMessage());
         }
     }
 
+    /** One line of at most max characters, or null at end of stream. readLine() alone would buffer without limit. */
+    private static String readLine(Reader in, int max) throws IOException {
+        StringBuilder b = new StringBuilder();
+        int c;
+        while ((c = in.read()) >= 0) {
+            if (c == '\n') return b.toString();
+            if (b.length() >= max) throw new IOException("message too long");
+            if (c != '\r') b.append((char) c);
+        }
+        return null;
+    }
+
+    private static void reply(PrintWriter out, boolean ok, String error) {
+        NetProtocol.Response r = new NetProtocol.Response();
+        r.ok = ok;
+        r.error = error;
+        out.println(r.toJson());
+    }
+
     private void handleClient(Socket socket) {
-        // One dedicated real connection per client session — this is what makes
-        // setAutoCommit/commit/rollback behave correctly across multiple requests.
         try (socket;
-             Connection conn = com.kaziflow.database.DatabaseManager.getInstance().getLocalConnection();
              BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
              PrintWriter out = new PrintWriter(new java.io.OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true)) {
-
-            String line;
-            while ((line = in.readLine()) != null) {
-                NetProtocol.Request req = NetProtocol.Request.fromJson(line);
-                NetProtocol.Response resp = handle(conn, req);
-                out.println(resp.toJson());
-                out.flush();
-                if (NetProtocol.OP_CLOSE.equals(req.op)) break;
+            socket.setSoTimeout(LOGIN_TIMEOUT_MS);
+            String line = readLine(in, LOGIN_LINE);
+            if (line == null) return;
+            NetProtocol.Request auth = NetProtocol.Request.fromJson(line);
+            if (!NetProtocol.OP_AUTH.equals(auth.op) || auth.sql == null || !MessageDigest.isEqual(
+                    auth.sql.getBytes(StandardCharsets.UTF_8), Base64.getEncoder().encode(key))) {
+                Thread.sleep(500);
+                reply(out, false, "Not authorised. Check the connection code on the host computer.");
+                System.err.println("[NetworkServer] Refused a connection from " + socket.getRemoteSocketAddress());
+                return;
+            }
+            reply(out, true, null);
+            socket.setSoTimeout(IDLE_TIMEOUT_MS);
+            // Closing this connection rolls back anything a dropped client left uncommitted.
+            try (Connection conn = com.kaziflow.database.DatabaseManager.getInstance().getLocalConnection()) {
+                while ((line = readLine(in, SESSION_LINE)) != null) {
+                    NetProtocol.Request req = NetProtocol.Request.fromJson(line);
+                    out.println(handle(conn, req).toJson());
+                    if (NetProtocol.OP_CLOSE.equals(req.op)) break;
+                }
             }
         } catch (Exception e) {
             System.err.println("[NetworkServer] Client session ended: " + e.getMessage());
@@ -92,6 +138,16 @@ public class NetworkServer {
     private NetProtocol.Response handle(Connection conn, NetProtocol.Request req) {
         NetProtocol.Response resp = new NetProtocol.Response();
         try {
+            if (NetProtocol.OP_EXECUTE_QUERY.equals(req.op) || NetProtocol.OP_EXECUTE_UPDATE.equals(req.op) || NetProtocol.OP_EXECUTE.equals(req.op)) {
+                String refused = SqlGuard.refusal(req.sql);
+                if (refused != null) {
+                    refusedStatements.incrementAndGet();
+                    System.err.println("[NetworkServer] " + refused);
+                    resp.ok = false;
+                    resp.error = refused;
+                    return resp;
+                }
+            }
             switch (req.op) {
                 case NetProtocol.OP_PING -> resp.ok = true;
 

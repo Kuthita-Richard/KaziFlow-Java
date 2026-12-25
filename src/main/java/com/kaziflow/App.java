@@ -47,6 +47,12 @@ public class App extends Application {
             }
         }
 
+        // A LAN client that cannot reach its host must be able to fix that before login.
+        if (!com.kaziflow.views.LanConnectDialog.ensureReachable()) {
+            javafx.application.Platform.exit();
+            return;
+        }
+
         // 1. Initialize SQLite database — creates all 25+ tables + 56 indexes
         DatabaseManager.getInstance().initialize();
 

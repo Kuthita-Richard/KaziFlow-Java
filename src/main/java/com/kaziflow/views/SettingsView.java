@@ -727,20 +727,55 @@ public class SettingsView {
         TextField serverPortF = new TextField(String.valueOf(net.getPort() > 0 ? net.getPort() : 8765));
         HBox serverBox = new HBox(10, new Label("Port:"), serverPortF);
         serverBox.setAlignment(Pos.CENTER_LEFT);
-        VBox serverFields = new VBox(6, serverNote, serverBox);
+        // Direct cable or office LAN: the other computer needs one of these addresses and the code below.
+        java.util.List<String> addresses = new java.util.ArrayList<>();
+        try {
+            for (java.net.NetworkInterface ni : java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces())) {
+                if (!ni.isUp() || ni.isLoopback()) continue;
+                for (java.net.InetAddress a : java.util.Collections.list(ni.getInetAddresses()))
+                    if (a instanceof java.net.Inet4Address) addresses.add(a.getHostAddress());
+            }
+        } catch (java.net.SocketException ignored) {}
+        Label addressNote = new Label(addresses.isEmpty() ? "No network connection found on this computer."
+                : "This computer's address: " + String.join(", ", addresses));
+        addressNote.setWrapText(true);
+        TextArea codeArea = new TextArea();
+        codeArea.setEditable(false);
+        codeArea.setWrapText(true);
+        codeArea.setPrefRowCount(3);
+        Runnable showCode = () -> {
+            try { codeArea.setText(com.kaziflow.network.LanSecurity.server().joinCode()); }
+            catch (Exception ex) { codeArea.setText("Could not create the code: " + ex.getMessage()); }
+        };
+        serverRb.selectedProperty().addListener((o, was, is) -> { if (is) showCode.run(); });
+        if (serverRb.isSelected()) showCode.run();
+        Button newCode = new Button("New code (disconnects all computers)");
+        newCode.setOnAction(e -> {
+            Alert sure = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Every connected computer will need the new code. Restart this app afterwards.", ButtonType.OK, ButtonType.CANCEL);
+            if (sure.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+            try { com.kaziflow.network.LanSecurity.create(); showCode.run(); }
+            catch (Exception ex) { codeArea.setText("Could not create the code: " + ex.getMessage()); }
+        });
+        Label codeNote = new Label("Connection code. Type or copy it on each computer you trust: a connected computer can read and change "
+                + "your business data. Do not show it to customers or send it to strangers.");
+        codeNote.setWrapText(true); codeNote.setStyle("-fx-text-fill:#d97706;-fx-font-size:11px;");
+        VBox serverFields = new VBox(6, serverNote, serverBox, addressNote, codeNote, codeArea, newCode);
         serverFields.setPadding(new Insets(0, 0, 0, 28));
 
         // Client mode fields
         TextField hostF = new TextField(net.getHost());
         hostF.setPromptText("Host PC's IP address, e.g. 192.168.1.10");
         TextField clientPortF = new TextField(String.valueOf(net.getPort() > 0 ? net.getPort() : 8765));
+        TextField codeF = new TextField(net.getJoinCode());
+        codeF.setPromptText("Connection code shown on the host computer");
         Button testBtn = new Button("Test Connection");
         testBtn.setStyle("-fx-background-color:white;-fx-border-color:#2563eb;-fx-text-fill:#2563eb;-fx-border-radius:6;-fx-background-radius:6;-fx-cursor:hand;-fx-pref-height:30px;");
         Label testResult = new Label();
         testBtn.setOnAction(e -> {
             try {
                 int port = Integer.parseInt(clientPortF.getText().trim());
-                com.kaziflow.network.RemoteConnection test = new com.kaziflow.network.RemoteConnection(hostF.getText().trim(), port);
+                com.kaziflow.network.RemoteConnection test = new com.kaziflow.network.RemoteConnection(hostF.getText().trim(), port, codeF.getText());
                 boolean ok = test.ping();
                 test.close();
                 testResult.setText(ok ? "✓ Connected successfully" : "✗ Could not reach server");
@@ -753,14 +788,14 @@ public class SettingsView {
         GridPane clientGrid = new GridPane(); clientGrid.setHgap(10); clientGrid.setVgap(8);
         clientGrid.addRow(0, new Label("Host:"), hostF);
         clientGrid.addRow(1, new Label("Port:"), clientPortF);
+        clientGrid.addRow(2, new Label("Code:"), codeF);
         VBox clientFields = new VBox(6, clientGrid, testBtn, testResult);
         clientFields.setPadding(new Insets(0, 0, 0, 28));
 
         // Shared-file mode fields
-        Label sharedWarning = new Label("⚠ SQLite is not designed for concurrent writes from multiple PCs over a "
-            + "network file share, even with WAL mode enabled — this can risk data corruption if several tills "
-            + "write at the same moment. Server/Client mode above is more reliable for active multi-till use; "
-            + "use this option only for lighter, mostly-one-writer-at-a-time setups.");
+        Label sharedWarning = new Label("⚠ Not recommended. SQLite's write-ahead log, which this app uses, does not work over a "
+            + "network share, and the database can be corrupted. Anyone who can open the share can read the file. "
+            + "Use Server / Client mode instead.");
         sharedWarning.setWrapText(true);
         sharedWarning.setStyle("-fx-text-fill:#d97706;-fx-font-size:11px;");
         TextField sharedPathF = new TextField(net.getSharedDbPath());
@@ -792,6 +827,9 @@ public class SettingsView {
                 } else if (clientRb.isSelected()) {
                     int port = Integer.parseInt(clientPortF.getText().trim());
                     if (hostF.getText().isBlank()) { com.kaziflow.utils.Toast.error(com.kaziflow.utils.SceneManager.getInstance().getStage(), "Host Required", "Enter the host computer's IP address."); return; }
+                    try { com.kaziflow.network.LanSecurity.decode(codeF.getText()); }
+                    catch (IllegalArgumentException ex) { com.kaziflow.utils.Toast.error(com.kaziflow.utils.SceneManager.getInstance().getStage(), "Connection Code", ex.getMessage()); return; }
+                    net.setJoinCode(codeF.getText());
                     net.save(com.kaziflow.network.NetworkConfig.Mode.CLIENT, hostF.getText().trim(), port, "");
                 } else if (sharedRb.isSelected()) {
                     if (sharedPathF.getText().isBlank()) { com.kaziflow.utils.Toast.error(com.kaziflow.utils.SceneManager.getInstance().getStage(), "Path Required", "Enter the shared database file path."); return; }

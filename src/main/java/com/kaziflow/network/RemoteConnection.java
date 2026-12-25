@@ -7,6 +7,8 @@ import java.sql.*;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.Executor;
+import javax.net.ssl.SSLException;
+import javax.net.ssl.SSLSocket;
 
 /**
  * RemoteConnection — the client side of "LAN server mode" (Phase 10D).
@@ -30,15 +32,49 @@ public class RemoteConnection implements Connection {
     private final PrintWriter out;
     private boolean closed = false;
 
+    /** Uses the connection code saved on this computer. */
     public RemoteConnection(String host, int port) throws SQLException {
+        this(host, port, NetworkConfig.getInstance().getJoinCode());
+    }
+
+    public RemoteConnection(String host, int port, String joinCode) throws SQLException {
+        LanSecurity.JoinCode code;
+        try { code = LanSecurity.decode(joinCode); }
+        catch (IllegalArgumentException e) { throw new SQLException(e.getMessage()); }
+        String where = host + ":" + port;
+        SSLSocket s = null;
         try {
-            this.socket = new Socket(host, port);
-            this.socket.setSoTimeout(15000);
-            this.in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
-            this.out = new PrintWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true);
+            java.net.Socket plain = new java.net.Socket();
+            plain.setTcpNoDelay(true);   // small request/reply messages: waiting to batch them costs ~40 ms each
+            plain.connect(new java.net.InetSocketAddress(host, port), 5000);
+            s = (SSLSocket) LanSecurity.client(code.pin()).getSocketFactory().createSocket(plain, host, port, true);
+            s.setSoTimeout(15000);
+            s.startHandshake();
+            this.socket = s;
+            this.in = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
+            this.out = new PrintWriter(new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8), true);
+            NetProtocol.Request auth = new NetProtocol.Request();
+            auth.op = NetProtocol.OP_AUTH;
+            auth.sql = java.util.Base64.getEncoder().encodeToString(code.key());
+            send(auth);
+        } catch (SSLException e) {
+            closeQuietly(s);
+            throw new SQLException("Could not make a secure connection to " + where + ". The connection code may belong to another "
+                    + "computer, or the host is running an older version. (" + e.getMessage() + ")", e);
         } catch (IOException e) {
-            throw new SQLException("Could not connect to "+com.kaziflow.brand.Brand.productName()+" network server at " + host + ":" + port + " — " + e.getMessage(), e);
+            closeQuietly(s);
+            throw new SQLException("Could not connect to "+com.kaziflow.brand.Brand.productName()+" network server at " + where + " — " + e.getMessage(), e);
+        } catch (SQLException e) {
+            closeQuietly(s);
+            throw e;
+        } catch (java.security.GeneralSecurityException e) {
+            closeQuietly(s);
+            throw new SQLException("Could not set up encryption: " + e.getMessage(), e);
         }
+    }
+
+    private static void closeQuietly(java.net.Socket s) {
+        if (s != null) try { s.close(); } catch (IOException ignored) {}
     }
 
     /** Sends one request and waits for the matching response. Package-private — used by RemoteStatement/RemotePreparedStatement. */

@@ -37,6 +37,7 @@ public class NetProtocol {
     public static final String OP_ROLLBACK = "ROLLBACK";
     public static final String OP_CLOSE = "CLOSE";
     public static final String OP_PING = "PING"; // connection test from Settings → Network
+    public static final String OP_AUTH = "AUTH"; // must be first; the key travels in the sql field, inside TLS
 
     /** One bound parameter. t = "I"(int) "S"(string) "D"(double) "N"(null, v holds the java.sql.Types code) "O"(object/passthrough). */
     public static class Param {

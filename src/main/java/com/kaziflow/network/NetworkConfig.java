@@ -35,6 +35,7 @@ public class NetworkConfig {
     private String host = "";
     private int port = 8765;
     private String sharedDbPath = "";
+    private String joinCode = "";
 
     private NetworkConfig() { load(); }
 
@@ -48,6 +49,7 @@ public class NetworkConfig {
             host = p.getProperty("host", "");
             try { port = Integer.parseInt(p.getProperty("port", "8765")); } catch (NumberFormatException ignored) {}
             sharedDbPath = p.getProperty("sharedDbPath", "");
+            joinCode = p.getProperty("joinCode", "");
         } catch (IOException e) {
             System.err.println("[NetworkConfig] Could not read " + CONFIG_PATH + ": " + e.getMessage());
         }
@@ -66,12 +68,17 @@ public class NetworkConfig {
                 p.setProperty("host", host != null ? host : "");
                 p.setProperty("port", String.valueOf(port));
                 p.setProperty("sharedDbPath", sharedDbPath != null ? sharedDbPath : "");
+                p.setProperty("joinCode", joinCode);
                 p.store(out, com.kaziflow.brand.Brand.productFullName()+" — multi-computer network configuration. Restart the app after changing this.");
             }
         } catch (IOException e) {
             System.err.println("[NetworkConfig] Could not write " + CONFIG_PATH + ": " + e.getMessage());
         }
     }
+
+    /** The host's connection code, kept on a client computer. Set it before {@link #save}. */
+    public void setJoinCode(String code) { this.joinCode = code == null ? "" : code.trim(); }
+    public String getJoinCode() { return joinCode; }
 
     public Mode getMode() { return mode; }
     public String getHost() { return host; }

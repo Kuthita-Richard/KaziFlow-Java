@@ -26,7 +26,7 @@ echo "=== Step 2: Create custom runtime image with jlink ==="
 rm -rf target/runtime
 jlink \
   --module-path "$JAVA_HOME/jmods" \
-  --add-modules java.base,java.sql,java.desktop,java.prefs,javafx.controls,javafx.fxml,javafx.graphics,javafx.base \
+  --add-modules java.base,java.sql,java.desktop,java.prefs,jdk.crypto.ec,javafx.controls,javafx.fxml,javafx.graphics,javafx.base \
   --output target/runtime \
   --strip-debug \
   --no-header-files \
