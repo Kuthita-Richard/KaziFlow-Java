@@ -35,7 +35,7 @@ public class InventoryView {
 
     private void buildUI() {
         root = new VBox(0);
-        root.setStyle("-fx-background-color: #f8fafc;");
+        root.setStyle("-fx-background-color: #f0f8ff;");
 
         // ── Topbar ──
         HBox topbar = buildTopBar();
@@ -46,9 +46,9 @@ public class InventoryView {
         // ── Page Header ──
         VBox pageHeader = new VBox(4);
         Label title = new Label("Inventory Management");
-        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         Label sub = new Label("Manage your products, track stock levels, and organize categories.");
-        sub.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 13px;");
+        sub.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 13px;");
         pageHeader.getChildren().addAll(title, sub);
 
         // ── Stats ──
@@ -59,7 +59,7 @@ public class InventoryView {
 
         // ── Table card ──
         VBox tableCard = new VBox(0);
-        tableCard.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1;");
+        tableCard.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1;");
         table = buildTable();
         tableCard.getChildren().add(table);
 
@@ -74,7 +74,7 @@ public class InventoryView {
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(0, 24, 0, 24));
         bar.setPrefHeight(60);
-        bar.setStyle("-fx-background-color: white; -fx-border-color: transparent transparent #e2e8f0 transparent; -fx-border-width: 0 0 1 0;");
+        bar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
 
         TextField search = new TextField();
         search.setPromptText("Search products, orders, customers...");
@@ -85,11 +85,11 @@ public class InventoryView {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Button addSaleBtn = new Button("+ Add Sale");
-        addSaleBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-size: 13px; -fx-background-radius: 8; -fx-pref-height: 36px; -fx-padding: 0 16; -fx-cursor: hand;");
+        addSaleBtn.setStyle("-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-size: 13px; -fx-background-radius: 8; -fx-pref-height: 36px; -fx-padding: 0 16; -fx-cursor: hand;");
         addSaleBtn.setOnAction(e -> com.kaziflow.utils.SceneManager.getInstance().navigateTo("sales"));
 
         Button addPurchBtn = new Button("Add Purchase");
-        addPurchBtn.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-size: 13px; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand;");
+        addPurchBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-size: 13px; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand;");
         addPurchBtn.setOnAction(e -> com.kaziflow.utils.SceneManager.getInstance().navigateTo("purchases"));
 
         bar.getChildren().addAll(search, spacer, addPurchBtn, addSaleBtn);
@@ -104,9 +104,9 @@ public class InventoryView {
         int lowStock = productDAO.getLowStockCount();
 
         row.getChildren().addAll(
-            statCard("Total Products", String.valueOf(total), "Items in stock", "#2563eb"),
-            statCard("Total Stock Value", KESFormatter.formatShort(stockValue), "At selling price", "#16a34a"),
-            statCard("Low Stock Alerts", lowStock + " Items", "Requires attention", "#dc2626")
+            statCard("Total Products", String.valueOf(total), "Items in stock", "#1b5fd1"),
+            statCard("Total Stock Value", KESFormatter.formatShort(stockValue), "At selling price", "#0b7a53"),
+            statCard("Low Stock Alerts", lowStock + " Items", "Requires attention", "#c42b3c")
         );
         for (var child : row.getChildren()) HBox.setHgrow((Region) child, Priority.ALWAYS);
         return row;
@@ -114,13 +114,13 @@ public class InventoryView {
 
     private VBox statCard(String label, String value, String note, String color) {
         VBox card = new VBox(6);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
         Label lbl = new Label(label);
-        lbl.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-font-weight: bold;");
+        lbl.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px; -fx-font-weight: bold;");
         Label val = new Label(value);
         val.setStyle("-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: " + color + ";");
         Label noteL = new Label(note);
-        noteL.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+        noteL.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
         card.getChildren().addAll(lbl, val, noteL);
         return card;
     }
@@ -156,21 +156,21 @@ public class InventoryView {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Button exportBtn = new Button("⬇ Export");
-        exportBtn.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;");
+        exportBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;");
         exportBtn.setOnAction(e -> new com.kaziflow.services.ReportExportService().exportCSV(com.kaziflow.services.ReportExportService.ReportType.INVENTORY));
 
         Button bulkEditBtn = new Button("✎ Bulk Edit");
-        bulkEditBtn.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;");
+        bulkEditBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;");
         bulkEditBtn.setOnAction(e -> showBulkEditDialog());
 
         Button addBtn = new Button("+ Add New Product");
-        addBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 36px; -fx-padding: 0 16; -fx-cursor: hand; -fx-font-size: 13px;");
+        addBtn.setStyle("-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 36px; -fx-padding: 0 16; -fx-cursor: hand; -fx-font-size: 13px;");
         addBtn.setOnAction(e -> showAddEditDialog(null));
 
         Button batchBtn = new Button("📦 Batches");
-        batchBtn.setStyle("-fx-background-color: white; -fx-border-color: #d97706; " +
+        batchBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #9a5b00; " +
             "-fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 36px; " +
-            "-fx-padding: 0 12; -fx-font-size: 13px; -fx-text-fill: #d97706; " +
+            "-fx-padding: 0 12; -fx-font-size: 13px; -fx-text-fill: #9a5b00; " +
             "-fx-font-weight: bold; -fx-cursor: hand;");
         batchBtn.setTooltip(new Tooltip("Manage batches, lot numbers and expiry dates"));
         batchBtn.setOnAction(e -> com.kaziflow.utils.SceneManager.getInstance().navigateTo("batches"));
@@ -178,7 +178,7 @@ public class InventoryView {
         batchBtn.setManaged(batchBtn.isVisible());
 
         Button stockTakeBtn = new Button("📋 Stock Take");
-        stockTakeBtn.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;");
+        stockTakeBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;");
         stockTakeBtn.setTooltip(new Tooltip("Physical inventory count — compare system stock against a real count"));
         stockTakeBtn.setOnAction(e -> com.kaziflow.views.StockTakeView.show(com.kaziflow.utils.SceneManager.getInstance().getStage()));
 
@@ -189,7 +189,7 @@ public class InventoryView {
     @SuppressWarnings("unchecked")
     private TableView<Product> buildTable() {
         TableView<Product> tv = new TableView<>();
-        tv.setStyle("-fx-background-color: white; -fx-border-color: transparent;");
+        tv.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent;");
         tv.setPrefHeight(520);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
@@ -209,9 +209,9 @@ public class InventoryView {
                 Product p = getTableView().getItems().get(getIndex());
                 VBox box = new VBox(2);
                 Label n = new Label(p.getName());
-                n.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #1e293b;");
+                n.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
                 Label sku = new Label(p.getSku() != null ? p.getSku() : "—");
-                sku.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+                sku.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
                 box.getChildren().addAll(n, sku);
                 HBox row = new HBox(10, productAvatar(p, 38), box);
                 row.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
@@ -231,7 +231,7 @@ public class InventoryView {
                 super.updateItem(cat, empty);
                 if (empty || cat == null) { setGraphic(null); return; }
                 Label badge = new Label(cat);
-                badge.setStyle("-fx-background-color: #eff6ff; -fx-text-fill: #2563eb; -fx-font-size: 11px; -fx-background-radius: 20; -fx-padding: 3 10;");
+                badge.setStyle("-fx-background-color: #e3f0ff; -fx-text-fill: #1b5fd1; -fx-font-size: 11px; -fx-background-radius: 20; -fx-padding: 3 10;");
                 setGraphic(badge);
                 setText(null);
             }
@@ -249,9 +249,9 @@ public class InventoryView {
                 Product p = getTableView().getItems().get(getIndex());
                 VBox box = new VBox(2);
                 Label sell = new Label(KESFormatter.format(p.getSellingPrice()));
-                sell.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #1e293b;");
+                sell.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
                 Label cost = new Label("Cost: " + KESFormatter.formatNumber(p.getCostPrice()));
-                cost.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+                cost.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
                 if (com.kaziflow.utils.PermissionGuard.allowsAction(com.kaziflow.services.SpecialPermissions.VIEW_COST_PRICE)) box.getChildren().addAll(sell, cost);
                 else box.getChildren().addAll(sell);
                 setGraphic(box);
@@ -271,13 +271,13 @@ public class InventoryView {
                 Product p = getTableView().getItems().get(getIndex());
                 VBox box = new VBox(2);
 
-                String color = p.isOutOfStock() ? "#dc2626" : p.isLowStock() ? "#d97706" : "#16a34a";
+                String color = p.isOutOfStock() ? "#c42b3c" : p.isLowStock() ? "#9a5b00" : "#0b7a53";
                 String unit = p.getUnit() != null ? p.getUnit() : "pcs";
                 Label qty = new Label((int) p.getStockQuantity() + " " + unit.substring(0,1).toUpperCase() + unit.substring(1));
                 qty.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: " + color + ";");
 
                 Label minLabel = new Label("Min: " + (int) p.getMinStockLevel());
-                minLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+                minLabel.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
 
                 if (p.isOutOfStock() || p.isLowStock()) {
                     Label badge = new Label(p.getStockStatus());
@@ -312,8 +312,8 @@ public class InventoryView {
             private final HBox box = new HBox(6, editBtn, deleteBtn);
 
             {
-                editBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #94a3b8; -fx-cursor: hand; -fx-font-size: 14px; -fx-border-color: transparent; -fx-padding: 2;");
-                deleteBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #dc2626; -fx-cursor: hand; -fx-font-size: 14px; -fx-border-color: transparent; -fx-padding: 2;");
+                editBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #5b6f8f; -fx-cursor: hand; -fx-font-size: 14px; -fx-border-color: transparent; -fx-padding: 2;");
+                deleteBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #c42b3c; -fx-cursor: hand; -fx-font-size: 14px; -fx-border-color: transparent; -fx-padding: 2;");
                 editBtn.setOnAction(e -> showAddEditDialog(getTableView().getItems().get(getIndex())));
                 deleteBtn.setOnAction(e -> {
                     Product p = getTableView().getItems().get(getIndex());
@@ -345,13 +345,13 @@ public class InventoryView {
         box.setMinSize(size, size); box.setPrefSize(size, size); box.setMaxSize(size, size);
         javafx.scene.image.ImageView img = com.kaziflow.utils.ProductImages.thumbView(p.getId(), size);
         if (img != null) {
-            box.setStyle("-fx-background-color: white; -fx-background-radius: 8; -fx-border-color: #e2e8f0; -fx-border-radius: 8;");
+            box.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 8; -fx-border-color: #d3e3f5; -fx-border-radius: 8;");
             javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle(size, size);
             clip.setArcWidth(16); clip.setArcHeight(16);
             box.setClip(clip);
             box.getChildren().add(img);
         } else {
-            String[] palette = {"#2563eb", "#7c3aed", "#0891b2", "#16a34a", "#d97706", "#db2777"};
+            String[] palette = {"#1b5fd1", "#6a45cf", "#0891b2", "#0b7a53", "#9a5b00", "#db2777"};
             String name = p.getName() == null || p.getName().isBlank() ? "?" : p.getName();
             box.setStyle("-fx-background-color: " + palette[Math.floorMod(name.hashCode(), palette.length)] + "; -fx-background-radius: 8;");
             Label l = new Label(name.substring(0, 1).toUpperCase());
@@ -393,7 +393,7 @@ public class InventoryView {
         dialog.setHeaderText(null);
 
         DialogPane pane = dialog.getDialogPane();
-        pane.setStyle("-fx-background-color: white;");
+        pane.setStyle("-fx-background-color: #fbfdff;");
         pane.setPrefWidth(500);
 
         GridPane form = new GridPane();
@@ -486,13 +486,13 @@ public class InventoryView {
         TextField tf = new TextField(val);
         tf.setPromptText(prompt);
         tf.setPrefWidth(200);
-        tf.setStyle("-fx-pref-height: 34px; -fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
+        tf.setStyle("-fx-pref-height: 34px; -fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
         return tf;
     }
 
     private Label lbl(String text) {
         Label l = new Label(text);
-        l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;");
+        l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #35496a;");
         return l;
     }
 
@@ -512,7 +512,7 @@ public class InventoryView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Bulk Edit — " + visible.size() + " products");
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color: white;");
+        dialog.getDialogPane().setStyle("-fx-background-color: #fbfdff;");
         dialog.getDialogPane().setPrefWidth(420);
 
         GridPane form = new GridPane();
@@ -534,7 +534,7 @@ public class InventoryView {
         valueField.setPrefWidth(280);
 
         Label previewLbl = new Label("Affects " + visible.size() + " products");
-        previewLbl.setStyle("-fx-font-size: 11px; -fx-text-fill: #64748b;");
+        previewLbl.setStyle("-fx-font-size: 11px; -fx-text-fill: #4a5d7c;");
 
         form.addRow(0, lbl("Operation"), opCombo);
         form.addRow(1, lbl("Value"), valueField);

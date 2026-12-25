@@ -68,15 +68,15 @@ public class SceneManager {
     /** Shown when a signed-in user has been given no access to anything (no Positions, or none that grant a module). */
     private void showNoAccess() {
         javafx.scene.control.Label title = new javafx.scene.control.Label("No access assigned yet");
-        title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         javafx.scene.control.Label body = new javafx.scene.control.Label(
             "Your account isn't assigned to any Position that grants access to a module.\n"
           + "Ask an administrator to assign you a Position in Settings → Users & Access.");
-        body.setStyle("-fx-text-fill: #64748b; -fx-font-size: 13px; -fx-text-alignment: center;");
+        body.setStyle("-fx-text-fill: #4a5d7c; -fx-font-size: 13px; -fx-text-alignment: center;");
         javafx.scene.layout.VBox box = new javafx.scene.layout.VBox(8, title, body);
         box.setAlignment(javafx.geometry.Pos.CENTER);
         javafx.scene.layout.StackPane pane = new javafx.scene.layout.StackPane(box);
-        pane.setStyle("-fx-background-color: #f8fafc;");
+        pane.setStyle("-fx-background-color: #f0f8ff;");
         mainLayout.setContent(pane);
     }
 

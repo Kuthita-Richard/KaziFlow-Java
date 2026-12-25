@@ -44,7 +44,7 @@ public final class StockPie {
         }
         Label empty = new Label(problem != null ? problem : EMPTY_MESSAGE);
         empty.setWrapText(true);
-        empty.setStyle("-fx-text-fill: " + (problem != null ? "#dc2626" : "#94a3b8") + "; -fx-font-size: 12px;");
+        empty.setStyle("-fx-text-fill: " + (problem != null ? "#c42b3c" : "#5b6f8f") + "; -fx-font-size: 12px;");
         empty.setPrefHeight(220); empty.setAlignment(Pos.CENTER);
         return empty;
     }

@@ -60,9 +60,9 @@ public class AttachmentsPanel extends VBox {
         message.setWrapText(true);
         message.setStyle("-fx-text-fill: #b91c1c; -fx-font-size: 12px;");
         message.setManaged(false); message.setVisible(false);
-        summary.setStyle("-fx-text-fill: #64748b; -fx-font-size: 12px;");
+        summary.setStyle("-fx-text-fill: #4a5d7c; -fx-font-size: 12px;");
         addBtn.setId("att-add");
-        addBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;");
+        addBtn.setStyle("-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand;");
         addBtn.setOnAction(e -> { File f = pickFile.apply(getScene() == null ? null : getScene().getWindow()); if (f != null) attach(f.toPath()); });
         HBox top = new HBox(12, addBtn, summary);
         top.setAlignment(Pos.CENTER_LEFT);
@@ -146,26 +146,26 @@ public class AttachmentsPanel extends VBox {
     }
 
     private HBox row(Info i) {
-        Label name = new Label(i.fileName()); name.setStyle("-fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        Label name = new Label(i.fileName()); name.setStyle("-fx-font-weight: bold; -fx-text-fill: #102a4c;");
         String by = i.uploadedByName() == null ? "" : "  ·  " + i.uploadedByName();
         Label meta = new Label(Attachments.sizeLabel(i.sizeBytes()) + "  ·  " + DbTime.display(i.createdAtUtc()) + by + (i.note() == null ? "" : "  ·  " + i.note()));
-        meta.setStyle("-fx-text-fill: #64748b; -fx-font-size: 11px;");
+        meta.setStyle("-fx-text-fill: #4a5d7c; -fx-font-size: 11px;");
         VBox text = new VBox(2, name, meta); HBox.setHgrow(text, Priority.ALWAYS);
         Button open = new Button("Open"); open.setId("att-open-" + i.id()); open.setOnAction(e -> open(i));
         Button save = new Button("Save a copy…"); save.setId("att-save-" + i.id());
         save.setOnAction(e -> { File f = pickSaveLocation.apply(i); if (f != null) saveCopy(i, f.toPath()); });
         HBox r = new HBox(8, text, open, save);
         if (Attachments.canRemove(target)) {
-            Button del = new Button("Delete"); del.setId("att-del-" + i.id()); del.setStyle("-fx-text-fill: #dc2626;");
+            Button del = new Button("Delete"); del.setId("att-del-" + i.id()); del.setStyle("-fx-text-fill: #c42b3c;");
             del.setOnAction(e -> remove(i));
             r.getChildren().add(del);
         }
         r.setAlignment(Pos.CENTER_LEFT); r.setId("att-row-" + i.id());
-        r.setStyle("-fx-background-color: #f8fafc; -fx-background-radius: 8; -fx-padding: 8 10;");
+        r.setStyle("-fx-background-color: #f0f8ff; -fx-background-radius: 8; -fx-padding: 8 10;");
         return r;
     }
 
-    private static Label note(String s) { Label l = new Label(s); l.setWrapText(true); l.setStyle("-fx-text-fill: #94a3b8;"); return l; }
+    private static Label note(String s) { Label l = new Label(s); l.setWrapText(true); l.setStyle("-fx-text-fill: #5b6f8f;"); return l; }
     private void showMessage(String s) { message.setText(s); message.setManaged(true); message.setVisible(true); }
     private void hideMessage() { message.setManaged(false); message.setVisible(false); }
     private static String trim(double d) { return d == Math.floor(d) ? String.valueOf((long) d) : String.valueOf(d); }

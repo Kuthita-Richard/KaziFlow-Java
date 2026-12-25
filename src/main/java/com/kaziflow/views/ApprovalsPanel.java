@@ -82,27 +82,27 @@ public class ApprovalsPanel extends VBox {
         List<Request> list = showingInbox ? inbox : Approvals.mine();
         if (list.isEmpty()) {
             Label l = new Label(showingInbox ? "Nothing is waiting for your approval." : "You have not asked for any approvals.");
-            l.setId("apr-empty"); l.setStyle("-fx-text-fill:#94a3b8;"); rows.getChildren().add(l); return;
+            l.setId("apr-empty"); l.setStyle("-fx-text-fill:#5b6f8f;"); rows.getChildren().add(l); return;
         }
         for (Request r : list) rows.getChildren().add(row(r));
     }
 
     private HBox row(Request r) {
-        Label head = new Label(r.subject().label + "  ·  " + Approvals.money(r.amount())); head.setStyle("-fx-font-weight:bold;-fx-text-fill:#1e293b;");
+        Label head = new Label(r.subject().label + "  ·  " + Approvals.money(r.amount())); head.setStyle("-fx-font-weight:bold;-fx-text-fill:#102a4c;");
         String what = (r.summary() == null ? "" : r.summary() + "  ·  ") + "#" + r.recordId();
         String who = showingInbox ? "asked by " + (r.requestedByName() == null ? "someone" : r.requestedByName()) + " " + DbTime.display(r.requestedAtUtc())
                                   : "asked " + DbTime.display(r.requestedAtUtc());
-        Label meta = new Label(what + "  ·  " + who); meta.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;"); meta.setWrapText(true); meta.setMinHeight(Region.USE_PREF_SIZE);
+        Label meta = new Label(what + "  ·  " + who); meta.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;"); meta.setWrapText(true); meta.setMinHeight(Region.USE_PREF_SIZE);
         VBox text = new VBox(2, head, meta); HBox.setHgrow(text, Priority.ALWAYS); text.setMinWidth(0);
         if (!showingInbox && r.status() == Status.REJECTED && r.note() != null) {
-            Label why = new Label("Reason: " + r.note()); why.setId("apr-reason-" + r.id()); why.setWrapText(true); why.setStyle("-fx-text-fill:#475569;-fx-font-size:11px;"); text.getChildren().add(why);
+            Label why = new Label("Reason: " + r.note()); why.setId("apr-reason-" + r.id()); why.setWrapText(true); why.setStyle("-fx-text-fill:#35496a;-fx-font-size:11px;"); text.getChildren().add(why);
         }
         HBox row = new HBox(8, text); row.setAlignment(Pos.CENTER_LEFT); row.setId("apr-row-" + r.id());
-        row.setStyle("-fx-background-color:#f8fafc;-fx-background-radius:8;-fx-padding:8 10;");
+        row.setStyle("-fx-background-color:#f0f8ff;-fx-background-radius:8;-fx-padding:8 10;");
         if (showingInbox) {
-            Button ok = new Button("Approve"); ok.setId("apr-approve-" + r.id()); ok.setStyle("-fx-background-color:#16a34a;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:6;");
+            Button ok = new Button("Approve"); ok.setId("apr-approve-" + r.id()); ok.setStyle("-fx-background-color:#0b7a53;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:6;");
             ok.setOnAction(e -> approve(r));
-            Button no = new Button("Refuse…"); no.setId("apr-reject-" + r.id()); no.setStyle("-fx-text-fill:#dc2626;");
+            Button no = new Button("Refuse…"); no.setId("apr-reject-" + r.id()); no.setStyle("-fx-text-fill:#c42b3c;");
             no.setOnAction(e -> { String why = askReason.apply(r); if (why != null) reject(r, why); });
             row.getChildren().addAll(ok, no);
         } else {
@@ -122,10 +122,10 @@ public class ApprovalsPanel extends VBox {
             default: return "Withdrawn";
         }
     }
-    private static String colour(Status s) { return s == Status.APPROVED ? "#16a34a" : s == Status.REJECTED ? "#dc2626" : s == Status.PENDING ? "#d97706" : "#64748b"; }
+    private static String colour(Status s) { return s == Status.APPROVED ? "#0b7a53" : s == Status.REJECTED ? "#c42b3c" : s == Status.PENDING ? "#9a5b00" : "#4a5d7c"; }
     private static void style(Button b, boolean active) {
-        b.setStyle(active ? "-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;"
-                          : "-fx-background-color:#e2e8f0;-fx-text-fill:#334155;-fx-background-radius:8;");
+        b.setStyle(active ? "-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;"
+                          : "-fx-background-color:#d3e3f5;-fx-text-fill:#334155;-fx-background-radius:8;");
     }
     private void hide() { message.setManaged(false); message.setVisible(false); }
 

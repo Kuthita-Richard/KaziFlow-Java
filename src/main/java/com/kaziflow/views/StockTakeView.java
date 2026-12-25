@@ -38,7 +38,7 @@ public class StockTakeView {
         dialogStage.setTitle("Stock Take");
 
         root = new BorderPane();
-        root.setStyle("-fx-background-color: #f8fafc;");
+        root.setStyle("-fx-background-color: #f0f8ff;");
         showHistoryScreen();
 
         javafx.scene.Scene scene = new javafx.scene.Scene(root, 720, 560);
@@ -54,11 +54,11 @@ public class StockTakeView {
 
         HBox header = new HBox();
         Label title = new Label("Stock Take History");
-        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         Button newBtn = new Button("+ Start New Count");
-        newBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 36px; -fx-padding: 0 16; -fx-cursor: hand;");
+        newBtn.setStyle("-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 36px; -fx-padding: 0 16; -fx-cursor: hand;");
         newBtn.setOnAction(e -> startNewCount());
         header.getChildren().addAll(title, spacer, newBtn);
 
@@ -122,12 +122,12 @@ public class StockTakeView {
         backBtn.setStyle("-fx-background-color: transparent; -fx-cursor: hand; -fx-font-size: 13px;");
         backBtn.setOnAction(e -> showHistoryScreen());
         Label title = new Label(readOnly ? "Completed Count — Read Only" : "Counting in Progress");
-        title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Button completeBtn = new Button("✓ Complete & Apply Adjustments");
-        completeBtn.setStyle("-fx-background-color: #16a34a; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 36px; -fx-padding: 0 16; -fx-cursor: hand;");
+        completeBtn.setStyle("-fx-background-color: #0b7a53; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 36px; -fx-padding: 0 16; -fx-cursor: hand;");
         completeBtn.setDisable(readOnly);
         completeBtn.setOnAction(e -> confirmComplete(stockTakeId));
 

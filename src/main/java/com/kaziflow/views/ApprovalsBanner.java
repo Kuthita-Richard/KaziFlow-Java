@@ -19,7 +19,7 @@ public class ApprovalsBanner extends HBox {
         setStyle("-fx-background-color:#fef3c7;-fx-border-color:#fcd34d;-fx-border-radius:10;-fx-background-radius:10;-fx-padding:10 14;");
         text.setStyle("-fx-text-fill:#92400e;-fx-font-weight:bold;");
         review.setId("approvals-banner-review");
-        review.setStyle("-fx-background-color:#d97706;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:6;-fx-cursor:hand;");
+        review.setStyle("-fx-background-color:#9a5b00;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:6;-fx-cursor:hand;");
         review.setOnAction(e -> ApprovalsPanel.dialog(this::refresh).showAndWait());
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         getChildren().addAll(text, sp, review);

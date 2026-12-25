@@ -83,7 +83,7 @@ public class FormValidator {
     /** Validates ComboBox has a selection. */
     public boolean requireSelection(ComboBox<?> combo, String fieldName) {
         if (combo.getValue() == null) {
-            combo.setStyle("-fx-border-color: #dc2626; -fx-border-radius: 6; -fx-background-radius: 6;");
+            combo.setStyle("-fx-border-color: #c42b3c; -fx-border-radius: 6; -fx-background-radius: 6;");
             errors.add(fieldName + " is required.");
             return false;
         }
@@ -100,7 +100,7 @@ public class FormValidator {
     public void showErrors(Label errorLabel) {
         if (!errors.isEmpty()) {
             errorLabel.setText("Please fix the following:\n" + getErrorMessage());
-            errorLabel.setTextFill(Color.web("#dc2626"));
+            errorLabel.setTextFill(Color.web("#c42b3c"));
             errorLabel.setVisible(true);
         } else {
             errorLabel.setVisible(false);
@@ -110,7 +110,7 @@ public class FormValidator {
     private void markInvalid(TextField field) {
         field.setStyle(field.getStyle()
             .replaceAll("-fx-border-color:[^;]+;", "")
-            + " -fx-border-color: #dc2626; -fx-border-width: 1.5;");
+            + " -fx-border-color: #c42b3c; -fx-border-width: 1.5;");
     }
 
     private void markValid(TextField field) {

@@ -51,10 +51,10 @@ public abstract class AnalyticsPage extends VBox {
 
         HBox strip = new HBox(18);
         strip.setAlignment(Pos.TOP_LEFT);
-        strip.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-padding: 14 20;");
-        Label per = new Label("PERIOD"); per.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px; -fx-font-weight: bold;"); per.setPadding(new Insets(8, 0, 0, 0)); per.setMinWidth(Region.USE_PREF_SIZE);
+        strip.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-padding: 14 20;");
+        Label per = new Label("PERIOD"); per.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px; -fx-font-weight: bold;"); per.setPadding(new Insets(8, 0, 0, 0)); per.setMinWidth(Region.USE_PREF_SIZE);
         picker.setPrefWidth(340);
-        Label cmp = new Label("COMPARE WITH"); cmp.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px; -fx-font-weight: bold;"); cmp.setPadding(new Insets(8, 0, 0, 0)); cmp.setMinWidth(Region.USE_PREF_SIZE);
+        Label cmp = new Label("COMPARE WITH"); cmp.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px; -fx-font-weight: bold;"); cmp.setPadding(new Insets(8, 0, 0, 0)); cmp.setMinWidth(Region.USE_PREF_SIZE);
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         exportBtn.setOnAction(e -> exportClicked());
         printBtn.setOnAction(e -> print());
@@ -87,12 +87,12 @@ public abstract class AnalyticsPage extends VBox {
         catch (Exception e) {
             e.printStackTrace();
             Label err = new Label("This page could not be loaded: " + e.getMessage());
-            err.setWrapText(true); err.setStyle("-fx-text-fill: #dc2626; -fx-font-size: 13px;");
+            err.setWrapText(true); err.setStyle("-fx-text-fill: #c42b3c; -fx-font-size: 13px;");
             content.getChildren().add(err);
         }
         definitionsBox.getChildren().clear();
         for (String d : definitions()) {
-            Label l = new Label(d); l.setWrapText(true); l.setStyle("-fx-text-fill: #475569; -fx-font-size: 12px;");
+            Label l = new Label(d); l.setWrapText(true); l.setStyle("-fx-text-fill: #35496a; -fx-font-size: 12px;");
             definitionsBox.getChildren().add(l);
         }
         exportBtn.setDisable(exportDrill(r) == null);
@@ -155,17 +155,17 @@ public abstract class AnalyticsPage extends VBox {
     /** A calm, grey message in place of an empty chart or table. */
     public static Label emptyState(String text) {
         Label l = new Label(text);
-        l.setWrapText(true); l.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 13px;"); l.setPadding(new Insets(24, 0, 24, 0));
+        l.setWrapText(true); l.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 13px;"); l.setPadding(new Insets(24, 0, 24, 0));
         return l;
     }
 
     /** A white card with a title and a one-line subtitle. */
     protected static VBox card(String title, String subtitle) {
         VBox c = new VBox(8);
-        c.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-padding: 18;");
-        Label t = new Label(title); t.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        c.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-padding: 18;");
+        Label t = new Label(title); t.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         c.getChildren().add(t);
-        if (subtitle != null) { Label s = new Label(subtitle); s.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;"); c.getChildren().add(s); }
+        if (subtitle != null) { Label s = new Label(subtitle); s.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;"); c.getChildren().add(s); }
         return c;
     }
 }

@@ -30,7 +30,7 @@ public class PatientView {
 
     private void buildUI() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color:#f8fafc;");
+        root.setStyle("-fx-background-color:#f0f8ff;");
         root.setTop(buildHeader());
         root.setCenter(buildContent());
     }
@@ -43,13 +43,13 @@ public class PatientView {
         HBox bar = new HBox(16);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(16, 24, 16, 24));
-        bar.setStyle("-fx-background-color:white;-fx-border-color:transparent transparent #e2e8f0 transparent;-fx-border-width:0 0 1 0;");
+        bar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
 
         VBox tb = new VBox(2);
         Label t = new Label("🏥  Patient Records");
-        t.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#1e293b;");
+        t.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
         Label s = new Label("Medical records · Encounters · Prescriptions · Lab results");
-        s.setStyle("-fx-font-size:12px;-fx-text-fill:#64748b;");
+        s.setStyle("-fx-font-size:12px;-fx-text-fill:#4a5d7c;");
         tb.getChildren().addAll(t, s);
 
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
@@ -59,7 +59,7 @@ public class PatientView {
         pendingLabLbl = statVal(String.valueOf(dao.getPendingLabCount()));
 
         Button newBtn = new Button("+ Register Patient");
-        newBtn.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;" +
+        newBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;" +
             "-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;");
         newBtn.setOnAction(e -> showRegisterDialog());
 
@@ -74,16 +74,16 @@ public class PatientView {
 
     private Label statVal(String val) {
         Label l = new Label(val);
-        l.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#1e293b;");
+        l.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
         return l;
     }
 
     private VBox statCard(String label, Label valLbl) {
         Label lbl = new Label(label);
-        lbl.setStyle("-fx-text-fill:#94a3b8;-fx-font-size:11px;-fx-font-weight:bold;");
+        lbl.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;-fx-font-weight:bold;");
         VBox card = new VBox(2, lbl, valLbl);
-        card.setStyle("-fx-background-color:white;-fx-background-radius:10;" +
-            "-fx-border-color:#e2e8f0;-fx-border-radius:10;-fx-border-width:1;" +
+        card.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:10;" +
+            "-fx-border-color:#d3e3f5;-fx-border-radius:10;-fx-border-width:1;" +
             "-fx-padding:10 20;-fx-min-width:110px;");
         return card;
     }
@@ -98,13 +98,13 @@ public class PatientView {
         HBox searchBar = new HBox(10);
         searchBar.setPadding(new Insets(12, 24, 12, 24));
         searchBar.setAlignment(Pos.CENTER_LEFT);
-        searchBar.setStyle("-fx-background-color:white;-fx-border-color:transparent transparent #e2e8f0 transparent;-fx-border-width:0 0 1 0;");
+        searchBar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
 
         TextField searchField = new TextField();
         searchField.setPromptText("Search by name, MRN, or phone...");
         searchField.setPrefWidth(320);
-        searchField.setStyle("-fx-pref-height:36px;-fx-background-color:#f8fafc;" +
-            "-fx-border-color:#e2e8f0;-fx-border-radius:8;-fx-background-radius:8;" +
+        searchField.setStyle("-fx-pref-height:36px;-fx-background-color:#f0f8ff;" +
+            "-fx-border-color:#d3e3f5;-fx-border-radius:8;-fx-background-radius:8;" +
             "-fx-font-size:13px;-fx-padding:0 12;");
         searchField.textProperty().addListener((obs, old, val) ->
             AsyncTask.run(() -> val.isBlank() ? dao.findAll() : dao.search(val),
@@ -123,7 +123,7 @@ public class PatientView {
     private TableView<String[]> buildTable() {
         TableView<String[]> tv = new TableView<>(patientData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:white;");
+        tv.setStyle("-fx-background-color:#fbfdff;");
 
         // [0]=id [1]=mrn [2]=full_name [3]=gender [4]=phone [5]=blood_group
         // [6]=allergies [7]=species [8]=visit_count [9]=created_at
@@ -139,9 +139,9 @@ public class PatientView {
                 String[] row = getTableView().getItems().get(getIndex());
                 VBox cell = new VBox(2);
                 Label name = new Label(row[2]);
-                name.setStyle("-fx-font-weight:bold;-fx-text-fill:#1e293b;");
+                name.setStyle("-fx-font-weight:bold;-fx-text-fill:#102a4c;");
                 Label info = new Label(row[3] + (row[7].equals("Human") ? "" : " · " + row[7]));
-                info.setStyle("-fx-font-size:11px;-fx-text-fill:#94a3b8;");
+                info.setStyle("-fx-font-size:11px;-fx-text-fill:#5b6f8f;");
                 cell.getChildren().addAll(name, info);
                 setGraphic(cell);
             }
@@ -157,7 +157,7 @@ public class PatientView {
                 super.updateItem(v, empty);
                 if (empty || v == null || v.equals("None")) { setText(v); setStyle(""); return; }
                 setText(v);
-                setStyle("-fx-text-fill:#dc2626;-fx-font-weight:bold;");
+                setStyle("-fx-text-fill:#c42b3c;-fx-font-weight:bold;");
             }
         });
 
@@ -168,8 +168,8 @@ public class PatientView {
         TableColumn<String[], Void> actCol = new TableColumn<>("");
         actCol.setPrefWidth(200);
         actCol.setCellFactory(c -> new TableCell<>() {
-            private final Button viewBtn  = btn("📋 Records", "#2563eb");
-            private final Button visitBtn = btn("+ Visit",   "#16a34a");
+            private final Button viewBtn  = btn("📋 Records", "#1b5fd1");
+            private final Button visitBtn = btn("+ Visit",   "#0b7a53");
             private final HBox box = new HBox(6, viewBtn, visitBtn);
             {
                 viewBtn.setOnAction(e -> {
@@ -196,7 +196,7 @@ public class PatientView {
         Dialog<ButtonType> dialog = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Register New Patient");
-        dialog.getDialogPane().setStyle("-fx-background-color:white;");
+        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
         dialog.getDialogPane().setPrefWidth(520);
 
         TabPane tabs = new TabPane();
@@ -275,7 +275,7 @@ public class PatientView {
         Dialog<ButtonType> dialog = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Records — " + patientName + " (" + mrn + ")");
-        dialog.getDialogPane().setStyle("-fx-background-color:white;");
+        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
         dialog.getDialogPane().setPrefWidth(800);
         dialog.getDialogPane().setPrefHeight(600);
 
@@ -295,7 +295,7 @@ public class PatientView {
             encTv.getColumns().add(tc);
         }
         Button newEncBtn = new Button("+ New Visit");
-        newEncBtn.setStyle("-fx-background-color:#16a34a;-fx-text-fill:white;-fx-font-weight:bold;" +
+        newEncBtn.setStyle("-fx-background-color:#0b7a53;-fx-text-fill:white;-fx-font-weight:bold;" +
             "-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         newEncBtn.setOnAction(e -> { dialog.close(); showNewEncounterDialog(patientId, patientName); });
         VBox encView = new VBox(0);
@@ -332,7 +332,7 @@ public class PatientView {
         Dialog<ButtonType> dialog = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("New Visit — " + patientName);
-        dialog.getDialogPane().setStyle("-fx-background-color:white;");
+        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
         dialog.getDialogPane().setPrefWidth(540);
 
         TabPane tabs = new TabPane();
@@ -437,19 +437,19 @@ public class PatientView {
 
     private Button btn(String t, String color) {
         Button b = new Button(t);
-        b.setStyle("-fx-background-color:white;-fx-border-color:"+color+";-fx-border-radius:5;" +
+        b.setStyle("-fx-background-color:#fbfdff;-fx-border-color:"+color+";-fx-border-radius:5;" +
             "-fx-background-radius:5;-fx-font-size:11px;-fx-text-fill:"+color+";-fx-cursor:hand;-fx-padding:3 8;");
         return b;
     }
 
     private TextField fld(String prompt, String val) {
         TextField tf = new TextField(val); tf.setPromptText(prompt); tf.setPrefWidth(240);
-        tf.setStyle("-fx-pref-height:34px;-fx-background-color:white;-fx-border-color:#e2e8f0;" +
+        tf.setStyle("-fx-pref-height:34px;-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;" +
             "-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
         return tf;
     }
 
     private Label lbl(String t) {
-        Label l = new Label(t); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#475569;"); return l;
+        Label l = new Label(t); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#35496a;"); return l;
     }
 }

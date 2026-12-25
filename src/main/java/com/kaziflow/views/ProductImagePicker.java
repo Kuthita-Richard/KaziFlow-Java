@@ -32,7 +32,7 @@ import java.nio.file.Files;
  */
 public final class ProductImagePicker {
 
-    private static final String BTN = "-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 32px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
+    private static final String BTN = "-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 32px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
     private static final double PREVIEW = 96;
 
     private final ProductImageDAO dao = new ProductImageDAO();
@@ -71,9 +71,9 @@ public final class ProductImagePicker {
         });
         Label hint = new Label("JPG, PNG, GIF or BMP. It is resized and compressed automatically.");
         hint.setWrapText(true);
-        hint.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+        hint.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
         status.setWrapText(true);
-        status.setStyle("-fx-text-fill: #64748b; -fx-font-size: 11px;");
+        status.setStyle("-fx-text-fill: #4a5d7c; -fx-font-size: 11px;");
         status.setId("picker-status");
 
         HBox buttons = new HBox(8, choose, remove);
@@ -151,25 +151,25 @@ public final class ProductImagePicker {
                 status.setText("New photo ready (" + p.width() + " × " + p.height() + "). It is saved with the product.");
             } else {
                 status.setText("⚠ " + result);
-                status.setStyle("-fx-text-fill: #dc2626; -fx-font-size: 11px;");
+                status.setStyle("-fx-text-fill: #c42b3c; -fx-font-size: 11px;");
             }
             syncButtons();
         }, err -> {
             choose.setDisable(false);
             status.setText("⚠ Could not process the picture: " + err);
-            status.setStyle("-fx-text-fill: #dc2626; -fx-font-size: 11px;");
+            status.setStyle("-fx-text-fill: #c42b3c; -fx-font-size: 11px;");
         });
     }
 
     private void showImage(Image img) {
         preview.getChildren().clear();
         if (img == null) {
-            preview.setStyle("-fx-background-color: #f1f5f9; -fx-background-radius: 12; -fx-border-color: #cbd5e1; -fx-border-style: dashed; -fx-border-radius: 12;");
+            preview.setStyle("-fx-background-color: #e4f0fc; -fx-background-radius: 12; -fx-border-color: #b7cde8; -fx-border-style: dashed; -fx-border-radius: 12;");
             Label l = new Label("No photo\n(drop one here)");
-            l.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px; -fx-text-alignment: center;");
+            l.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px; -fx-text-alignment: center;");
             preview.getChildren().add(l);
         } else {
-            preview.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12;");
+            preview.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12;");
             ImageView v = new ImageView(img);
             v.setFitWidth(PREVIEW - 4);
             v.setFitHeight(PREVIEW - 4);
@@ -177,7 +177,7 @@ public final class ProductImagePicker {
             v.setSmooth(true);
             preview.getChildren().add(v);
         }
-        status.setStyle("-fx-text-fill: #64748b; -fx-font-size: 11px;");
+        status.setStyle("-fx-text-fill: #4a5d7c; -fx-font-size: 11px;");
         syncButtons();
     }
 

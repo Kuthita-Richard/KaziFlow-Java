@@ -32,7 +32,7 @@ public class GymView {
 
     private void buildUI() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color:#f8fafc;");
+        root.setStyle("-fx-background-color:#f0f8ff;");
 
         Button membersBtn  = tBtn("👥 Members",   true);
         Button checkinBtn  = tBtn("✔ Check-In",   false);
@@ -50,7 +50,7 @@ public class GymView {
         plansBtn  .setOnAction(e -> { area.getChildren().setAll(plansView);   setActive(plansBtn, membersBtn, checkinBtn); });
 
         HBox tabBar = new HBox(0, membersBtn, checkinBtn, plansBtn);
-        tabBar.setStyle("-fx-background-color:white;-fx-border-color:transparent transparent #e2e8f0 transparent;-fx-border-width:0 0 1 0;-fx-padding:0 24;");
+        tabBar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;-fx-padding:0 24;");
 
         VBox layout = new VBox(0, buildHeader(), tabBar, area);
         VBox.setVgrow(area, Priority.ALWAYS);
@@ -62,37 +62,37 @@ public class GymView {
     private HBox buildHeader() {
         HBox h = new HBox(16); h.setAlignment(Pos.CENTER_LEFT);
         h.setPadding(new Insets(16,24,16,24));
-        h.setStyle("-fx-background-color:white;-fx-border-color:transparent transparent #e2e8f0 transparent;-fx-border-width:0 0 1 0;");
+        h.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
         VBox tb = new VBox(2);
-        Label t = new Label("💪  Gym & Fitness Management"); t.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#1e293b;");
-        Label s = new Label("Memberships · Check-in · Renewal reminders"); s.setStyle("-fx-font-size:12px;-fx-text-fill:#64748b;");
+        Label t = new Label("💪  Gym & Fitness Management"); t.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        Label s = new Label("Memberships · Check-in · Renewal reminders"); s.setStyle("-fx-font-size:12px;-fx-text-fill:#4a5d7c;");
         tb.getChildren().addAll(t,s);
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         activeLbl   = sv(String.valueOf(dao.getActiveCount()));
         expiringLbl = sv(String.valueOf(dao.getExpiringCount(7)));
         checkinLbl  = sv(String.valueOf(dao.getTodayCheckinCount()));
         Button newBtn = new Button("+ Enroll Member");
-        newBtn.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;");
+        newBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;");
         newBtn.setOnAction(e -> showEnrollDialog());
         h.getChildren().addAll(tb, sp, sc("Active",activeLbl), sc("Expiring (7d)",expiringLbl), sc("Today Check-ins",checkinLbl), newBtn);
         return h;
     }
 
-    private Label sv(String v) { Label l=new Label(v); l.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#1e293b;"); return l; }
+    private Label sv(String v) { Label l=new Label(v); l.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#102a4c;"); return l; }
     private VBox sc(String label, Label val) {
-        Label lbl=new Label(label); lbl.setStyle("-fx-text-fill:#94a3b8;-fx-font-size:11px;-fx-font-weight:bold;");
+        Label lbl=new Label(label); lbl.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;-fx-font-weight:bold;");
         VBox c=new VBox(2,lbl,val);
-        c.setStyle("-fx-background-color:white;-fx-background-radius:10;-fx-border-color:#e2e8f0;-fx-border-radius:10;-fx-border-width:1;-fx-padding:10 18;-fx-min-width:100px;");
+        c.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:10;-fx-border-color:#d3e3f5;-fx-border-radius:10;-fx-border-width:1;-fx-padding:10 18;-fx-min-width:100px;");
         return c;
     }
 
     // ── Members View ───────────────────────────────────────────────────────
 
     private VBox buildMembersView() {
-        VBox v = new VBox(0); v.setStyle("-fx-background-color:#f8fafc;");
+        VBox v = new VBox(0); v.setStyle("-fx-background-color:#f0f8ff;");
 
         HBox filterBar = new HBox(8); filterBar.setPadding(new Insets(12,24,12,24)); filterBar.setAlignment(Pos.CENTER_LEFT);
-        filterBar.setStyle("-fx-background-color:white;-fx-border-color:transparent transparent #e2e8f0 transparent;-fx-border-width:0 0 1 0;");
+        filterBar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
         ToggleGroup tg = new ToggleGroup();
         String[][] filters = {{"All","all"},{"Active","active"},{"Expiring Soon","expiring"},{"Expired","expired"},{"Frozen","frozen"}};
         boolean first = true;
@@ -117,7 +117,7 @@ public class GymView {
 
         TextField searchF = new TextField();
         searchF.setPromptText("Search by name, member no, phone...");
-        searchF.setPrefWidth(260); searchF.setStyle("-fx-pref-height:32px;-fx-background-color:#f8fafc;-fx-border-color:#e2e8f0;-fx-border-radius:8;-fx-background-radius:8;-fx-font-size:12px;-fx-padding:0 10;");
+        searchF.setPrefWidth(260); searchF.setStyle("-fx-pref-height:32px;-fx-background-color:#f0f8ff;-fx-border-color:#d3e3f5;-fx-border-radius:8;-fx-background-radius:8;-fx-font-size:12px;-fx-padding:0 10;");
         searchF.textProperty().addListener((obs,old,val) -> {
             if (val.isBlank()) loadMembers();
             else AsyncTask.run(() -> dao.search(val), memberData::setAll, err->{});
@@ -134,7 +134,7 @@ public class GymView {
         // [0]=id [1]=member_no [2]=name [3]=phone [4]=plan [5]=start [6]=end [7]=status [8]=days_left
         TableView<String[]> tv = new TableView<>(memberData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:white;");
+        tv.setStyle("-fx-background-color:#fbfdff;");
 
         TableColumn<String[],String> noCol   = col("Member #", 1, 100);
         TableColumn<String[],String> nameCol = new TableColumn<>("Member"); nameCol.setPrefWidth(160);
@@ -144,8 +144,8 @@ public class GymView {
                 super.updateItem(v,empty); if(empty){setGraphic(null);return;}
                 String[] row=getTableView().getItems().get(getIndex());
                 VBox cell=new VBox(2);
-                Label name=new Label(row[2]); name.setStyle("-fx-font-weight:bold;-fx-text-fill:#1e293b;");
-                Label ph=new Label(row[3]); ph.setStyle("-fx-font-size:11px;-fx-text-fill:#94a3b8;");
+                Label name=new Label(row[2]); name.setStyle("-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+                Label ph=new Label(row[3]); ph.setStyle("-fx-font-size:11px;-fx-text-fill:#5b6f8f;");
                 cell.getChildren().addAll(name,ph); setGraphic(cell);
             }
         });
@@ -162,8 +162,8 @@ public class GymView {
                 super.updateItem(v,empty); if(empty||v==null){setText(null);setStyle("");return;}
                 int days=0; try{days=Integer.parseInt(v);}catch(Exception ignored){}
                 setText(v + " days");
-                setStyle(days<0?"-fx-text-fill:#dc2626;-fx-font-weight:bold;":
-                    days<=7?"-fx-text-fill:#d97706;-fx-font-weight:bold;":"-fx-text-fill:#16a34a;");
+                setStyle(days<0?"-fx-text-fill:#c42b3c;-fx-font-weight:bold;":
+                    days<=7?"-fx-text-fill:#9a5b00;-fx-font-weight:bold;":"-fx-text-fill:#0b7a53;");
             }
         });
 
@@ -175,10 +175,10 @@ public class GymView {
                 super.updateItem(v,empty); if(empty||v==null){setGraphic(null);return;}
                 Label b=new Label(v.toUpperCase());
                 String color=switch(v){
-                    case "active"->"#dcfce7;-fx-text-fill:#16a34a;";
-                    case "expired"->"#fee2e2;-fx-text-fill:#dc2626;";
-                    case "frozen"->"#dbeafe;-fx-text-fill:#2563eb;";
-                    default->"#f1f5f9;-fx-text-fill:#64748b;";
+                    case "active"->"#dcfce7;-fx-text-fill:#0b7a53;";
+                    case "expired"->"#fee2e2;-fx-text-fill:#c42b3c;";
+                    case "frozen"->"#dbeafe;-fx-text-fill:#1b5fd1;";
+                    default->"#e4f0fc;-fx-text-fill:#4a5d7c;";
                 };
                 b.setStyle("-fx-background-color:"+color+"-fx-font-size:10px;-fx-font-weight:bold;-fx-background-radius:20;-fx-padding:2 8;");
                 setGraphic(b);
@@ -188,9 +188,9 @@ public class GymView {
         // Actions
         TableColumn<String[],Void> actCol = new TableColumn<>(""); actCol.setPrefWidth(220);
         actCol.setCellFactory(c->new TableCell<>(){
-            private final Button ciBtn     = btn2("✔ Check-In", "#16a34a");
-            private final Button renewBtn  = btn2("↺ Renew",    "#2563eb");
-            private final Button freezeBtn = btn2("❄ Freeze",   "#64748b");
+            private final Button ciBtn     = btn2("✔ Check-In", "#0b7a53");
+            private final Button renewBtn  = btn2("↺ Renew",    "#1b5fd1");
+            private final Button freezeBtn = btn2("❄ Freeze",   "#4a5d7c");
             private final Button waBtn     = btn2("💬",          "#25D366");
             private final HBox box = new HBox(4, ciBtn, renewBtn, freezeBtn, waBtn);
             {
@@ -220,16 +220,16 @@ public class GymView {
     // ── Check-In View ──────────────────────────────────────────────────────
 
     private VBox buildCheckinView() {
-        VBox v = new VBox(0); v.setStyle("-fx-background-color:#f8fafc;");
+        VBox v = new VBox(0); v.setStyle("-fx-background-color:#f0f8ff;");
 
         HBox scanBar = new HBox(10); scanBar.setPadding(new Insets(14,24,14,24)); scanBar.setAlignment(Pos.CENTER_LEFT);
-        scanBar.setStyle("-fx-background-color:white;-fx-border-color:transparent transparent #e2e8f0 transparent;-fx-border-width:0 0 1 0;");
-        Label scanLbl = new Label("Member # or Name:"); scanLbl.setStyle("-fx-font-weight:bold;-fx-text-fill:#475569;");
+        scanBar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        Label scanLbl = new Label("Member # or Name:"); scanLbl.setStyle("-fx-font-weight:bold;-fx-text-fill:#35496a;");
         TextField scanF = new TextField(); scanF.setPromptText("Type member number or scan card...");
-        scanF.setPrefWidth(300); scanF.setStyle("-fx-pref-height:38px;-fx-background-color:white;-fx-border-color:#e2e8f0;-fx-border-radius:8;-fx-background-radius:8;-fx-font-size:14px;-fx-padding:0 12;");
+        scanF.setPrefWidth(300); scanF.setStyle("-fx-pref-height:38px;-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:8;-fx-background-radius:8;-fx-font-size:14px;-fx-padding:0 12;");
 
         Button ciBtn = new Button("✔ Check In");
-        ciBtn.setStyle("-fx-background-color:#16a34a;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;");
+        ciBtn.setStyle("-fx-background-color:#0b7a53;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;");
         ciBtn.setOnAction(e -> doCheckinBySearch(scanF.getText().trim(), scanF));
         scanF.setOnAction(e -> doCheckinBySearch(scanF.getText().trim(), scanF));
 
@@ -237,7 +237,7 @@ public class GymView {
 
         TableView<String[]> tv = new TableView<>(checkinData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:white;"); VBox.setVgrow(tv,Priority.ALWAYS);
+        tv.setStyle("-fx-background-color:#fbfdff;"); VBox.setVgrow(tv,Priority.ALWAYS);
         String[] hdrs={"#","Member No","Name","Plan","Check-in Time"};
         int[] idxs={0,1,2,3,4};
         for(int i=0;i<hdrs.length;i++){
@@ -252,18 +252,18 @@ public class GymView {
     // ── Plans View ─────────────────────────────────────────────────────────
 
     private VBox buildPlansView() {
-        VBox v = new VBox(0); v.setStyle("-fx-background-color:#f8fafc;");
+        VBox v = new VBox(0); v.setStyle("-fx-background-color:#f0f8ff;");
         HBox hdr = new HBox(12); hdr.setAlignment(Pos.CENTER_LEFT); hdr.setPadding(new Insets(14,24,14,24));
-        hdr.setStyle("-fx-background-color:white;-fx-border-color:transparent transparent #e2e8f0 transparent;-fx-border-width:0 0 1 0;");
-        Label title=new Label("Membership Plans"); title.setStyle("-fx-font-size:16px;-fx-font-weight:bold;-fx-text-fill:#1e293b;");
+        hdr.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        Label title=new Label("Membership Plans"); title.setStyle("-fx-font-size:16px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
         Region sp=new Region(); HBox.setHgrow(sp,Priority.ALWAYS);
         Button addBtn=new Button("+ Add Plan");
-        addBtn.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        addBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         addBtn.setOnAction(e->showAddPlanDialog());
         hdr.getChildren().addAll(title,sp,addBtn);
         TableView<String[]> tv=new TableView<>(FXCollections.observableArrayList(dao.getPlans()));
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:white;"); VBox.setVgrow(tv,Priority.ALWAYS);
+        tv.setStyle("-fx-background-color:#fbfdff;"); VBox.setVgrow(tv,Priority.ALWAYS);
         String[] cols={"ID","Plan Name","Duration (days)","Price (KES)","Description"};
         for(int i=0;i<cols.length;i++){
             final int ci=i; TableColumn<String[],String> tc=new TableColumn<>(cols[i]);
@@ -278,7 +278,7 @@ public class GymView {
 
     private void showEnrollDialog() {
         Dialog<ButtonType> d=new Dialog<>(); d.setTitle("Enroll New Member");
-        d.getDialogPane().setStyle("-fx-background-color:white;"); d.getDialogPane().setPrefWidth(460);
+        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;"); d.getDialogPane().setPrefWidth(460);
         GridPane f=new GridPane(); f.setHgap(12); f.setVgap(12); f.setPadding(new Insets(20));
         TextField fnF=fld("First Name *",""); TextField lnF=fld("Last Name *","");
         TextField phF=fld("Phone",""); TextField emF=fld("Email","");
@@ -311,7 +311,7 @@ public class GymView {
         plans.forEach(p->planCb.getItems().add(p[0]+":"+p[1]+" ("+p[2]+" days) KES "+p[3]));
         if(!planCb.getItems().isEmpty()) planCb.setValue(planCb.getItems().get(0));
         Dialog<ButtonType> d=new Dialog<>(); d.setTitle("Renew — "+row[2]);
-        d.getDialogPane().setStyle("-fx-background-color:white;"); d.getDialogPane().setContent(planCb);
+        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;"); d.getDialogPane().setContent(planCb);
         d.getDialogPane().getButtonTypes().addAll(ButtonType.OK,ButtonType.CANCEL);
         d.showAndWait().ifPresent(r->{
             if(r!=ButtonType.OK||planCb.getValue()==null) return;
@@ -327,7 +327,7 @@ public class GymView {
 
     private void showAddPlanDialog() {
         Dialog<ButtonType> d=new Dialog<>(); d.setTitle("Add Membership Plan");
-        d.getDialogPane().setStyle("-fx-background-color:white;"); d.getDialogPane().setPrefWidth(380);
+        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;"); d.getDialogPane().setPrefWidth(380);
         GridPane f=new GridPane(); f.setHgap(12); f.setVgap(12); f.setPadding(new Insets(20));
         TextField nF=fld("Plan name",""); TextField dF=fld("Duration (days)","30");
         TextField pF=fld("Price (KES)","0"); TextField descF=fld("Description","");
@@ -392,23 +392,23 @@ public class GymView {
     private ToggleButton fTab(String label,String data,ToggleGroup group){
         ToggleButton btn=new ToggleButton(label); btn.setToggleGroup(group); btn.setUserData(data);
         String base="-fx-background-radius:6;-fx-border-radius:6;-fx-border-width:1;-fx-pref-height:32px;-fx-padding:0 12;-fx-font-size:12px;-fx-cursor:hand;";
-        String off=base+"-fx-background-color:white;-fx-border-color:#e2e8f0;-fx-text-fill:#475569;";
-        String on=base+"-fx-background-color:#2563eb;-fx-border-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;";
+        String off=base+"-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-text-fill:#35496a;";
+        String on=base+"-fx-background-color:#1b5fd1;-fx-border-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;";
         btn.setStyle(off); btn.selectedProperty().addListener((o,w,is)->btn.setStyle(is?on:off));
         return btn;
     }
     private Button tBtn(String label, boolean active){
         Button b=new Button(label);
         String base="-fx-background-color:transparent;-fx-border-color:transparent;-fx-pref-height:44px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;";
-        b.setStyle(base+(active?"-fx-text-fill:#2563eb;-fx-font-weight:bold;-fx-border-color:transparent transparent #2563eb transparent;-fx-border-width:0 0 2 0;":"-fx-text-fill:#64748b;"));
+        b.setStyle(base+(active?"-fx-text-fill:#1b5fd1;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;":"-fx-text-fill:#4a5d7c;"));
         return b;
     }
     private void setActive(Button active,Button...rest){
         String base="-fx-background-color:transparent;-fx-pref-height:44px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;";
-        active.setStyle(base+"-fx-text-fill:#2563eb;-fx-font-weight:bold;-fx-border-color:transparent transparent #2563eb transparent;-fx-border-width:0 0 2 0;");
-        for(Button b:rest) b.setStyle(base+"-fx-text-fill:#64748b;-fx-border-color:transparent;");
+        active.setStyle(base+"-fx-text-fill:#1b5fd1;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;");
+        for(Button b:rest) b.setStyle(base+"-fx-text-fill:#4a5d7c;-fx-border-color:transparent;");
     }
-    private Button btn2(String t,String color){Button b=new Button(t);b.setStyle("-fx-background-color:white;-fx-border-color:"+color+";-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:10px;-fx-text-fill:"+color+";-fx-cursor:hand;-fx-padding:2 6;");return b;}
-    private TextField fld(String p,String v){TextField tf=new TextField(v);tf.setPromptText(p);tf.setPrefWidth(240);tf.setStyle("-fx-pref-height:34px;-fx-background-color:white;-fx-border-color:#e2e8f0;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");return tf;}
-    private Label lbl(String t){Label l=new Label(t);l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#475569;");return l;}
+    private Button btn2(String t,String color){Button b=new Button(t);b.setStyle("-fx-background-color:#fbfdff;-fx-border-color:"+color+";-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:10px;-fx-text-fill:"+color+";-fx-cursor:hand;-fx-padding:2 6;");return b;}
+    private TextField fld(String p,String v){TextField tf=new TextField(v);tf.setPromptText(p);tf.setPrefWidth(240);tf.setStyle("-fx-pref-height:34px;-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");return tf;}
+    private Label lbl(String t){Label l=new Label(t);l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#35496a;");return l;}
 }

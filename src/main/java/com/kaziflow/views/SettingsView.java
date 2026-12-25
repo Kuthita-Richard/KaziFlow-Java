@@ -35,7 +35,7 @@ public class SettingsView {
 
     private void buildUI() {
         root = new VBox(0);
-        root.setStyle("-fx-background-color: #f8fafc;");
+        root.setStyle("-fx-background-color: #f0f8ff;");
 
         HBox topbar = buildTopBar();
         VBox content = new VBox(24);
@@ -52,17 +52,17 @@ public class SettingsView {
     private HBox buildTopBar() {
         HBox bar = new HBox(); bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(16, 24, 16, 24));
-        bar.setStyle("-fx-background-color: white; -fx-border-color: transparent transparent #e2e8f0 transparent; -fx-border-width: 0 0 1 0;");
+        bar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
 
         VBox titleBox = new VBox(2);
-        Label title = new Label("System Administration"); title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
-        Label bc = new Label("Dashboard › Settings › General"); bc.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+        Label title = new Label("System Administration"); title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        Label bc = new Label("Dashboard › Settings › General"); bc.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
         titleBox.getChildren().addAll(title, bc);
 
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
 
         Button viewGuideBtn = new Button("☰ View Guide");
-        viewGuideBtn.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;");
+        viewGuideBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;");
         viewGuideBtn.setOnAction(e -> { try { java.awt.Desktop.getDesktop().browse(new java.net.URI("https://docs." + com.kaziflow.brand.Brand.website())); } catch (Exception ex) { ex.printStackTrace(); } });
 
         bar.getChildren().addAll(titleBox, sp, viewGuideBtn);
@@ -71,7 +71,7 @@ public class SettingsView {
 
     private VBox buildBusinessCard() {
         VBox card = new VBox(0);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1;");
+        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1;");
 
         HBox inner = new HBox(16);
         inner.setAlignment(Pos.CENTER_LEFT);
@@ -79,24 +79,24 @@ public class SettingsView {
 
         // Logo placeholder
         StackPane logoBox = new StackPane();
-        logoBox.setStyle("-fx-background-color: #1e293b; -fx-background-radius: 12; -fx-pref-width: 64; -fx-pref-height: 64;");
+        logoBox.setStyle("-fx-background-color: #102a4c; -fx-background-radius: 12; -fx-pref-width: 64; -fx-pref-height: 64;");
         Label logoInitials = new Label(settings.getOrDefault("business_name", "My Business").substring(0, Math.min(2, settings.getOrDefault("business_name","My").length())).toUpperCase());
         logoInitials.setStyle("-fx-text-fill: white; -fx-font-size: 22px; -fx-font-weight: bold;");
         logoBox.getChildren().add(logoInitials);
 
         VBox businessInfo = new VBox(4);
         Label businessName = new Label(settings.getOrDefault("business_name", "My Business"));
-        businessName.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        businessName.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         Label businessAddr = new Label(settings.getOrDefault("business_address", "Nairobi, Kenya") + "  •  PIN: " + settings.getOrDefault("business_pin", "Not set"));
-        businessAddr.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 13px;");
+        businessAddr.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 13px;");
         businessInfo.getChildren().addAll(businessName, businessAddr);
         HBox.setHgrow(businessInfo, Priority.ALWAYS);
 
         Label activeBadge = new Label("● SUBSCRIPTION ACTIVE");
-        activeBadge.setStyle("-fx-text-fill: #16a34a; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-color: #dcfce7; -fx-background-radius: 20; -fx-padding: 4 12;");
+        activeBadge.setStyle("-fx-text-fill: #0b7a53; -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-color: #dcfce7; -fx-background-radius: 20; -fx-padding: 4 12;");
 
         Button editBtn = new Button("✎ Edit Business Details");
-        editBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #2563eb; -fx-cursor: hand; -fx-font-size: 13px; -fx-border-color: transparent;");
+        editBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #1b5fd1; -fx-cursor: hand; -fx-font-size: 13px; -fx-border-color: transparent;");
         editBtn.setOnAction(e -> showEditBusinessDialog());
 
         inner.getChildren().addAll(logoBox, businessInfo, activeBadge, editBtn);
@@ -115,13 +115,13 @@ public class SettingsView {
         String smsStatus = smsConfigured
             ? (com.kaziflow.services.AfricasTalkingService.getInstance().isSandbox() ? "Sandbox Connected" : "Status: Connected")
             : "Status: Not Set";
-        String smsColor = smsConfigured ? "#16a34a" : "#94a3b8";
+        String smsColor = smsConfigured ? "#0b7a53" : "#5b6f8f";
 
         boolean encEnabled = com.kaziflow.security.DatabaseEncryption.getInstance(
             com.kaziflow.utils.AppPaths.dataDir())
             .isEncryptionEnabled(com.kaziflow.utils.AppPaths.dbFile());
         String encStatus = encEnabled ? "Enabled (AES-256)" : "Not Enabled";
-        String encColor  = encEnabled ? "#16a34a" : "#94a3b8";
+        String encColor  = encEnabled ? "#0b7a53" : "#5b6f8f";
 
         com.kaziflow.license.LicenseService licenseSvc =
             com.kaziflow.license.LicenseService.getInstance(
@@ -129,23 +129,23 @@ public class SettingsView {
         com.kaziflow.license.LicenseService.Status licStatusEnum = licenseSvc.checkStatus();
         String licenseStatus, licenseColor;
         switch (licStatusEnum) {
-            case ACTIVE -> { licenseStatus = licenseSvc.getEdition() + " — Active"; licenseColor = "#16a34a"; }
-            case TRIAL_ACTIVE -> { licenseStatus = licenseSvc.trialDaysRemaining() + " trial days left"; licenseColor = "#d97706"; }
-            case TRIAL_EXPIRED -> { licenseStatus = "Trial Expired"; licenseColor = "#dc2626"; }
-            default -> { licenseStatus = "Not Activated"; licenseColor = "#94a3b8"; }
+            case ACTIVE -> { licenseStatus = licenseSvc.getEdition() + " — Active"; licenseColor = "#0b7a53"; }
+            case TRIAL_ACTIVE -> { licenseStatus = licenseSvc.trialDaysRemaining() + " trial days left"; licenseColor = "#9a5b00"; }
+            case TRIAL_EXPIRED -> { licenseStatus = "Trial Expired"; licenseColor = "#c42b3c"; }
+            default -> { licenseStatus = "Not Activated"; licenseColor = "#5b6f8f"; }
         }
 
         String[][] modules = {
             {"◎", "Users & Access",       "Manage staff accounts, assign positions, reset passwords, and see recent access activity.", activeUsersStatus(),  "", "module_users"},
             {"◈", "Positions & Access",   "Define positions (Cashier, Branch Manager...), choose what each can do in every module, and set special permissions.", positionsStatus(),  "", "module_roles"},
         {"▦", "Custom Modules",       "Add a department of your own (e.g. Ambulance, Staff Transport): choose its record types and fields.", customModulesStatus(), "", "module_custom"},
-            {"⊙", "M-Pesa",               "Configure Daraja API, Paybill/Till numbers, and C2B webhooks.",   mpesaStatus(), mpesaConfigured() ? "#16a34a" : "", "module_mpesa"},
+            {"⊙", "M-Pesa",               "Configure Daraja API, Paybill/Till numbers, and C2B webhooks.",   mpesaStatus(), mpesaConfigured() ? "#0b7a53" : "", "module_mpesa"},
             {"✉", "SMS (Africa's Talking)","Send receipts and reminders via SMS for customers without WhatsApp.",smsStatus,smsColor,"module_sms"},
             {"📧", "Email Receipts",       "Configure SMTP to send receipts directly to customer email addresses.",
                 com.kaziflow.services.EmailService.getInstance().isConfigured() ? "Configured" : "Not Configured",
-                com.kaziflow.services.EmailService.getInstance().isConfigured() ? "#16a34a" : "#94a3b8", "module_email"},
+                com.kaziflow.services.EmailService.getInstance().isConfigured() ? "#0b7a53" : "#5b6f8f", "module_email"},
             {"🖧", "Network / Multi-Computer", "Share this database with other computers on the same network.",
-                com.kaziflow.network.NetworkConfig.getInstance().getMode().name(), "#2563eb", "module_network"},
+                com.kaziflow.network.NetworkConfig.getInstance().getMode().name(), "#1b5fd1", "module_network"},
             {"⊞", "Tax Settings",         "VAT rate and tax categories. (Submitting invoices to KRA eTIMS is not connected yet.)", vatStatus(), "", "module_tax"},
             {"🧾", "Payroll Tax Settings", "NSSF, SHIF, Housing Levy, NITA, and PAYE bands — every rate is "
                 + "editable here since Kenyan statutory rates change often.",
@@ -154,35 +154,35 @@ public class SettingsView {
                     ? "Using current defaults" : "Customized",
                 "", "module_payroll_tax"},
             {"💱", "Currency",             "Choose your display currency and set USD/EUR exchange rates.",
-                com.kaziflow.services.CurrencyService.getInstance().getActiveCurrency(), "#2563eb", "module_currency"},
+                com.kaziflow.services.CurrencyService.getInstance().getActiveCurrency(), "#1b5fd1", "module_currency"},
             {"⚙", "System Modules",       "Enable or disable individual modules — useful if your business spans "
                 + "more than one industry type (e.g. a pharmacy that also runs a clinic).",
                 com.kaziflow.modules.ModuleRegistry.getInstance().hasModuleOverrides() ? "Customized" : "Using profile defaults",
-                com.kaziflow.modules.ModuleRegistry.getInstance().hasModuleOverrides() ? "#2563eb" : "", "module_system"},
+                com.kaziflow.modules.ModuleRegistry.getInstance().hasModuleOverrides() ? "#1b5fd1" : "", "module_system"},
             {"🏢", "Branch Management",    "Manage multiple business locations and transfer stock between branches.",
                 "", "", "module_branches"},
-            {"🏪", "Industry Profile",    "Change your business type to load the right modules and layout.",  profileName,        "#7c3aed", "module_industry"},
+            {"🏪", "Industry Profile",    "Change your business type to load the right modules and layout.",  profileName,        "#6a45cf", "module_industry"},
             {"✦",  "AI Assistant",        "Configure Claude API key for AI-powered business insights.",        "Set API Key →",    "#02a870", "module_ai"},
             {"▣", "Data Management",      "Manual backups, restore points, and automated backup schedules.", "Last backup: " + com.kaziflow.services.BackupService.getInstance().getLastBackupTime(),  "", "module_backup"},
             {"💳", "Payment Methods",      "The ways customers pay and you pay: names, what each is used for, and which are switched on. Add Airtel Money, a SACCO account, anything you accept.",
-                "Manage →", "#16a34a", "module_pay"},
+                "Manage →", "#0b7a53", "module_pay"},
             {"📎", "Attached Files",        "How big a file kept with an expense, purchase or employee may be, and which kinds are accepted.",
-                String.format(java.util.Locale.ROOT, "Up to %s MB", com.kaziflow.services.Attachments.maxMegabytes() == Math.floor(com.kaziflow.services.Attachments.maxMegabytes()) ? String.valueOf((long) com.kaziflow.services.Attachments.maxMegabytes()) : String.valueOf(com.kaziflow.services.Attachments.maxMegabytes())), "#2563eb", "module_files"},
+                String.format(java.util.Locale.ROOT, "Up to %s MB", com.kaziflow.services.Attachments.maxMegabytes() == Math.floor(com.kaziflow.services.Attachments.maxMegabytes()) ? String.valueOf((long) com.kaziflow.services.Attachments.maxMegabytes()) : String.valueOf(com.kaziflow.services.Attachments.maxMegabytes())), "#1b5fd1", "module_files"},
             {"✅", "Approval Rules",        "From which amount a purchase can be received or a stock count applied only after a second person approves, and who that person is.",
-                approvalRulesSummary(), "#d97706", "module_approvals"},
+                approvalRulesSummary(), "#9a5b00", "module_approvals"},
             {"🏖", "Leave Types",           "The kinds of leave, how many days a year each allows (or no limit), and whether it counts working or calendar days.",
-                com.kaziflow.services.LeaveService.types(true).size() + " in use", "#7c3aed", "module_leave_types"},
+                com.kaziflow.services.LeaveService.types(true).size() + " in use", "#6a45cf", "module_leave_types"},
             {"📅", "Public Holidays",       "Days that are not counted as working days when leave is worked out.",
                 com.kaziflow.services.LeaveService.holidays().size() + " listed", "#0f766e", "module_holidays"},
             {"🕘", "Working Week",          "The days the business works, the time after which a check-in is late, and whether people may approve their own leave.",
-                "Late after " + com.kaziflow.services.AttendanceService.lateAfter(), "#475569", "module_workweek"},
+                "Late after " + com.kaziflow.services.AttendanceService.lateAfter(), "#35496a", "module_workweek"},
             {"🧪", "Demo Company",         "Sample suppliers, employees, products and transactions for trying the system out. Nothing is loaded unless you ask, and it can be removed again.",
                 com.kaziflow.services.DemoDataService.isPresent() ? "Demo data loaded" : "Not loaded",
-                com.kaziflow.services.DemoDataService.isPresent() ? "#d97706" : "", "module_demo"},
-            {"▤", "Audit Trail",          "View detailed system logs of all user actions and changes.",       "View Logs →",      "#2563eb","module_audit"},
+                com.kaziflow.services.DemoDataService.isPresent() ? "#9a5b00" : "", "module_demo"},
+            {"▤", "Audit Trail",          "View detailed system logs of all user actions and changes.",       "View Logs →",      "#1b5fd1","module_audit"},
             {"🌐","Language / Lugha",      "Switch between English and Kiswahili interface.",
                 com.kaziflow.utils.I18n.getInstance().isSwahili() ? "Kiswahili" : "English",
-                com.kaziflow.utils.I18n.getInstance().isSwahili() ? "#16a34a" : "#2563eb",
+                com.kaziflow.utils.I18n.getInstance().isSwahili() ? "#0b7a53" : "#1b5fd1",
                 "module_language"},
             {"🔐","DB Encryption",        "AES-256-GCM at-rest encryption. Protects data if device is lost.", encStatus, encColor, "module_security"},
             {"🔑","License",              "View your license status, edition, and activate a key.", licenseStatus, licenseColor, "module_license"},
@@ -207,24 +207,24 @@ public class SettingsView {
         final boolean enabled = true; // the old per-card Enabled/Disabled toggle saved a flag nothing read; real on/off is Settings → System Modules
 
         VBox card = new VBox(10);
-        String baseStyle = "-fx-background-color:white;-fx-background-radius:12;-fx-border-color:#e2e8f0;-fx-border-radius:12;-fx-border-width:1;-fx-padding:20;-fx-cursor:hand;";
+        String baseStyle = "-fx-background-color:#fbfdff;-fx-background-radius:12;-fx-border-color:#d3e3f5;-fx-border-radius:12;-fx-border-width:1;-fx-padding:20;-fx-cursor:hand;";
         card.setStyle(baseStyle + (enabled ? "" : "-fx-opacity:0.6;"));
 
         StackPane iconBox = new StackPane();
-        iconBox.setStyle("-fx-background-color:#f1f5f9;-fx-background-radius:10;-fx-padding:12;");
+        iconBox.setStyle("-fx-background-color:#e4f0fc;-fx-background-radius:10;-fx-padding:12;");
         iconBox.setPrefSize(44,44); iconBox.setMaxSize(44,44);
-        Label iconLabel = new Label(icon); iconLabel.setStyle("-fx-text-fill:#475569;-fx-font-size:18px;");
+        Label iconLabel = new Label(icon); iconLabel.setStyle("-fx-text-fill:#35496a;-fx-font-size:18px;");
         iconBox.getChildren().add(iconLabel);
 
-        Label titleLabel = new Label(title); titleLabel.setStyle("-fx-font-size:14px;-fx-font-weight:bold;-fx-text-fill:#1e293b;");
-        Label descLabel  = new Label(desc);  descLabel.setStyle("-fx-text-fill:#94a3b8;-fx-font-size:11px;-fx-wrap-text:true;"); descLabel.setWrapText(true);
+        Label titleLabel = new Label(title); titleLabel.setStyle("-fx-font-size:14px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        Label descLabel  = new Label(desc);  descLabel.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;-fx-wrap-text:true;"); descLabel.setWrapText(true);
 
-        String statusFg = statusColor.isEmpty() ? "#94a3b8" : statusColor;
+        String statusFg = statusColor.isEmpty() ? "#5b6f8f" : statusColor;
         Label statusLabel = new Label(status); statusLabel.setStyle("-fx-font-size:12px;-fx-text-fill:"+statusFg+";-fx-font-weight:bold;");
 
         card.getChildren().addAll(iconBox, titleLabel, descLabel, statusLabel);
 
-        card.setOnMouseEntered(e -> card.setStyle(baseStyle + "-fx-border-color:#2563eb;" + (enabled?"":"-fx-opacity:0.6;")));
+        card.setOnMouseEntered(e -> card.setStyle(baseStyle + "-fx-border-color:#1b5fd1;" + (enabled?"":"-fx-opacity:0.6;")));
         card.setOnMouseExited(e  -> card.setStyle(baseStyle + (enabled?"":"-fx-opacity:0.6;")));
 
         // Special click handlers
@@ -312,19 +312,19 @@ public class SettingsView {
                 com.kaziflow.utils.DialogUtils.makeResizable(dialog);
                 dialog.setTitle("AI Assistant — API Key Setup");
                 dialog.setHeaderText(null);
-                dialog.getDialogPane().setStyle("-fx-background-color:white;");
+                dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
                 dialog.getDialogPane().setPrefWidth(440);
                 javafx.scene.layout.VBox content = new javafx.scene.layout.VBox(12);
                 content.setPadding(new Insets(20));
                 Label info = new Label(com.kaziflow.brand.Brand.productName()+" AI uses Claude by Anthropic.\n" +
                     "Get a free API key at: console.anthropic.com\n\n" +
                     "Your key is stored locally on this device only.");
-                info.setWrapText(true); info.setStyle("-fx-text-fill:#475569;-fx-font-size:12px;");
+                info.setWrapText(true); info.setStyle("-fx-text-fill:#35496a;-fx-font-size:12px;");
                 PasswordField keyField = new PasswordField();
                 keyField.setText(ai.loadApiKey());
                 keyField.setPromptText("sk-ant-api03-...");
-                keyField.setStyle("-fx-pref-height:36px;-fx-background-color:white;" +
-                    "-fx-border-color:#e2e8f0;-fx-border-radius:6;-fx-background-radius:6;" +
+                keyField.setStyle("-fx-pref-height:36px;-fx-background-color:#fbfdff;" +
+                    "-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;" +
                     "-fx-font-size:13px;-fx-padding:0 10;");
                 content.getChildren().addAll(info, com.kaziflow.utils.PasswordFieldUtils.withToggle(keyField));
                 dialog.getDialogPane().setContent(content);
@@ -379,7 +379,7 @@ public class SettingsView {
         Dialog<ButtonType> d = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(d);
         d.setTitle("Tax Settings");
-        d.getDialogPane().setStyle("-fx-background-color:white;");
+        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
         d.getDialogPane().setPrefWidth(420);
         GridPane f = new GridPane(); f.setHgap(12); f.setVgap(12); f.setPadding(new Insets(20));
 
@@ -396,7 +396,7 @@ public class SettingsView {
         javafx.scene.control.TextField vatField = field("VAT Rate (%)", vatRate.isEmpty() ? "16" : vatRate);
         javafx.scene.control.TextField pinField = field("KRA PIN", pin);
         Label vatNote = new Label("Standard Kenya VAT rate is 16%. Changing this affects all new receipts.");
-        vatNote.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;"); vatNote.setWrapText(true);
+        vatNote.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;"); vatNote.setWrapText(true);
 
         f.addRow(0, lbl("VAT Rate (%)"), vatField);
         f.addRow(1, vatNote);
@@ -450,7 +450,7 @@ public class SettingsView {
             + "rates change often — if KRA/NSSF/SHIF announce new figures, update them here rather than "
             + "waiting for an app update. \"Reset to Defaults\" restores the last-known-current values below.");
         note.setWrapText(true);
-        note.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;");
+        note.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;");
 
         GridPane grid = new GridPane();
         grid.setHgap(12); grid.setVgap(10);
@@ -489,7 +489,7 @@ public class SettingsView {
             TextField rateF = new TextField(String.valueOf(band.ratePercent()));
             upperF.setPrefWidth(140); rateF.setPrefWidth(80);
             Button removeBtn = new Button("✕");
-            removeBtn.setStyle("-fx-background-color:transparent;-fx-text-fill:#dc2626;-fx-cursor:hand;");
+            removeBtn.setStyle("-fx-background-color:transparent;-fx-text-fill:#c42b3c;-fx-cursor:hand;");
             HBox row = new HBox(8, upperF, new Label("KES  →"), rateF, new Label("%"), removeBtn);
             row.setAlignment(Pos.CENTER_LEFT);
             removeBtn.setOnAction(e -> { bandsBox.getChildren().remove(row); bandRows.remove(row); });
@@ -499,7 +499,7 @@ public class SettingsView {
         for (var band : cfg.getPayeBands()) addRow.accept(band);
 
         Button addBandBtn = new Button("+ Add Band");
-        addBandBtn.setStyle("-fx-background-color:white;-fx-border-color:#e2e8f0;-fx-border-radius:6;-fx-background-radius:6;-fx-cursor:hand;-fx-font-size:11px;");
+        addBandBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-cursor:hand;-fx-font-size:11px;");
         addBandBtn.setOnAction(e -> addRow.accept(new com.kaziflow.services.PayrollTaxConfig.PayeBand(0, 0)));
 
         ScrollPane scroll = new ScrollPane(root);
@@ -560,14 +560,14 @@ public class SettingsView {
         Dialog<ButtonType> d = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(d);
         d.setTitle("Currency Settings");
-        d.getDialogPane().setStyle("-fx-background-color:white;");
+        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
         d.getDialogPane().setPrefWidth(440);
         GridPane f = new GridPane(); f.setHgap(12); f.setVgap(12); f.setPadding(new Insets(20));
 
         Label note = new Label("All amounts are stored in KES internally. Choosing a different display "
             + "currency only changes how amounts are shown throughout the app, using the exchange rate below — "
             + "it never changes stored data or past reports.");
-        note.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;");
+        note.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;");
         note.setWrapText(true);
 
         ComboBox<String> currencyCombo = new ComboBox<>();
@@ -609,13 +609,13 @@ public class SettingsView {
         Dialog<ButtonType> d = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(d);
         d.setTitle("Email Receipts — SMTP Settings");
-        d.getDialogPane().setStyle("-fx-background-color:white;");
+        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
         d.getDialogPane().setPrefWidth(440);
         GridPane f = new GridPane(); f.setHgap(12); f.setVgap(12); f.setPadding(new Insets(20));
 
         Label note = new Label("Works with any SMTP-over-SSL provider on port 465 — e.g. Gmail with an "
             + "app password, SendGrid, or Mailgun. Credentials are stored locally in this installation's database.");
-        note.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;");
+        note.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;");
         note.setWrapText(true);
 
         String host = "", username = "", fromName = "";
@@ -697,7 +697,7 @@ public class SettingsView {
         root.setPadding(new Insets(20));
 
         Label note = new Label("Changes here take effect after restarting the app on this computer.");
-        note.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;-fx-font-style:italic;");
+        note.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;-fx-font-style:italic;");
 
         ToggleGroup group = new ToggleGroup();
         RadioButton standaloneRb = new RadioButton("Standalone (default) — this computer only, no network sharing");
@@ -723,7 +723,7 @@ public class SettingsView {
 
         // Server mode fields
         Label serverNote = new Label("Other computers will connect to this PC's IP address on the port below.");
-        serverNote.setWrapText(true); serverNote.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;");
+        serverNote.setWrapText(true); serverNote.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;");
         TextField serverPortF = new TextField(String.valueOf(net.getPort() > 0 ? net.getPort() : 8765));
         HBox serverBox = new HBox(10, new Label("Port:"), serverPortF);
         serverBox.setAlignment(Pos.CENTER_LEFT);
@@ -759,7 +759,7 @@ public class SettingsView {
         });
         Label codeNote = new Label("Connection code. Type or copy it on each computer you trust: a connected computer can read and change "
                 + "your business data. Do not show it to customers or send it to strangers.");
-        codeNote.setWrapText(true); codeNote.setStyle("-fx-text-fill:#d97706;-fx-font-size:11px;");
+        codeNote.setWrapText(true); codeNote.setStyle("-fx-text-fill:#9a5b00;-fx-font-size:11px;");
         VBox serverFields = new VBox(6, serverNote, serverBox, addressNote, codeNote, codeArea, newCode);
         serverFields.setPadding(new Insets(0, 0, 0, 28));
 
@@ -770,7 +770,7 @@ public class SettingsView {
         TextField codeF = new TextField(net.getJoinCode());
         codeF.setPromptText("Connection code shown on the host computer");
         Button testBtn = new Button("Test Connection");
-        testBtn.setStyle("-fx-background-color:white;-fx-border-color:#2563eb;-fx-text-fill:#2563eb;-fx-border-radius:6;-fx-background-radius:6;-fx-cursor:hand;-fx-pref-height:30px;");
+        testBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#1b5fd1;-fx-text-fill:#1b5fd1;-fx-border-radius:6;-fx-background-radius:6;-fx-cursor:hand;-fx-pref-height:30px;");
         Label testResult = new Label();
         testBtn.setOnAction(e -> {
             try {
@@ -779,10 +779,10 @@ public class SettingsView {
                 boolean ok = test.ping();
                 test.close();
                 testResult.setText(ok ? "✓ Connected successfully" : "✗ Could not reach server");
-                testResult.setStyle(ok ? "-fx-text-fill:#16a34a;-fx-font-size:12px;" : "-fx-text-fill:#dc2626;-fx-font-size:12px;");
+                testResult.setStyle(ok ? "-fx-text-fill:#0b7a53;-fx-font-size:12px;" : "-fx-text-fill:#c42b3c;-fx-font-size:12px;");
             } catch (Exception ex) {
                 testResult.setText("✗ " + ex.getMessage());
-                testResult.setStyle("-fx-text-fill:#dc2626;-fx-font-size:12px;");
+                testResult.setStyle("-fx-text-fill:#c42b3c;-fx-font-size:12px;");
             }
         });
         GridPane clientGrid = new GridPane(); clientGrid.setHgap(10); clientGrid.setVgap(8);
@@ -797,7 +797,7 @@ public class SettingsView {
             + "network share, and the database can be corrupted. Anyone who can open the share can read the file. "
             + "Use Server / Client mode instead.");
         sharedWarning.setWrapText(true);
-        sharedWarning.setStyle("-fx-text-fill:#d97706;-fx-font-size:11px;");
+        sharedWarning.setStyle("-fx-text-fill:#9a5b00;-fx-font-size:11px;");
         TextField sharedPathF = new TextField(net.getSharedDbPath());
         sharedPathF.setPromptText("e.g. //FILESERVER/kaziflow/kaziflow.db or Z:\\kaziflow\\kaziflow.db");
         VBox sharedFields = new VBox(6, sharedWarning, sharedPathF);
@@ -865,7 +865,7 @@ public class SettingsView {
             + "business spans more than one industry type — pick the closest Industry Profile first, "
             + "then use this screen to add whatever else you need.");
         note.setWrapText(true);
-        note.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;");
+        note.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;");
 
         // Dashboard, Settings, and Help are never offered as toggleable — turning them off would
         // strand the user with no way to navigate back into Settings to turn them on again.
@@ -960,26 +960,26 @@ public class SettingsView {
                 Label l = new Label("You do not have permission to manage approval rules."); l.setId("apr-noperm"); list.getChildren().add(l); return;
             }
             java.util.List<com.kaziflow.services.Approvals.Rule> rules = com.kaziflow.services.Approvals.rules();
-            if (rules.isEmpty()) { Label l = new Label("No rules yet: nothing needs approval. Add one below."); l.setId("apr-none"); l.setStyle("-fx-text-fill:#94a3b8;"); list.getChildren().add(l); }
+            if (rules.isEmpty()) { Label l = new Label("No rules yet: nothing needs approval. Add one below."); l.setId("apr-none"); l.setStyle("-fx-text-fill:#5b6f8f;"); list.getChildren().add(l); }
             for (com.kaziflow.services.Approvals.Rule r : rules) {
                 String who = com.kaziflow.services.SpecialPermissions.list().stream().filter(x -> x.key().equals(r.approverAction())).map(com.kaziflow.services.SpecialPermissions.Definition::label).findFirst().orElse(r.approverAction());
                 Label t = new Label(r.name() + " — " + r.subject().label + " from " + com.kaziflow.services.Approvals.money(r.minAmount()));
                 t.setStyle("-fx-font-weight:bold;");
                 Label m = new Label("approved by: " + who + (r.allowSelfApproval() ? "  ·  the requester may approve" : "") + (r.active() ? "" : "  ·  SWITCHED OFF"));
-                m.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;");
+                m.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;");
                 VBox text = new VBox(2, t, m); HBox.setHgrow(text, Priority.ALWAYS);
                 Button edit = new Button("Edit"); edit.setId("apr-edit-" + r.id());
                 edit.setOnAction(e -> { editing[0] = r.id(); formTitle.setText("Edit rule"); name.setText(r.name()); min.setText(trimAmount(r.minAmount()));
                     subject.getSelectionModel().select(r.subject()); self.setSelected(r.allowSelfApproval()); active.setSelected(r.active());
                     approver.getItems().stream().filter(x -> x.key().equals(r.approverAction())).findFirst().ifPresent(x -> approver.getSelectionModel().select(x)); });
-                Button del = new Button("Delete"); del.setId("apr-delete-" + r.id()); del.setStyle("-fx-text-fill:#dc2626;");
+                Button del = new Button("Delete"); del.setId("apr-delete-" + r.id()); del.setStyle("-fx-text-fill:#c42b3c;");
                 del.setOnAction(e -> {
                     if (!confirmRuleDelete.apply("Delete the rule \"" + r.name() + "\"? Actions it covered will no longer need approval.")) return;
                     String msg = com.kaziflow.services.Approvals.deleteRule(r.id());
                     if (msg != null) { err.setText(msg); err.setManaged(true); err.setVisible(true); } else { err.setManaged(false); err.setVisible(false); reload[0].run(); }
                 });
                 HBox row = new HBox(8, text, edit, del); row.setAlignment(Pos.CENTER_LEFT); row.setId("apr-rule-" + r.id());
-                row.setStyle("-fx-background-color:#f8fafc;-fx-background-radius:8;-fx-padding:8 10;");
+                row.setStyle("-fx-background-color:#f0f8ff;-fx-background-radius:8;-fx-padding:8 10;");
                 list.getChildren().add(row);
             }
         };
@@ -1016,7 +1016,7 @@ public class SettingsView {
         ext.setId("att-allowed");
         Label err = new Label(); err.setId("att-error"); err.setStyle("-fx-text-fill:#b91c1c;"); err.setWrapText(true); err.setManaged(false); err.setVisible(false);
         Label never = new Label("Never accepted, whatever is listed: " + String.join(", ", com.kaziflow.services.Attachments.alwaysRefused()) + " (they can run code).");
-        never.setWrapText(true); never.setStyle("-fx-text-fill:#64748b; -fx-font-size:11px;");
+        never.setWrapText(true); never.setStyle("-fx-text-fill:#4a5d7c; -fx-font-size:11px;");
         VBox box = new VBox(8, new Label("Largest file (MB, up to 50)"), mb, new Label("Accepted file types (extensions, separated by commas)"), ext, never, err);
         box.setPrefWidth(460);
         d.getDialogPane().setContent(box);
@@ -1133,7 +1133,7 @@ public class SettingsView {
         Dialog<ButtonType> d = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(d);
         d.setTitle("Audit Trail — Recent Activity");
-        d.getDialogPane().setStyle("-fx-background-color:white;");
+        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
         d.getDialogPane().setPrefWidth(700); d.getDialogPane().setPrefHeight(500);
         javafx.scene.layout.VBox layout = new javafx.scene.layout.VBox(0);
 
@@ -1141,13 +1141,13 @@ public class SettingsView {
         javafx.scene.control.TextField searchF = new javafx.scene.control.TextField();
         searchF.setPromptText("Filter by user, action, or module...");
         searchF.setPrefWidth(300);
-        searchF.setStyle("-fx-pref-height:34px;-fx-border-color:#e2e8f0;-fx-border-radius:6;-fx-background-radius:6;");
+        searchF.setStyle("-fx-pref-height:34px;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;");
         Label totalLbl = new Label();
-        totalLbl.setStyle("-fx-text-fill:#64748b;-fx-font-size:12px;");
+        totalLbl.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:12px;");
         Region auditSpacer = new Region();
         HBox.setHgrow(auditSpacer, Priority.ALWAYS);
         Button verifyBtn = new Button("🔗 Verify Chain Integrity");
-        verifyBtn.setStyle("-fx-background-color:white;-fx-border-color:#16a34a;-fx-text-fill:#16a34a;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:12px;-fx-cursor:hand;-fx-pref-height:32px;");
+        verifyBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#0b7a53;-fx-text-fill:#0b7a53;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:12px;-fx-cursor:hand;-fx-pref-height:32px;");
         verifyBtn.setOnAction(e -> {
             com.kaziflow.utils.AsyncTask.run(
                 () -> com.kaziflow.services.AuditLog.verifyChainIntegrity(),
@@ -1170,7 +1170,7 @@ public class SettingsView {
         bar.getChildren().addAll(searchF, totalLbl, auditSpacer, verifyBtn);
 
         javafx.scene.control.TableView<String[]> tv = new javafx.scene.control.TableView<>();
-        tv.setStyle("-fx-background-color:white;");
+        tv.setStyle("-fx-background-color:#fbfdff;");
         tv.setColumnResizePolicy(javafx.scene.control.TableView.CONSTRAINED_RESIZE_POLICY);
         String[] hdrs = {"User","Action","Description","Module","Timestamp"};
         for (int i = 0; i < hdrs.length; i++) {
@@ -1212,7 +1212,7 @@ public class SettingsView {
         Dialog<ButtonType> d = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(d);
         d.setTitle("Language / Lugha");
-        d.getDialogPane().setStyle("-fx-background-color:white;");
+        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
         d.getDialogPane().setPrefWidth(380);
 
         javafx.scene.layout.VBox content = new javafx.scene.layout.VBox(16);
@@ -1221,7 +1221,7 @@ public class SettingsView {
         Label info = new Label("Select your preferred interface language:\n" +
                                "Chagua lugha unayopenda:");
         info.setWrapText(true);
-        info.setStyle("-fx-text-fill:#475569;-fx-font-size:13px;");
+        info.setStyle("-fx-text-fill:#35496a;-fx-font-size:13px;");
 
         javafx.scene.control.ToggleGroup tg = new javafx.scene.control.ToggleGroup();
         javafx.scene.layout.VBox options = new javafx.scene.layout.VBox(10);
@@ -1231,7 +1231,7 @@ public class SettingsView {
             rb.setUserData(entry.getKey());
             rb.setToggleGroup(tg);
             rb.setSelected(entry.getKey().equals(i18n.getLocale()));
-            rb.setStyle("-fx-font-size:14px;-fx-text-fill:#1e293b;");
+            rb.setStyle("-fx-font-size:14px;-fx-text-fill:#102a4c;");
             options.getChildren().add(rb);
         }
         // Same footgun as the Network dialog above and ProfileSelector (v11.13) — never allow
@@ -1262,7 +1262,7 @@ public class SettingsView {
         Dialog<ButtonType> d = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(d);
         d.setTitle("License — "+com.kaziflow.brand.Brand.productFullName());
-        d.getDialogPane().setStyle("-fx-background-color:white;");
+        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
         d.getDialogPane().setPrefWidth(560);
         d.getDialogPane().setPrefHeight(620);
 
@@ -1284,7 +1284,7 @@ public class SettingsView {
         Dialog<ButtonType> d = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(d);
         d.setTitle("Database Encryption — AES-256-GCM");
-        d.getDialogPane().setStyle("-fx-background-color:white;");
+        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
         d.getDialogPane().setPrefWidth(460);
 
         javafx.scene.layout.VBox content = new javafx.scene.layout.VBox(14);
@@ -1293,7 +1293,7 @@ public class SettingsView {
         Label statusLbl = new Label(enabled
             ? "Status: Enabled (AES-256-GCM) ✓"
             : "Status: Not enabled — database is stored unencrypted.");
-        statusLbl.setStyle("-fx-font-weight:bold;-fx-text-fill:" + (enabled ? "#16a34a" : "#dc2626") + ";-fx-font-size:13px;");
+        statusLbl.setStyle("-fx-font-weight:bold;-fx-text-fill:" + (enabled ? "#0b7a53" : "#c42b3c") + ";-fx-font-size:13px;");
 
         Label info = new Label(enabled
             ? "To change your passphrase, enter your current passphrase and a new one below."
@@ -1301,11 +1301,11 @@ public class SettingsView {
               "You will be prompted for this passphrase every time "+com.kaziflow.brand.Brand.productName()+" starts.\n\n" +
               "⚠ If you forget your passphrase, data cannot be recovered. Store it securely.");
         info.setWrapText(true);
-        info.setStyle("-fx-text-fill:#475569;-fx-font-size:12px;");
+        info.setStyle("-fx-text-fill:#35496a;-fx-font-size:12px;");
 
         javafx.scene.control.PasswordField passF  = new javafx.scene.control.PasswordField();
         passF.setPromptText(enabled ? "Current passphrase" : "New passphrase");
-        passF.setStyle("-fx-pref-height:34px;-fx-border-color:#e2e8f0;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;");
+        passF.setStyle("-fx-pref-height:34px;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;");
 
         javafx.scene.control.PasswordField confirmF = new javafx.scene.control.PasswordField();
         confirmF.setPromptText(enabled ? "New passphrase" : "Confirm passphrase");
@@ -1353,7 +1353,7 @@ public class SettingsView {
         Dialog<ButtonType> dialog = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("M-Pesa Integration Configuration"); dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color:white;"); dialog.getDialogPane().setPrefWidth(460);
+        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;"); dialog.getDialogPane().setPrefWidth(460);
 
         GridPane form = new GridPane(); form.setHgap(12); form.setVgap(12); form.setPadding(new Insets(20));
         TextField keyField     = field("Consumer Key",    settings.getOrDefault("mpesa_consumer_key",""));
@@ -1363,11 +1363,11 @@ public class SettingsView {
         PasswordField passkeyField = secret("Passkey (leave blank for sandbox)", settings.getOrDefault("mpesa_passkey",""));
         ToggleButton sandboxToggle = new ToggleButton(!"false".equals(settings.getOrDefault("mpesa_sandbox","true"))?"Sandbox Mode":"Production Mode");
         sandboxToggle.setSelected(!"false".equals(settings.getOrDefault("mpesa_sandbox","true")));
-        sandboxToggle.setStyle("-fx-background-color:#fef3c7;-fx-text-fill:#d97706;-fx-background-radius:6;-fx-border-color:transparent;");
+        sandboxToggle.setStyle("-fx-background-color:#fef3c7;-fx-text-fill:#9a5b00;-fx-background-radius:6;-fx-border-color:transparent;");
         sandboxToggle.setOnAction(e -> {
             boolean sb = sandboxToggle.isSelected();
             sandboxToggle.setText(sb?"Sandbox Mode":"Production Mode");
-            sandboxToggle.setStyle(sb?"-fx-background-color:#fef3c7;-fx-text-fill:#d97706;-fx-background-radius:6;-fx-border-color:transparent;":"-fx-background-color:#dcfce7;-fx-text-fill:#16a34a;-fx-background-radius:6;-fx-border-color:transparent;");
+            sandboxToggle.setStyle(sb?"-fx-background-color:#fef3c7;-fx-text-fill:#9a5b00;-fx-background-radius:6;-fx-border-color:transparent;":"-fx-background-color:#dcfce7;-fx-text-fill:#0b7a53;-fx-background-radius:6;-fx-border-color:transparent;");
         });
 
         form.addRow(0, lbl("Consumer Key"),    keyField,     lbl("Consumer Secret"), com.kaziflow.utils.PasswordFieldUtils.withToggle(secretField));
@@ -1376,7 +1376,7 @@ public class SettingsView {
 
         VBox info = new VBox(4);
         Label hint = new Label("ℹ Get your credentials from Safaricom Developer Portal (developer.safaricom.co.ke)");
-        hint.setStyle("-fx-text-fill:#2563eb;-fx-font-size:11px;-fx-wrap-text:true;"); hint.setWrapText(true);
+        hint.setStyle("-fx-text-fill:#1b5fd1;-fx-font-size:11px;-fx-wrap-text:true;"); hint.setWrapText(true);
         info.getChildren().add(hint);
         form.add(info, 0, 3, 4, 1);
 
@@ -1401,7 +1401,7 @@ public class SettingsView {
         Dialog<ButtonType> dialog = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("SMS Integration — Africa's Talking"); dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color:white;"); dialog.getDialogPane().setPrefWidth(460);
+        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;"); dialog.getDialogPane().setPrefWidth(460);
 
         GridPane form = new GridPane(); form.setHgap(12); form.setVgap(12); form.setPadding(new Insets(20));
         TextField usernameField = field("Username (e.g. your app username)", settings.getOrDefault("at_username",""));
@@ -1409,11 +1409,11 @@ public class SettingsView {
         TextField senderField   = field("Sender ID / Shortcode (optional)", settings.getOrDefault("at_sender_id",""));
         ToggleButton sandboxToggle = new ToggleButton(!"false".equals(settings.getOrDefault("at_sandbox","true"))?"Sandbox Mode":"Production Mode");
         sandboxToggle.setSelected(!"false".equals(settings.getOrDefault("at_sandbox","true")));
-        sandboxToggle.setStyle("-fx-background-color:#fef3c7;-fx-text-fill:#d97706;-fx-background-radius:6;-fx-border-color:transparent;");
+        sandboxToggle.setStyle("-fx-background-color:#fef3c7;-fx-text-fill:#9a5b00;-fx-background-radius:6;-fx-border-color:transparent;");
         sandboxToggle.setOnAction(e -> {
             boolean sb = sandboxToggle.isSelected();
             sandboxToggle.setText(sb?"Sandbox Mode":"Production Mode");
-            sandboxToggle.setStyle(sb?"-fx-background-color:#fef3c7;-fx-text-fill:#d97706;-fx-background-radius:6;-fx-border-color:transparent;":"-fx-background-color:#dcfce7;-fx-text-fill:#16a34a;-fx-background-radius:6;-fx-border-color:transparent;");
+            sandboxToggle.setStyle(sb?"-fx-background-color:#fef3c7;-fx-text-fill:#9a5b00;-fx-background-radius:6;-fx-border-color:transparent;":"-fx-background-color:#dcfce7;-fx-text-fill:#0b7a53;-fx-background-radius:6;-fx-border-color:transparent;");
             usernameField.setDisable(sb);
             if (sb) usernameField.setText("sandbox");
         });
@@ -1426,15 +1426,15 @@ public class SettingsView {
         Label hint = new Label("ℹ Get your credentials from africastalking.com — sandbox username is always \"sandbox\" " +
             "and works without registering a Sender ID. SMS is used as a fallback for receipts and reminders when " +
             "a customer's number isn't on WhatsApp.");
-        hint.setStyle("-fx-text-fill:#2563eb;-fx-font-size:11px;"); hint.setWrapText(true);
+        hint.setStyle("-fx-text-fill:#1b5fd1;-fx-font-size:11px;"); hint.setWrapText(true);
         info.getChildren().add(hint);
         form.add(info, 0, 2, 4, 1);
 
         Button testBtn = new Button("Send Test SMS");
-        testBtn.setStyle("-fx-background-color:#f1f5f9;-fx-text-fill:#475569;-fx-background-radius:6;-fx-pref-height:32px;-fx-padding:0 12;-fx-cursor:hand;-fx-font-size:12px;");
+        testBtn.setStyle("-fx-background-color:#e4f0fc;-fx-text-fill:#35496a;-fx-background-radius:6;-fx-pref-height:32px;-fx-padding:0 12;-fx-cursor:hand;-fx-font-size:12px;");
         TextField testPhoneField = field("Test phone (07xx...)", "");
         testPhoneField.setPrefWidth(160);
-        Label testResult = new Label(""); testResult.setStyle("-fx-font-size:11px;-fx-text-fill:#64748b;");
+        Label testResult = new Label(""); testResult.setStyle("-fx-font-size:11px;-fx-text-fill:#4a5d7c;");
         testBtn.setOnAction(e -> {
             // Save current values first so the service picks them up
             saveSetting("at_username", usernameField.getText().trim());
@@ -1474,18 +1474,18 @@ public class SettingsView {
     private HBox buildSystemStatus() {
         HBox bar = new HBox(20);
         bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 16 24;");
+        bar.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 16 24;");
 
         Label version = new Label("● System Version: v" + com.kaziflow.brand.Brand.version());
-        version.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+        version.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
 
         Label serverStatus = new Label("● Server Status: Operational");
-        serverStatus.setStyle("-fx-text-fill: #16a34a; -fx-font-size: 12px; -fx-font-weight: bold;");
+        serverStatus.setStyle("-fx-text-fill: #0b7a53; -fx-font-size: 12px; -fx-font-weight: bold;");
 
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
 
         Label dbUsage = new Label("Database Usage:  4.5GB / 10GB");
-        dbUsage.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+        dbUsage.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
 
         ProgressBar dbProgress = new ProgressBar(0.45);
         dbProgress.setPrefWidth(100);
@@ -1500,7 +1500,7 @@ public class SettingsView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Edit Business Details");
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color: white;");
+        dialog.getDialogPane().setStyle("-fx-background-color: #fbfdff;");
         dialog.getDialogPane().setPrefWidth(440);
 
         GridPane form = new GridPane();
@@ -1542,7 +1542,7 @@ public class SettingsView {
     /** Same look as {@link #field}, but masked — for API keys, secrets and passkeys. Wrap with PasswordFieldUtils.withToggle. */
     private PasswordField secret(String prompt, String val) {
         PasswordField pf = new PasswordField(); pf.setText(val); pf.setPromptText(prompt); pf.setPrefWidth(280);
-        pf.setStyle("-fx-pref-height: 34px; -fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
+        pf.setStyle("-fx-pref-height: 34px; -fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
         return pf;
     }
 
@@ -1582,11 +1582,11 @@ public class SettingsView {
 
     private TextField field(String prompt, String val) {
         TextField tf = new TextField(val); tf.setPromptText(prompt); tf.setPrefWidth(280);
-        tf.setStyle("-fx-pref-height: 34px; -fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
+        tf.setStyle("-fx-pref-height: 34px; -fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
         return tf;
     }
 
     private Label lbl(String text) {
-        Label l = new Label(text); l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;"); return l;
+        Label l = new Label(text); l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #35496a;"); return l;
     }
 }

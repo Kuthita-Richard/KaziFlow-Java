@@ -73,20 +73,20 @@ public class MainLayout {
         ScrollPane scrollPane = new ScrollPane(contentHolder);
         scrollPane.setFitToWidth(true);
         scrollPane.setFitToHeight(true);
-        scrollPane.setStyle("-fx-background-color: #f8fafc; -fx-background: #f8fafc;");
+        scrollPane.setStyle("-fx-background-color: #f0f8ff; -fx-background: #f0f8ff;");
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
         // Top bar with AI toggle button
         HBox topBar = new HBox();
         topBar.setAlignment(Pos.CENTER_RIGHT);
         topBar.setPadding(new Insets(6, 12, 6, 12));
-        topBar.setStyle("-fx-background-color: white; -fx-border-color: transparent transparent " +
-            "#e2e8f0 transparent; -fx-border-width: 0 0 1 0;");
+        topBar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent " +
+            "#d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
         HBox.setHgrow(topBar, Priority.ALWAYS);
 
         aiBtn = new Button("✦  AI Assistant");
         aiBtn.setStyle(
-            "-fx-background-color: linear-gradient(to right, #0d1b2a, #16532b);" +
+            "-fx-background-color: linear-gradient(to right, #0f2744, #16532b);" +
             "-fx-text-fill: #02a870; -fx-font-weight: bold; -fx-font-size: 12px;" +
             "-fx-background-radius: 20; -fx-padding: 6 16; -fx-cursor: hand;" +
             "-fx-border-color: #02a870; -fx-border-radius: 20; -fx-border-width: 1;"
@@ -103,7 +103,7 @@ public class MainLayout {
             } else {
                 root.setRight(null);
                 aiBtn.setStyle(
-                    "-fx-background-color: linear-gradient(to right, #0d1b2a, #16532b);" +
+                    "-fx-background-color: linear-gradient(to right, #0f2744, #16532b);" +
                     "-fx-text-fill: #02a870; -fx-font-weight: bold; -fx-font-size: 12px;" +
                     "-fx-background-radius: 20; -fx-padding: 6 16; -fx-cursor: hand;" +
                     "-fx-border-color: #02a870; -fx-border-radius: 20; -fx-border-width: 1;"
@@ -114,7 +114,7 @@ public class MainLayout {
 
         // Dark mode toggle button
         Button themeBtn = new Button(ThemeManager.getInstance().isDark() ? "☀" : "🌙");
-        themeBtn.setStyle("-fx-background-color:transparent;-fx-text-fill:#94a3b8;" +
+        themeBtn.setStyle("-fx-background-color:transparent;-fx-text-fill:#5b6f8f;" +
             "-fx-cursor:hand;-fx-font-size:18px;-fx-border-color:transparent;" +
             "-fx-padding:0 8;");
         themeBtn.setTooltip(new javafx.scene.control.Tooltip("Toggle dark / light mode"));
@@ -123,7 +123,7 @@ public class MainLayout {
             themeBtn.setText(ThemeManager.getInstance().isDark() ? "☀" : "🌙");
             // Update topBar inline style to match theme
             String bg = ThemeManager.getInstance().isDark() ? "#1e2535" : "white";
-            String border = ThemeManager.getInstance().isDark() ? "#2d3748" : "#e2e8f0";
+            String border = ThemeManager.getInstance().isDark() ? "#2d3748" : "#d3e3f5";
             topBar.setStyle("-fx-background-color:" + bg +
                 ";-fx-border-color:transparent transparent " + border + " transparent;" +
                 "-fx-border-width:0 0 1 0;");
@@ -198,16 +198,16 @@ public class MainLayout {
         VBox sb = new VBox(0);
         sb.getStyleClass().add("sidebar");
         sb.setPrefWidth(200);
-        sb.setStyle("-fx-background-color: #0d1b2a;");
+        sb.setStyle("-fx-background-color: #0f2744;");
 
         // ── Brand ──
         HBox brand = new HBox(10);
         brand.setAlignment(Pos.CENTER_LEFT);
         brand.setPadding(new Insets(18, 16, 18, 16));
-        brand.setStyle("-fx-background-color: #0d1b2a;");
+        brand.setStyle("-fx-background-color: #0f2744;");
 
         StackPane logoBox = new StackPane();
-        logoBox.setStyle("-fx-background-color: #1e2d3d; -fx-background-radius: 8; -fx-padding: 7;");
+        logoBox.setStyle("-fx-background-color: #17365c; -fx-background-radius: 8; -fx-padding: 7;");
         javafx.scene.image.ImageView markImg = com.kaziflow.brand.BrandAssets.mark(true, 30);
         if (markImg != null) {
             logoBox.setStyle("-fx-padding: 0;");
@@ -226,7 +226,7 @@ public class MainLayout {
         // Divider
         Region brandDivider = new Region();
         brandDivider.setPrefHeight(1);
-        brandDivider.setStyle("-fx-background-color: #1e2d3d;");
+        brandDivider.setStyle("-fx-background-color: #17365c;");
 
         // ── Dynamic Nav from ModuleRegistry ──
         com.kaziflow.modules.ModuleRegistry reg = com.kaziflow.modules.ModuleRegistry.getInstance();
@@ -256,17 +256,17 @@ public class MainLayout {
     }
 
     private static final String STYLE_INACTIVE =
-        "-fx-background-color: transparent; -fx-text-fill: #94a3b8; -fx-font-size: 13px;" +
+        "-fx-background-color: transparent; -fx-text-fill: #5b6f8f; -fx-font-size: 13px;" +
         "-fx-alignment: center-left; -fx-padding: 0 16; -fx-pref-height: 42px;" +
         "-fx-cursor: hand; -fx-border-color: transparent; -fx-background-radius: 6;";
 
     private static final String STYLE_HOVER =
-        "-fx-background-color: #1e2d3d; -fx-text-fill: white; -fx-font-size: 13px;" +
+        "-fx-background-color: #17365c; -fx-text-fill: white; -fx-font-size: 13px;" +
         "-fx-alignment: center-left; -fx-padding: 0 16; -fx-pref-height: 42px;" +
         "-fx-cursor: hand; -fx-border-color: transparent; -fx-background-radius: 6;";
 
     private static final String STYLE_ACTIVE =
-        "-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold;" +
+        "-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold;" +
         "-fx-alignment: center-left; -fx-padding: 0 16; -fx-pref-height: 42px;" +
         "-fx-cursor: hand; -fx-border-color: transparent; -fx-background-radius: 6;";
 
@@ -292,7 +292,7 @@ public class MainLayout {
         HBox footer = new HBox(10);
         footer.setAlignment(Pos.CENTER_LEFT);
         footer.setPadding(new Insets(12, 16, 16, 16));
-        footer.setStyle("-fx-background-color: #0d1b2a; -fx-border-color: #1e2d3d transparent transparent transparent; -fx-border-width: 1 0 0 0;");
+        footer.setStyle("-fx-background-color: #0f2744; -fx-border-color: #17365c transparent transparent transparent; -fx-border-width: 1 0 0 0;");
 
         String userName = "Admin User";
         String userRole = "Administrator";
@@ -308,7 +308,7 @@ public class MainLayout {
         // Avatar circle
         StackPane avatar = new StackPane();
         Circle circle = new Circle(16);
-        circle.setFill(Color.web("#2563eb"));
+        circle.setFill(Color.web("#1b5fd1"));
         String initial = userName.isEmpty() ? "A" : String.valueOf(userName.charAt(0)).toUpperCase();
         Label initLabel = new Label(initial);
         initLabel.setStyle("-fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold;");
@@ -318,7 +318,7 @@ public class MainLayout {
         Label nameLabel = new Label(userName);
         nameLabel.setStyle("-fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold;");
         Label roleLabel = new Label(userRole);
-        roleLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+        roleLabel.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
         userInfo.getChildren().addAll(nameLabel, roleLabel);
 
         Region spacer = new Region();
@@ -326,7 +326,7 @@ public class MainLayout {
 
         // Logout button
         Button logoutBtn = new Button("↩");
-        logoutBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #94a3b8; -fx-cursor: hand; -fx-font-size: 16px; -fx-border-color: transparent; -fx-padding: 0;");
+        logoutBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #5b6f8f; -fx-cursor: hand; -fx-font-size: 16px; -fx-border-color: transparent; -fx-padding: 0;");
         logoutBtn.setOnAction(e -> {
             var user = SessionManager.getInstance().getCurrentUser();
             if (user != null) com.kaziflow.services.AuditLog.logLogout(user.getEmail());

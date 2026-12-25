@@ -80,7 +80,7 @@ public class DateRangePicker extends VBox {
         dates.setAlignment(Pos.CENTER_LEFT);
         caption.setWrapText(true);
         caption.setPadding(new Insets(2, 0, 0, 0));
-        caption.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
+        caption.setStyle("-fx-font-size: 12px; -fx-text-fill: #4a5d7c;");
         getChildren().addAll(preset, dates, caption);
         preset.valueProperty().addListener((o, a, b) -> refresh());
         from.valueProperty().addListener((o, a, b) -> { if (!updating) refresh(); });
@@ -91,7 +91,7 @@ public class DateRangePicker extends VBox {
 
     private static VBox labelled(String text, DatePicker p) {
         Label l = new Label(text);
-        l.setStyle("-fx-font-size: 11px; -fx-text-fill: #94a3b8;");
+        l.setStyle("-fx-font-size: 11px; -fx-text-fill: #5b6f8f;");
         p.setPrefWidth(150);
         return new VBox(2, l, p);
     }
@@ -118,13 +118,13 @@ public class DateRangePicker extends VBox {
         range.set(r);
         long d = r.days();
         caption.setText(r.label() + (d > 0 ? "  (" + d + (d == 1 ? " day)" : " days)") : ""));
-        caption.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
+        caption.setStyle("-fx-font-size: 12px; -fx-text-fill: #4a5d7c;");
     }
 
     private void invalid(String why) {
         range.set(null);
         caption.setText(why);
-        caption.setStyle("-fx-font-size: 12px; -fx-text-fill: #dc2626;");
+        caption.setStyle("-fx-font-size: 12px; -fx-text-fill: #c42b3c;");
     }
 
     /** The resolved period, or null while the choice is invalid. */

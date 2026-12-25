@@ -29,10 +29,10 @@ public class DeliveryView {
 
     private void build() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color:#f8fafc;");
+        root.setStyle("-fx-background-color:#f0f8ff;");
 
         Label header = new Label("Delivery Management");
-        header.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#1e293b;-fx-padding:20 20 0 20;");
+        header.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#102a4c;-fx-padding:20 20 0 20;");
 
         TabPane tabs = new TabPane();
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
@@ -54,11 +54,11 @@ public class DeliveryView {
         HBox toolbar = new HBox(10);
         toolbar.setAlignment(Pos.CENTER_LEFT);
         Button assignBtn = new Button("🏍 Assign Rider");
-        assignBtn.setStyle("-fx-background-color:white;-fx-border-color:#d97706;-fx-text-fill:#d97706;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        assignBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#9a5b00;-fx-text-fill:#9a5b00;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         Button deliveredBtn = new Button("✓ Mark Delivered");
-        deliveredBtn.setStyle("-fx-background-color:white;-fx-border-color:#16a34a;-fx-text-fill:#16a34a;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        deliveredBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#0b7a53;-fx-text-fill:#0b7a53;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         Button cancelBtn = new Button("✕ Cancel");
-        cancelBtn.setStyle("-fx-background-color:white;-fx-border-color:#dc2626;-fx-text-fill:#dc2626;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        cancelBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#c42b3c;-fx-text-fill:#c42b3c;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         toolbar.getChildren().addAll(assignBtn, deliveredBtn, cancelBtn);
 
         TableView<String[]> table = new TableView<>();
@@ -127,14 +127,14 @@ public class DeliveryView {
         Label note = new Label("Named locations give a fixed, known price that always overrides the per-km calculation "
             + "for that destination — like a courier's zone pricing for frequent routes. Leave the override blank to fall back to the standard per-km rate.");
         note.setWrapText(true);
-        note.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;");
+        note.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;");
 
         HBox toolbar = new HBox(10);
         toolbar.setAlignment(Pos.CENTER_LEFT);
         Button addBtn = new Button("+ Add Named Location");
-        addBtn.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        addBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         Button deleteBtn = new Button("Delete Selected");
-        deleteBtn.setStyle("-fx-background-color:white;-fx-border-color:#dc2626;-fx-text-fill:#dc2626;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        deleteBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#c42b3c;-fx-text-fill:#c42b3c;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         toolbar.getChildren().addAll(addBtn, deleteBtn);
 
         TableView<String[]> table = new TableView<>();
@@ -191,12 +191,12 @@ public class DeliveryView {
         Label note = new Label("Sets the business-wide default delivery rate. Named locations with an override price "
             + "always win over this calculation.");
         note.setWrapText(true);
-        note.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;");
+        note.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;");
 
         TextField perKmF = new TextField(String.valueOf(dao.getRatePerKm()));
         TextField perKgF = new TextField(String.valueOf(dao.getRatePerKg()));
         Button saveBtn = new Button("Save Rates");
-        saveBtn.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:36px;-fx-padding:0 16;-fx-cursor:hand;");
+        saveBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:36px;-fx-padding:0 16;-fx-cursor:hand;");
         saveBtn.setOnAction(e -> {
             try {
                 double perKm = Double.parseDouble(perKmF.getText());

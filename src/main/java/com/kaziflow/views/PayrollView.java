@@ -29,7 +29,7 @@ public class PayrollView {
 
     private void buildUI() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color:#f8fafc;");
+        root.setStyle("-fx-background-color:#f0f8ff;");
         root.setTop(buildHeader());
         root.setCenter(buildContent());
     }
@@ -40,14 +40,14 @@ public class PayrollView {
         HBox header = new HBox(12);
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(16, 24, 16, 24));
-        header.setStyle("-fx-background-color:white;-fx-border-color:transparent transparent " +
-            "#e2e8f0 transparent;-fx-border-width:0 0 1 0;");
+        header.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent " +
+            "#d3e3f5 transparent;-fx-border-width:0 0 1 0;");
 
         VBox titleBlock = new VBox(2);
         Label title = new Label("💵  Payroll");
-        title.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#1e293b;");
+        title.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
         Label sub = new Label("Kenya statutory deductions — PAYE · NSSF · SHIF · Housing Levy · NITA");
-        sub.setStyle("-fx-font-size:12px;-fx-text-fill:#64748b;");
+        sub.setStyle("-fx-font-size:12px;-fx-text-fill:#4a5d7c;");
         titleBlock.getChildren().addAll(title, sub);
 
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
@@ -66,7 +66,7 @@ public class PayrollView {
         yearBox.setPrefWidth(90);
 
         Button runBtn = new Button("▶ Run Payroll");
-        runBtn.setStyle("-fx-background-color:#16a34a;-fx-text-fill:white;-fx-font-weight:bold;" +
+        runBtn.setStyle("-fx-background-color:#0b7a53;-fx-text-fill:white;-fx-font-weight:bold;" +
             "-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;");
         runBtn.setOnAction(e -> {
             int month = monthBox.getSelectionModel().getSelectedIndex() + 1;
@@ -87,7 +87,7 @@ public class PayrollView {
         // Payroll runs table
         TableView<String[]> tv = new TableView<>(runData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:white;");
+        tv.setStyle("-fx-background-color:#fbfdff;");
         VBox.setVgrow(tv, Priority.ALWAYS);
 
         TableColumn<String[], String> runCol   = col("Run #",       1, 100);
@@ -109,9 +109,9 @@ public class PayrollView {
                 if (empty || v == null) { setGraphic(null); return; }
                 Label badge = new Label(v.toUpperCase());
                 String color = switch (v) {
-                    case "paid"     -> "-fx-background-color:#dcfce7;-fx-text-fill:#16a34a;";
-                    case "approved" -> "-fx-background-color:#dbeafe;-fx-text-fill:#2563eb;";
-                    default         -> "-fx-background-color:#fef3c7;-fx-text-fill:#d97706;";
+                    case "paid"     -> "-fx-background-color:#dcfce7;-fx-text-fill:#0b7a53;";
+                    case "approved" -> "-fx-background-color:#dbeafe;-fx-text-fill:#1b5fd1;";
+                    default         -> "-fx-background-color:#fef3c7;-fx-text-fill:#9a5b00;";
                 };
                 badge.setStyle(color + "-fx-font-size:10px;-fx-font-weight:bold;" +
                     "-fx-background-radius:20;-fx-padding:3 10;");
@@ -125,9 +125,9 @@ public class PayrollView {
         TableColumn<String[], Void> actCol = new TableColumn<>("");
         actCol.setPrefWidth(260);
         actCol.setCellFactory(c -> new TableCell<>() {
-            private final Button viewBtn    = btn("👁 Payslips",  "#2563eb");
-            private final Button approveBtn = btn("✔ Approve",    "#16a34a");
-            private final Button paidBtn    = btn("💰 Mark Paid", "#7c3aed");
+            private final Button viewBtn    = btn("👁 Payslips",  "#1b5fd1");
+            private final Button approveBtn = btn("✔ Approve",    "#0b7a53");
+            private final Button paidBtn    = btn("💰 Mark Paid", "#6a45cf");
             private final HBox box = new HBox(6, viewBtn, approveBtn, paidBtn);
 
             {
@@ -196,7 +196,7 @@ public class PayrollView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Payslips — " + runNum + " (" + period + ")");
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color:white;");
+        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
         dialog.getDialogPane().setPrefWidth(860);
         dialog.getDialogPane().setPrefHeight(640);
 
@@ -206,8 +206,8 @@ public class PayrollView {
         if (run != null) {
             HBox summary = new HBox(40);
             summary.setPadding(new Insets(14, 24, 14, 24));
-            summary.setStyle("-fx-background-color:#f8fafc;-fx-border-color:transparent transparent " +
-                "#e2e8f0 transparent;-fx-border-width:0 0 1 0;");
+            summary.setStyle("-fx-background-color:#f0f8ff;-fx-border-color:transparent transparent " +
+                "#d3e3f5 transparent;-fx-border-width:0 0 1 0;");
             summary.getChildren().addAll(
                 summaryItem("Employees",  run[3]),
                 summaryItem("Total Gross","KES " + KESFormatter.format(Double.parseDouble(run[4]))),
@@ -224,7 +224,7 @@ public class PayrollView {
         TableView<String[]> tv = new TableView<>(
             FXCollections.observableArrayList(entries));
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:white;");
+        tv.setStyle("-fx-background-color:#fbfdff;");
         VBox.setVgrow(tv, Priority.ALWAYS);
 
         String[] headers = {"#", "Name", "Dept", "Gross", "NSSF", "SHIF", "PAYE", "NITA", "Housing Levy", "Deductions", "Net Pay"};
@@ -243,7 +243,7 @@ public class PayrollView {
         TableColumn<String[], Void> printCol = new TableColumn<>("");
         printCol.setPrefWidth(90);
         printCol.setCellFactory(c -> new TableCell<>() {
-            private final Button pb = btn("🖨 Payslip", "#475569");
+            private final Button pb = btn("🖨 Payslip", "#35496a");
             { pb.setOnAction(e -> printPayslip(
                 getTableView().getItems().get(getIndex()), runNum, period)); }
             @Override protected void updateItem(Void v, boolean empty) {
@@ -266,9 +266,9 @@ public class PayrollView {
     private VBox summaryItem(String label, String value) {
         VBox item = new VBox(2);
         Label lbl = new Label(label);
-        lbl.setStyle("-fx-font-size:11px;-fx-text-fill:#94a3b8;-fx-font-weight:bold;");
+        lbl.setStyle("-fx-font-size:11px;-fx-text-fill:#5b6f8f;-fx-font-weight:bold;");
         Label val = new Label(value);
-        val.setStyle("-fx-font-size:14px;-fx-font-weight:bold;-fx-text-fill:#1e293b;");
+        val.setStyle("-fx-font-size:14px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
         item.getChildren().addAll(lbl, val);
         return item;
     }
@@ -402,7 +402,7 @@ public class PayrollView {
                 if (empty || v == null) { setText(null); return; }
                 try { setText("KES " + KESFormatter.format(Double.parseDouble(v))); }
                 catch (Exception ex) { setText(v); }
-                setStyle("-fx-font-weight:bold;-fx-text-fill:#1e293b;");
+                setStyle("-fx-font-weight:bold;-fx-text-fill:#102a4c;");
             }
         });
         return c;
@@ -410,7 +410,7 @@ public class PayrollView {
 
     private Button btn(String label, String color) {
         Button b = new Button(label);
-        b.setStyle("-fx-background-color:white;-fx-border-color:" + color +
+        b.setStyle("-fx-background-color:#fbfdff;-fx-border-color:" + color +
             ";-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:11px;" +
             "-fx-text-fill:" + color + ";-fx-cursor:hand;-fx-padding:3 8;");
         return b;

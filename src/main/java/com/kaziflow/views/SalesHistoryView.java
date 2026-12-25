@@ -32,7 +32,7 @@ public class SalesHistoryView {
 
     private void buildUI() {
         root = new VBox(0);
-        root.setStyle("-fx-background-color: #f8fafc;");
+        root.setStyle("-fx-background-color: #f0f8ff;");
         root.getChildren().addAll(buildTopBar(), buildContent());
         loadData();
     }
@@ -40,17 +40,17 @@ public class SalesHistoryView {
     private HBox buildTopBar() {
         HBox bar = new HBox(); bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(16, 24, 16, 24));
-        bar.setStyle("-fx-background-color: white; -fx-border-color: transparent transparent #e2e8f0 transparent; -fx-border-width: 0 0 1 0;");
+        bar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
 
         VBox titleBox = new VBox(2);
-        Label title = new Label("Sales History"); title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
-        Label bc = new Label("Sales & POS › History"); bc.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+        Label title = new Label("Sales History"); title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        Label bc = new Label("Sales & POS › History"); bc.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
         titleBox.getChildren().addAll(title, bc);
 
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
 
         Button exportBtn = new Button("⬇ Export");
-        exportBtn.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;");
+        exportBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;");
         exportBtn.setOnAction(e -> new com.kaziflow.services.ReportExportService().exportCSV(com.kaziflow.services.ReportExportService.ReportType.SALES));
 
         bar.getChildren().addAll(titleBox, sp, exportBtn);
@@ -67,10 +67,10 @@ public class SalesHistoryView {
         countLabel    = new Label("0");
 
         statsRow.getChildren().addAll(
-            statCard("Total Revenue", totalRevLabel, "All time", "#16a34a"),
-            statCard("Total Transactions", countLabel, "Completed sales", "#2563eb"),
-            statCard("Today's Revenue", new Label(KESFormatter.format(saleDAO.getTodayRevenue())), "Today", "#1e293b"),
-            statCard("This Week", new Label(KESFormatter.format(saleDAO.getWeekRevenue())), "Last 7 days", "#7c3aed")
+            statCard("Total Revenue", totalRevLabel, "All time", "#0b7a53"),
+            statCard("Total Transactions", countLabel, "Completed sales", "#1b5fd1"),
+            statCard("Today's Revenue", new Label(KESFormatter.format(saleDAO.getTodayRevenue())), "Today", "#102a4c"),
+            statCard("This Week", new Label(KESFormatter.format(saleDAO.getWeekRevenue())), "Last 7 days", "#6a45cf")
         );
         for (var c : statsRow.getChildren()) HBox.setHgrow((Region)c, Priority.ALWAYS);
 
@@ -101,7 +101,7 @@ public class SalesHistoryView {
 
         // Table
         VBox tableCard = new VBox(0);
-        tableCard.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1;");
+        tableCard.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1;");
         table = buildTable();
         tableCard.getChildren().add(table);
 
@@ -114,7 +114,7 @@ public class SalesHistoryView {
         TableView<Sale> tv = new TableView<>();
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         tv.setPrefHeight(520);
-        tv.setStyle("-fx-background-color: white;");
+        tv.setStyle("-fx-background-color: #fbfdff;");
 
         // Receipt #
         TableColumn<Sale, String> refCol = new TableColumn<>("RECEIPT #");
@@ -123,7 +123,7 @@ public class SalesHistoryView {
             @Override protected void updateItem(String v, boolean empty) {
                 super.updateItem(v, empty);
                 if (empty || v == null) { setText(null); return; }
-                Label l = new Label(v); l.setStyle("-fx-font-weight: bold; -fx-text-fill: #2563eb;");
+                Label l = new Label(v); l.setStyle("-fx-font-weight: bold; -fx-text-fill: #1b5fd1;");
                 setGraphic(l); setText(null);
             }
         }); refCol.setPrefWidth(120);
@@ -157,10 +157,10 @@ public class SalesHistoryView {
                 String bg, fg;
                 var pm = com.kaziflow.services.PaymentMethods.find(m);
                 switch (pm == null ? com.kaziflow.services.PaymentMethods.Kind.OTHER : pm.kind()) {
-                    case MOBILE_MONEY -> { bg = "#dcfce7"; fg = "#16a34a"; }
-                    case CARD         -> { bg = "#eff6ff"; fg = "#2563eb"; }
-                    case BANK         -> { bg = "#ede9fe"; fg = "#7c3aed"; }
-                    default           -> { bg = "#f1f5f9"; fg = "#475569"; }
+                    case MOBILE_MONEY -> { bg = "#dcfce7"; fg = "#0b7a53"; }
+                    case CARD         -> { bg = "#e3f0ff"; fg = "#1b5fd1"; }
+                    case BANK         -> { bg = "#ede9fe"; fg = "#6a45cf"; }
+                    default           -> { bg = "#e4f0fc"; fg = "#35496a"; }
                 }
                 Label badge = new Label(com.kaziflow.services.PaymentMethods.label(m).toUpperCase());
                 badge.setStyle("-fx-background-color:"+bg+";-fx-text-fill:"+fg+";-fx-font-size:10px;-fx-font-weight:bold;-fx-background-radius:20;-fx-padding:3 10;");
@@ -176,7 +176,7 @@ public class SalesHistoryView {
             @Override protected void updateItem(String v, boolean empty) {
                 super.updateItem(v, empty);
                 if (empty || v == null) { setText(null); return; }
-                Label l = new Label(v); l.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #1e293b;");
+                Label l = new Label(v); l.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
                 setGraphic(l); setText(null);
             }
         }); totalCol.setPrefWidth(130);
@@ -190,7 +190,7 @@ public class SalesHistoryView {
                 super.updateItem(s, empty);
                 if (empty || s == null) { setGraphic(null); return; }
                 String bg = s.equals("refunded") ? "#fee2e2" : "#dcfce7";
-                String fg = s.equals("refunded") ? "#dc2626" : "#16a34a";
+                String fg = s.equals("refunded") ? "#c42b3c" : "#0b7a53";
                 Label badge = new Label(s.substring(0,1).toUpperCase()+s.substring(1));
                 badge.setStyle("-fx-background-color:"+bg+";-fx-text-fill:"+fg+";-fx-font-size:10px;-fx-font-weight:bold;-fx-background-radius:20;-fx-padding:3 10;");
                 setGraphic(badge); setText(null);
@@ -205,7 +205,7 @@ public class SalesHistoryView {
             private final Button receiptBtn = new Button("Receipt");
             private final HBox box = new HBox(6, viewBtn, receiptBtn);
             {
-                String btnStyle = "-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 4; -fx-background-radius: 4; -fx-font-size: 11px; -fx-cursor: hand; -fx-pref-height: 26px; -fx-padding: 0 8;";
+                String btnStyle = "-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 4; -fx-background-radius: 4; -fx-font-size: 11px; -fx-cursor: hand; -fx-pref-height: 26px; -fx-padding: 0 8;";
                 viewBtn.setStyle(btnStyle); receiptBtn.setStyle(btnStyle);
                 viewBtn.setOnAction(e    -> showSaleDetail(getTableView().getItems().get(getIndex())));
                 receiptBtn.setOnAction(e -> {
@@ -224,10 +224,10 @@ public class SalesHistoryView {
 
     private VBox statCard(String label, Label valueLabel, String note, String color) {
         VBox card = new VBox(6);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
-        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px; -fx-font-weight: bold;");
+        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px; -fx-font-weight: bold;");
         valueLabel.setStyle("-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: " + color + ";");
-        Label noteL = new Label(note); noteL.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+        Label noteL = new Label(note); noteL.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
         card.getChildren().addAll(lbl, valueLabel, noteL);
         return card;
     }
@@ -258,17 +258,17 @@ public class SalesHistoryView {
         stage.setTitle("Sale Detail — " + s.getSaleNumber());
         stage.initModality(Modality.APPLICATION_MODAL);
 
-        VBox root = new VBox(16); root.setPadding(new Insets(24)); root.setStyle("-fx-background-color: #f8fafc;");
+        VBox root = new VBox(16); root.setPadding(new Insets(24)); root.setStyle("-fx-background-color: #f0f8ff;");
 
         // Header card
         VBox headerCard = card("");
         HBox headerRow = new HBox(20); headerRow.setAlignment(Pos.CENTER_LEFT);
         VBox info = new VBox(4);
-        Label recLabel = new Label(full.getSaleNumber()); recLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        Label recLabel = new Label(full.getSaleNumber()); recLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         Label dateLabel = new Label(full.getCreatedAt() != null ? full.getCreatedAt().format(FMT) : "—");
-        dateLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 13px;");
+        dateLabel.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 13px;");
         Label custLabel = new Label("Customer: " + (full.getCustomerName() != null ? full.getCustomerName() : "Walk-in"));
-        custLabel.setStyle("-fx-text-fill: #475569; -fx-font-size: 13px;");
+        custLabel.setStyle("-fx-text-fill: #35496a; -fx-font-size: 13px;");
         info.getChildren().addAll(recLabel, dateLabel, custLabel);
         headerRow.getChildren().add(info);
         headerCard.getChildren().add(headerRow);
@@ -307,11 +307,11 @@ public class SalesHistoryView {
         // Actions
         HBox actions = new HBox(12);
         Button printBtn = new Button("🖨 Print Receipt");
-        printBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 38px; -fx-padding: 0 18; -fx-cursor: hand;");
+        printBtn.setStyle("-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 38px; -fx-padding: 0 18; -fx-cursor: hand;");
         printBtn.setOnAction(e -> new ReceiptPrinter().showPreview(full));
 
         Button refundBtn = new Button("↩ Process Refund");
-        refundBtn.setStyle("-fx-background-color: white; -fx-border-color: #dc2626; -fx-border-radius: 8; -fx-background-radius: 8; -fx-text-fill: #dc2626; -fx-pref-height: 38px; -fx-padding: 0 16; -fx-cursor: hand;");
+        refundBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #c42b3c; -fx-border-radius: 8; -fx-background-radius: 8; -fx-text-fill: #c42b3c; -fx-pref-height: 38px; -fx-padding: 0 16; -fx-cursor: hand;");
         if ("refunded".equals(full.getStatus())) refundBtn.setDisable(true);
         refundBtn.setOnAction(e -> {
             Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Refund " + full.getSaleNumber() + "?\nKES " + KESFormatter.format(full.getTotalAmount()) + " will be reversed.", ButtonType.YES, ButtonType.NO);
@@ -321,23 +321,23 @@ public class SalesHistoryView {
         });
 
         Button closeBtn = new Button("Close");
-        closeBtn.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 38px; -fx-padding: 0 16; -fx-cursor: hand;");
+        closeBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 38px; -fx-padding: 0 16; -fx-cursor: hand;");
         closeBtn.setOnAction(e -> stage.close());
 
         actions.getChildren().addAll(printBtn, refundBtn, closeBtn);
 
         root.getChildren().addAll(headerCard, itemsCard, totalsCard, actions);
 
-        Scene scene = new Scene(new ScrollPane(root) {{ setFitToWidth(true); setStyle("-fx-background: #f8fafc;"); }}, 620, 680);
+        Scene scene = new Scene(new ScrollPane(root) {{ setFitToWidth(true); setStyle("-fx-background: #f0f8ff;"); }}, 620, 680);
         stage.setScene(scene);
         stage.show();
     }
 
     private VBox card(String titleText) {
         VBox card = new VBox(10);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
         if (!titleText.isEmpty()) {
-            Label t = new Label(titleText); t.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+            Label t = new Label(titleText); t.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
             card.getChildren().add(t);
         }
         return card;
@@ -346,7 +346,7 @@ public class SalesHistoryView {
     private HBox totalRow(String label, String value, boolean bold) {
         HBox row = new HBox(); row.setAlignment(Pos.CENTER_LEFT);
         row.setPadding(new Insets(4, 0, 4, 0));
-        String style = bold ? "-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e293b;" : "-fx-font-size: 13px; -fx-text-fill: #475569;";
+        String style = bold ? "-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #102a4c;" : "-fx-font-size: 13px; -fx-text-fill: #35496a;";
         Label lbl = new Label(label); lbl.setStyle(style);
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         Label val = new Label(value); val.setStyle(style);

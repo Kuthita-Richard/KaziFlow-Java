@@ -92,7 +92,7 @@ public class AsyncTask {
 
         // Spinner using a rotating label (Unicode circle arc)
         Label spinner = new Label("◌");
-        spinner.setStyle("-fx-font-size: 36px; -fx-text-fill: #2563eb;");
+        spinner.setStyle("-fx-font-size: 36px; -fx-text-fill: #1b5fd1;");
 
         RotateTransition rotate = new RotateTransition(Duration.millis(800), spinner);
         rotate.setByAngle(360);
@@ -100,7 +100,7 @@ public class AsyncTask {
         rotate.play();
 
         Label loadingText = new Label("Loading...");
-        loadingText.setStyle("-fx-font-size: 13px; -fx-text-fill: #64748b;");
+        loadingText.setStyle("-fx-font-size: 13px; -fx-text-fill: #4a5d7c;");
 
         content.getChildren().addAll(spinner, loadingText);
         overlay.getChildren().add(content);
@@ -111,7 +111,7 @@ public class AsyncTask {
     /** Create a small inline loading label for buttons */
     public static Label buildInlineSpinner() {
         Label lbl = new Label("⟳ Loading...");
-        lbl.setStyle("-fx-font-size: 12px; -fx-text-fill: #2563eb;");
+        lbl.setStyle("-fx-font-size: 12px; -fx-text-fill: #1b5fd1;");
         RotateTransition r = new RotateTransition(Duration.millis(600), lbl);
         r.setByAngle(360);
         r.setCycleCount(RotateTransition.INDEFINITE);

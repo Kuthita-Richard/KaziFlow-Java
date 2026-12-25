@@ -20,7 +20,7 @@ import java.util.prefs.Preferences;
  *    ~/Library/Preferences on macOS, ~/.java/.userPrefs on Linux).
  *  - ThemeColors provides string constants for the two most common inline
  *    style colors, allowing views to use ThemeColors.SURFACE instead of
- *    hardcoded "#f8fafc" / "#1e2535". Not all 600+ inline styles are
+ *    hardcoded "#f0f8ff" / "#1e2535". Not all 600+ inline styles are
  *    converted — only the most structural ones; the CSS overrides handle
  *    everything that uses a CSS class.
  */
@@ -64,6 +64,19 @@ public class ThemeManager {
     public Theme getTheme() { return currentTheme; }
     public boolean isDark()  { return currentTheme == Theme.DARK; }
 
+    /** Gives pop-up dialogs the light page colour. Call once at start-up. */
+    public void styleDialogs() {
+        String url = ThemeManager.class.getResource("/styles/dialog.css").toExternalForm();
+        javafx.stage.Window.getWindows().addListener((javafx.collections.ListChangeListener<javafx.stage.Window>) change -> {
+            while (change.next())
+                for (javafx.stage.Window w : change.getAddedSubList()) {
+                    Scene s = w.getScene();
+                    if (!isDark() && s != null && s.getRoot() instanceof javafx.scene.control.DialogPane && !s.getStylesheets().contains(url))
+                        s.getStylesheets().add(url);
+                }
+        });
+    }
+
     /** Toggle between light and dark, applying to all registered scenes. */
     public void toggleTheme() {
         setTheme(currentTheme == Theme.LIGHT ? Theme.DARK : Theme.LIGHT);
@@ -91,7 +104,7 @@ public class ThemeManager {
     /**
      * Returns the appropriate color string for common inline-style properties,
      * based on the current theme.  Views can call these instead of hardcoding
-     * "#f8fafc" etc., getting theme-correct colors at component-build time.
+     * "#f0f8ff" etc., getting theme-correct colors at component-build time.
      *
      * NOTE: these are evaluated at the time a view is constructed.  Views that
      * are built once and cached will not auto-update when the theme changes —
@@ -100,15 +113,15 @@ public class ThemeManager {
      * is left as a Phase 7 enhancement.
      */
     public String surface()      { return isDark() ? "#1e2535" : "white";    }
-    public String background()   { return isDark() ? "#161b27" : "#f8fafc";  }
-    public String border()       { return isDark() ? "#2d3748" : "#e2e8f0";  }
-    public String textPrimary()  { return isDark() ? "#e2e8f0" : "#1e293b";  }
-    public String textMuted()    { return isDark() ? "#8892a4" : "#64748b";  }
+    public String background()   { return isDark() ? "#161b27" : "#f0f8ff";  }
+    public String border()       { return isDark() ? "#2d3748" : "#d3e3f5";  }
+    public String textPrimary()  { return isDark() ? "#d3e3f5" : "#102a4c";  }
+    public String textMuted()    { return isDark() ? "#8892a4" : "#4a5d7c";  }
     public String inputBg()      { return isDark() ? "#2d3748" : "white";    }
-    public String inputBorder()  { return isDark() ? "#3d4f6b" : "#e2e8f0";  }
-    public String hoverBg()      { return isDark() ? "#252f42" : "#f8fafc";  }
+    public String inputBorder()  { return isDark() ? "#3d4f6b" : "#d3e3f5";  }
+    public String hoverBg()      { return isDark() ? "#252f42" : "#f0f8ff";  }
     public String cardBg()       { return isDark() ? "#1e2535" : "white";    }
     public String headerBg()     { return isDark() ? "#1e2535" : "white";    }
-    public String sidebarBg()    { return isDark() ? "#0f1420" : "#0d1b2a";  }
-    public String navActive()    { return "#2563eb";                         } // same in both themes
+    public String sidebarBg()    { return isDark() ? "#0f1420" : "#0f2744";  }
+    public String navActive()    { return "#1b5fd1";                         } // same in both themes
 }

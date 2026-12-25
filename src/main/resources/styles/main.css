@@ -5,26 +5,26 @@
 
 /* ─── Root Variables ──────────────────────────────────────── */
 .root {
-    -kf-navy:       #0d1b2a;
-    -kf-navy-mid:   #1e2d3d;
-    -kf-navy-light: #243447;
-    -kf-blue:       #2563eb;
-    -kf-blue-hover: #1d4ed8;
-    -kf-blue-light: #eff6ff;
+    -kf-navy:       #0f2744;
+    -kf-navy-mid:   #17365c;
+    -kf-navy-light: #1f4270;
+    -kf-blue:       #1b5fd1;
+    -kf-blue-hover: #154bab;
+    -kf-blue-light: #e3f0ff;
     -kf-white:      #ffffff;
-    -kf-gray-50:    #f8fafc;
-    -kf-gray-100:   #f1f5f9;
-    -kf-gray-200:   #e2e8f0;
-    -kf-gray-400:   #94a3b8;
-    -kf-gray-600:   #475569;
-    -kf-gray-800:   #1e293b;
-    -kf-green:      #16a34a;
+    -kf-gray-50:    #f0f8ff;
+    -kf-gray-100:   #e4f0fc;
+    -kf-gray-200:   #d3e3f5;
+    -kf-gray-400:   #5b6f8f;
+    -kf-gray-600:   #35496a;
+    -kf-gray-800:   #102a4c;
+    -kf-green:      #0b7a53;
     -kf-green-bg:   #dcfce7;
-    -kf-red:        #dc2626;
+    -kf-red:        #c42b3c;
     -kf-red-bg:     #fee2e2;
-    -kf-orange:     #d97706;
+    -kf-orange:     #9a5b00;
     -kf-orange-bg:  #fef3c7;
-    -kf-purple:     #7c3aed;
+    -kf-purple:     #6a45cf;
     -kf-purple-bg:  #ede9fe;
     -fx-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
     -fx-font-size: 13px;
@@ -80,7 +80,7 @@
 }
 .login-field {
     -fx-pref-height: 44px;
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-border-color: -kf-gray-200;
     -fx-border-radius: 8;
     -fx-background-radius: 8;
@@ -105,7 +105,7 @@
     -fx-background-color: -kf-blue-hover;
 }
 .btn-secondary {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-text-fill: -kf-gray-800;
     -fx-font-size: 13px;
     -fx-pref-height: 38px;
@@ -220,7 +220,7 @@
     -fx-background-color: -kf-gray-50;
 }
 .topbar {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-padding: 0 24;
     -fx-pref-height: 60px;
     -fx-border-color: transparent transparent -kf-gray-200 transparent;
@@ -246,7 +246,7 @@
 
 /* ─── Stat Cards ──────────────────────────────────────────── */
 .stat-card {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-background-radius: 12;
     -fx-border-color: -kf-gray-200;
     -fx-border-radius: 12;
@@ -286,7 +286,7 @@
 
 /* ─── Cards / Panels ──────────────────────────────────────── */
 .card {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-background-radius: 12;
     -fx-border-color: -kf-gray-200;
     -fx-border-radius: 12;
@@ -306,7 +306,7 @@
 
 /* ─── Tables ──────────────────────────────────────────────── */
 .table-view {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-background-radius: 0;
     -fx-border-color: transparent;
     -fx-table-cell-border-color: -kf-gray-100;
@@ -326,7 +326,7 @@
     -fx-padding: 12 8;
 }
 .table-row-cell {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-border-color: transparent transparent -kf-gray-100 transparent;
     -fx-border-width: 0 0 1 0;
     -fx-cell-size: 52px;
@@ -343,12 +343,12 @@
     -fx-padding: 0 8;
 }
 .table-view .placeholder {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
 }
 
 /* ─── Search / Filter Bar ─────────────────────────────────── */
 .search-box {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-border-color: -kf-gray-200;
     -fx-border-radius: 8;
     -fx-background-radius: 8;
@@ -361,7 +361,7 @@
     -fx-border-color: -kf-blue;
 }
 .filter-combo {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-border-color: -kf-gray-200;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
@@ -403,7 +403,7 @@
 
 /* ─── POS ─────────────────────────────────────────────────── */
 .pos-product-card {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-background-radius: 10;
     -fx-border-color: -kf-gray-200;
     -fx-border-radius: 10;
@@ -428,7 +428,7 @@
     -fx-text-fill: -kf-blue;
 }
 .pos-cart-panel {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-border-color: -kf-gray-200;
     -fx-border-width: 0 0 0 1;
     -fx-pref-width: 340px;
@@ -470,7 +470,7 @@
     -fx-text-fill: -kf-gray-800;
 }
 .pos-numpad-btn {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-border-color: -kf-gray-200;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
@@ -485,7 +485,7 @@
     -fx-background-color: -kf-gray-50;
 }
 .pos-category-btn {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-border-color: -kf-gray-200;
     -fx-border-radius: 20;
     -fx-background-radius: 20;
@@ -509,7 +509,7 @@
 }
 .form-field {
     -fx-pref-height: 38px;
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-border-color: -kf-gray-200;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
@@ -520,7 +520,7 @@
     -fx-border-color: -kf-blue;
 }
 .form-area {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-border-color: -kf-gray-200;
     -fx-border-radius: 6;
     -fx-background-radius: 6;
@@ -530,11 +530,11 @@
 
 /* ─── Dialog / Modal ──────────────────────────────────────── */
 .dialog-pane {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-padding: 0;
 }
 .dialog-pane .header-panel {
-    -fx-background-color: white;
+    -fx-background-color: #fbfdff;
     -fx-padding: 20 24 0 24;
 }
 .dialog-pane .content {
@@ -615,3 +615,20 @@
     -fx-font-weight: bold;
     -fx-font-size: 12px;
 }
+
+/* ── Controls that otherwise keep JavaFX's grey look ─────────────────────── */
+.root { -fx-focus-color: #1b5fd1; -fx-faint-focus-color: #1b5fd122; -fx-accent: #1b5fd1; }
+.combo-box, .choice-box, .date-picker > .text-field {
+    -fx-background-color: #d3e3f5, #fbfdff;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+}
+.combo-box:focused, .choice-box:focused { -fx-background-color: #1b5fd1, #fbfdff; }
+.date-picker > .arrow-button { -fx-background-color: #e4f0fc; -fx-background-radius: 0 7 7 0; }
+.combo-box-popup .list-view { -fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; }
+.chart-plot-background { -fx-background-color: transparent; }
+.chart-vertical-grid-lines { -fx-stroke: transparent; }
+.chart-horizontal-grid-lines { -fx-stroke: #d3e3f5; }
+.scroll-bar, .scroll-bar > .track { -fx-background-color: transparent; }
+.scroll-bar > .thumb { -fx-background-color: #b7cde8; -fx-background-radius: 6; -fx-background-insets: 2; }
+.scroll-bar > .thumb:hover { -fx-background-color: #8fafd6; }

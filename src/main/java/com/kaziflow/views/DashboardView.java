@@ -37,7 +37,7 @@ public class DashboardView {
 
     private void buildUI() {
         root = new VBox(0);
-        root.setStyle("-fx-background-color: #f8fafc;");
+        root.setStyle("-fx-background-color: #f0f8ff;");
 
         // ── Top bar ──
         HBox topbar = buildTopBar();
@@ -49,9 +49,9 @@ public class DashboardView {
         // ── Header ──
         VBox header = new VBox(4);
         Label title = new Label("Overview");
-        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         Label subtitle = new Label("Here's what's happening in your business today.");
-        subtitle.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 13px;");
+        subtitle.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 13px;");
         header.getChildren().addAll(title, subtitle);
 
         // ── Stat Cards Row ──
@@ -91,11 +91,11 @@ public class DashboardView {
 
     private VBox buildTopCustomersCard() {
         VBox card = new VBox(12);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
         card.setPrefWidth(420);
 
         Label title = new Label("Top 10 Customers — Last 30 Days");
-        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         card.getChildren().add(title);
 
         java.time.LocalDate today = java.time.LocalDate.now();
@@ -103,7 +103,7 @@ public class DashboardView {
 
         if (topCustomers.isEmpty()) {
             Label empty = new Label("No named-customer sales in the last 30 days (walk-in sales aren't ranked here).");
-            empty.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+            empty.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
             empty.setWrapText(true);
             card.getChildren().add(empty);
             return card;
@@ -118,21 +118,21 @@ public class DashboardView {
             HBox row = new HBox(12);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setPadding(new Insets(6, 0, 6, 0));
-            row.setStyle("-fx-border-color: transparent transparent #f1f5f9 transparent; -fx-border-width: 0 0 1 0;");
+            row.setStyle("-fx-border-color: transparent transparent #e4f0fc transparent; -fx-border-width: 0 0 1 0;");
 
             Label rankLabel = new Label("#" + rank++);
-            rankLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #94a3b8; -fx-min-width: 24;");
+            rankLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5b6f8f; -fx-min-width: 24;");
 
             VBox info = new VBox(2);
             Label nameLabel = new Label(name);
-            nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #1e293b;");
+            nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
             Label ordersLabel = new Label(orders + " order" + (orders == 1 ? "" : "s"));
-            ordersLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+            ordersLabel.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
             info.getChildren().addAll(nameLabel, ordersLabel);
             HBox.setHgrow(info, Priority.ALWAYS);
 
             Label spendLabel = new Label(KESFormatter.format(spend));
-            spendLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #1e293b;");
+            spendLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
 
             row.getChildren().addAll(rankLabel, info, spendLabel);
             card.getChildren().add(row);
@@ -142,10 +142,10 @@ public class DashboardView {
 
     private VBox buildCashFlowCard() {
         VBox card = new VBox(12);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
 
         Label title = new Label("Cash Flow — Last 14 Days");
-        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
 
         CategoryAxis xAxis = new CategoryAxis();
         NumberAxis yAxis = new NumberAxis();
@@ -182,7 +182,7 @@ public class DashboardView {
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(0, 24, 0, 24));
         bar.setPrefHeight(60);
-        bar.setStyle("-fx-background-color: white; -fx-border-color: transparent transparent #e2e8f0 transparent; -fx-border-width: 0 0 1 0;");
+        bar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
 
         TextField search = new TextField();
         search.setPromptText("Search products, orders...");
@@ -213,11 +213,11 @@ public class DashboardView {
         });
 
         Button addSaleBtn = new Button("+ Add Sale");
-        addSaleBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-size: 13px; -fx-background-radius: 8; -fx-pref-height: 36px; -fx-padding: 0 16; -fx-cursor: hand;");
+        addSaleBtn.setStyle("-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-size: 13px; -fx-background-radius: 8; -fx-pref-height: 36px; -fx-padding: 0 16; -fx-cursor: hand;");
         addSaleBtn.setOnAction(e -> SceneManager.getInstance().navigateTo("sales"));
 
         Button addPurchBtn = new Button("Add Purchase");
-        addPurchBtn.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-size: 13px; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand;");
+        addPurchBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-size: 13px; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand;");
         addPurchBtn.setOnAction(e -> SceneManager.getInstance().navigateTo("purchases"));
 
         bar.getChildren().addAll(search, spacer, daily, weekly, monthly, addPurchBtn, addSaleBtn);
@@ -240,10 +240,10 @@ public class DashboardView {
         } catch (Exception ignored) {}
 
         row.getChildren().addAll(
-            statCard("Today's Revenue",   KESFormatter.format(todayRevenue), null, "Total sales today", "#2563eb"),
-            statCard("Today's Sales",     String.valueOf(todayCount),        null, "Transactions", "#16a34a"),
-            statCard("Low Stock",         lowStock + " Items",               null, "Below minimum level", "#dc2626"),
-            statCard("Expiring Soon",     expiringSoon + " Batches",         null, "Within alert window", "#d97706")
+            statCard("Today's Revenue",   KESFormatter.format(todayRevenue), null, "Total sales today", "#1b5fd1"),
+            statCard("Today's Sales",     String.valueOf(todayCount),        null, "Transactions", "#0b7a53"),
+            statCard("Low Stock",         lowStock + " Items",               null, "Below minimum level", "#c42b3c"),
+            statCard("Expiring Soon",     expiringSoon + " Batches",         null, "Within alert window", "#9a5b00")
         );
 
         for (var child : row.getChildren()) {
@@ -255,10 +255,10 @@ public class DashboardView {
     private VBox statCard(String label, String value, String change, String note, String accentColor) {
         VBox card = new VBox(6);
         card.getStyleClass().add("stat-card");
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 8, 0, 0, 2);");
+        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 8, 0, 0, 2);");
 
         Label lbl = new Label(label);
-        lbl.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px; -fx-font-weight: bold;");
+        lbl.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px; -fx-font-weight: bold;");
 
         Label val = new Label(value);
         val.setStyle("-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: " + accentColor + ";");
@@ -268,12 +268,12 @@ public class DashboardView {
         bottomRow.setAlignment(Pos.CENTER_LEFT);
         if (change != null) {
             Label chg = new Label(change);
-            chg.setStyle("-fx-text-fill: #16a34a; -fx-font-size: 12px; -fx-font-weight: bold;");
+            chg.setStyle("-fx-text-fill: #0b7a53; -fx-font-size: 12px; -fx-font-weight: bold;");
             bottomRow.getChildren().add(chg);
         }
         if (note != null) {
             Label noteLabel = new Label(note);
-            noteLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+            noteLabel.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
             bottomRow.getChildren().add(noteLabel);
         }
 
@@ -290,15 +290,15 @@ public class DashboardView {
 
     private VBox buildSalesChart() {
         VBox card = new VBox(12);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
 
         HBox header = new HBox(10);
         header.setAlignment(Pos.CENTER_LEFT);
         VBox titleBox = new VBox(2);
         Label title = new Label("Sales Analytics");
-        title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         rangeSummaryLabel = new Label();
-        rangeSummaryLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+        rangeSummaryLabel.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
         titleBox.getChildren().addAll(title, rangeSummaryLabel);
         HBox.setHgrow(titleBox, Priority.ALWAYS);
 
@@ -308,7 +308,7 @@ public class DashboardView {
         fromPicker.setPrefWidth(130);
         toPicker.setPrefWidth(130);
         Button applyBtn = new Button("Apply");
-        applyBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-size: 12px; -fx-background-radius: 6; -fx-pref-height: 30px; -fx-cursor: hand;");
+        applyBtn.setStyle("-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-size: 12px; -fx-background-radius: 6; -fx-pref-height: 30px; -fx-cursor: hand;");
         applyBtn.setOnAction(e -> {
             if (fromPicker.getValue() == null || toPicker.getValue() == null) return;
             if (fromPicker.getValue().isAfter(toPicker.getValue())) {
@@ -364,7 +364,7 @@ public class DashboardView {
             final String dateForDrillThrough = key;
             point.nodeProperty().addListener((obs, oldNode, newNode) -> {
                 if (newNode == null) return;
-                newNode.setStyle("-fx-bar-fill: #2563eb; -fx-cursor: hand;");
+                newNode.setStyle("-fx-bar-fill: #1b5fd1; -fx-cursor: hand;");
                 newNode.setOnMouseClicked(e -> showDayDrillThrough(dateForDrillThrough));
                 javafx.scene.control.Tooltip.install(newNode,
                     new javafx.scene.control.Tooltip(label + ": " + KESFormatter.format(revenue)));
@@ -411,10 +411,10 @@ public class DashboardView {
 
     private VBox buildOutstandingPayments() {
         VBox card = new VBox(12);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
 
         Label title = new Label("Outstanding Payments");
-        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
 
         card.getChildren().add(title);
 
@@ -424,7 +424,7 @@ public class DashboardView {
 
         if (outstanding.isEmpty()) {
             Label empty = new Label("No outstanding balances.");
-            empty.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+            empty.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
             card.getChildren().add(empty);
             return card;
         }
@@ -440,33 +440,33 @@ public class DashboardView {
 
             String status;
             String color;
-            if (daysAgo > 30) { status = "OVERDUE"; color = "#dc2626"; }
-            else if (daysAgo > 14) { status = "DUE SOON"; color = "#d97706"; }
-            else { status = "PENDING"; color = "#94a3b8"; }
+            if (daysAgo > 30) { status = "OVERDUE"; color = "#c42b3c"; }
+            else if (daysAgo > 14) { status = "DUE SOON"; color = "#9a5b00"; }
+            else { status = "PENDING"; color = "#5b6f8f"; }
 
             VBox row = new VBox(4);
             row.setPadding(new Insets(10, 0, 10, 0));
-            row.setStyle("-fx-border-color: transparent transparent #f1f5f9 transparent; -fx-border-width: 0 0 1 0;");
+            row.setStyle("-fx-border-color: transparent transparent #e4f0fc transparent; -fx-border-width: 0 0 1 0;");
 
             HBox topRow = new HBox();
             Label nameLabel = new Label(name);
-            nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #1e293b;");
+            nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
             HBox.setHgrow(nameLabel, Priority.ALWAYS);
             Label statusLabel = new Label(status);
             statusLabel.setStyle("-fx-text-fill: " + color + "; -fx-font-size: 11px; -fx-font-weight: bold;");
             topRow.getChildren().addAll(nameLabel, statusLabel);
 
             Label amtLabel = new Label("Amount Due");
-            amtLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+            amtLabel.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
             Label amount = new Label(KESFormatter.format(balance));
-            amount.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1e293b;");
+            amount.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #102a4c;");
 
             row.getChildren().addAll(topRow, amtLabel, amount);
             card.getChildren().add(row);
         }
 
         Hyperlink viewAll = new Hyperlink("View All Payables");
-        viewAll.setStyle("-fx-text-fill: #2563eb; -fx-font-size: 13px;");
+        viewAll.setStyle("-fx-text-fill: #1b5fd1; -fx-font-size: 13px;");
         viewAll.setOnAction(e -> SceneManager.getInstance().navigateTo("purchases"));
         card.getChildren().add(viewAll);
 
@@ -475,21 +475,21 @@ public class DashboardView {
 
     private VBox buildLowStockCard() {
         VBox card = new VBox(12);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
 
         HBox header = new HBox();
         Label title = new Label("Low Stock Alerts");
-        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         HBox.setHgrow(title, Priority.ALWAYS);
         Hyperlink viewAll = new Hyperlink("View All");
-        viewAll.setStyle("-fx-text-fill: #2563eb; -fx-font-size: 13px;");
+        viewAll.setStyle("-fx-text-fill: #1b5fd1; -fx-font-size: 13px;");
         viewAll.setOnAction(e -> SceneManager.getInstance().navigateTo("inventory"));
         header.getChildren().addAll(title, viewAll);
 
         List<Product> lowStock = productDAO.findLowStock();
         if (lowStock.isEmpty()) {
             Label ok = new Label("All stock levels are healthy ✓");
-            ok.setStyle("-fx-text-fill: #16a34a; -fx-font-size: 13px;");
+            ok.setStyle("-fx-text-fill: #0b7a53; -fx-font-size: 13px;");
             card.getChildren().addAll(header, ok);
             return card;
         }
@@ -500,23 +500,23 @@ public class DashboardView {
             HBox row = new HBox(10);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setPadding(new Insets(6, 0, 6, 0));
-            row.setStyle("-fx-border-color: transparent transparent #f1f5f9 transparent; -fx-border-width: 0 0 1 0;");
+            row.setStyle("-fx-border-color: transparent transparent #e4f0fc transparent; -fx-border-width: 0 0 1 0;");
 
             StackPane dot = new StackPane();
             dot.setStyle("-fx-background-color: #fee2e2; -fx-background-radius: 8; -fx-padding: 8;");
             Label dotL = new Label("▲");
-            dotL.setStyle("-fx-text-fill: #dc2626; -fx-font-size: 11px;");
+            dotL.setStyle("-fx-text-fill: #c42b3c; -fx-font-size: 11px;");
             dot.getChildren().add(dotL);
 
             VBox info = new VBox(2);
             Label name = new Label(p.getName());
-            name.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #1e293b;");
+            name.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
             Label cat = new Label(p.getCategoryName() != null ? p.getCategoryName() : "—");
-            cat.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+            cat.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
             info.getChildren().addAll(name, cat);
             HBox.setHgrow(info, Priority.ALWAYS);
 
-            String qtyColor = p.isOutOfStock() ? "#dc2626" : "#d97706";
+            String qtyColor = p.isOutOfStock() ? "#c42b3c" : "#9a5b00";
             Label qty = new Label((int) p.getStockQuantity() + " " + (p.getUnit() != null ? p.getUnit() : "pcs"));
             qty.setStyle("-fx-text-fill: " + qtyColor + "; -fx-font-weight: bold; -fx-font-size: 12px;");
 
@@ -528,14 +528,14 @@ public class DashboardView {
 
     private VBox buildTopSellingCard() {
         VBox card = new VBox(12);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
 
         HBox header = new HBox();
         Label title = new Label("Top Selling");
-        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         HBox.setHgrow(title, Priority.ALWAYS);
         Label period = new Label("Last 30 Days");
-        period.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+        period.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
         header.getChildren().addAll(title, period);
         card.getChildren().add(header);
 
@@ -547,7 +547,7 @@ public class DashboardView {
 
         if (topProducts.isEmpty()) {
             Label empty = new Label("No sales in the last 30 days yet.");
-            empty.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+            empty.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
             card.getChildren().add(empty);
             return card;
         }
@@ -561,27 +561,27 @@ public class DashboardView {
             HBox row = new HBox(12);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setPadding(new Insets(8, 0, 8, 0));
-            row.setStyle("-fx-border-color: transparent transparent #f1f5f9 transparent; -fx-border-width: 0 0 1 0;");
+            row.setStyle("-fx-border-color: transparent transparent #e4f0fc transparent; -fx-border-width: 0 0 1 0;");
 
             Label rankLabel = new Label("#" + rank++);
-            rankLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #94a3b8; -fx-min-width: 24;");
+            rankLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5b6f8f; -fx-min-width: 24;");
 
             StackPane imgPlaceholder = new StackPane();
-            imgPlaceholder.setStyle("-fx-background-color: #eff6ff; -fx-background-radius: 6; -fx-min-width: 36; -fx-min-height: 36;");
+            imgPlaceholder.setStyle("-fx-background-color: #e3f0ff; -fx-background-radius: 6; -fx-min-width: 36; -fx-min-height: 36;");
             Label imgL = new Label("⊞");
-            imgL.setStyle("-fx-font-size: 14px; -fx-text-fill: #2563eb;");
+            imgL.setStyle("-fx-font-size: 14px; -fx-text-fill: #1b5fd1;");
             imgPlaceholder.getChildren().add(imgL);
 
             VBox info = new VBox(2);
             Label nameLabel = new Label(name);
-            nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #1e293b;");
+            nameLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
             Label salesLabel = new Label((int) qty + " sold");
-            salesLabel.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+            salesLabel.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
             info.getChildren().addAll(nameLabel, salesLabel);
             HBox.setHgrow(info, Priority.ALWAYS);
 
             Label revenueLabel = new Label(KESFormatter.format(revenue));
-            revenueLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #1e293b;");
+            revenueLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
 
             row.getChildren().addAll(rankLabel, imgPlaceholder, info, revenueLabel);
             card.getChildren().add(row);
@@ -593,15 +593,15 @@ public class DashboardView {
 
     private VBox buildAnalyticsCard() {
         VBox card = new VBox(10);
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 12; " +
-            "-fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; " +
+            "-fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
 
         HBox header = new HBox();
         Label title = new Label("✦ AI Insights");
-        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         HBox.setHgrow(title, Priority.ALWAYS);
         Label badge = new Label("LIVE");
-        badge.setStyle("-fx-background-color: #dcfce7; -fx-text-fill: #16a34a; " +
+        badge.setStyle("-fx-background-color: #dcfce7; -fx-text-fill: #0b7a53; " +
             "-fx-font-size: 9px; -fx-font-weight: bold; -fx-background-radius: 20; -fx-padding: 2 8;");
         header.getChildren().addAll(title, badge);
         card.getChildren().add(header);
@@ -609,7 +609,7 @@ public class DashboardView {
         // Generate insights from live DAO data asynchronously
         VBox insightsBox = new VBox(8);
         Label loading = new Label("Analysing business data...");
-        loading.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+        loading.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
         insightsBox.getChildren().add(loading);
         card.getChildren().add(insightsBox);
 
@@ -687,17 +687,17 @@ public class DashboardView {
         HBox row = new HBox(10);
         row.setAlignment(Pos.TOP_LEFT);
         row.setPadding(new Insets(6, 0, 6, 0));
-        row.setStyle("-fx-border-color: transparent transparent #f1f5f9 transparent; -fx-border-width: 0 0 1 0;");
+        row.setStyle("-fx-border-color: transparent transparent #e4f0fc transparent; -fx-border-width: 0 0 1 0;");
 
         Label ic = new Label(icon);
         ic.setStyle("-fx-font-size: 16px; -fx-min-width: 24;");
 
         VBox text = new VBox(2);
         Label mainLbl = new Label(main);
-        mainLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #1e293b;");
+        mainLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #102a4c;");
         mainLbl.setWrapText(true);
         Label subLbl = new Label(sub);
-        subLbl.setStyle("-fx-font-size: 11px; -fx-text-fill: #94a3b8;");
+        subLbl.setStyle("-fx-font-size: 11px; -fx-text-fill: #5b6f8f;");
         subLbl.setWrapText(true);
         text.getChildren().addAll(mainLbl, subLbl);
         HBox.setHgrow(text, Priority.ALWAYS);

@@ -47,6 +47,8 @@ public class App extends Application {
             }
         }
 
+        com.kaziflow.utils.ThemeManager.getInstance().styleDialogs();
+
         // A LAN client that cannot reach its host must be able to fix that before login.
         if (!com.kaziflow.views.LanConnectDialog.ensureReachable()) {
             javafx.application.Platform.exit();

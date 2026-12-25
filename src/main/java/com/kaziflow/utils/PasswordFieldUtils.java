@@ -55,7 +55,7 @@ import javafx.scene.shape.Line;
 public final class PasswordFieldUtils {
 
     private static final String CONTROLLER_KEY = "kaziflow.passwordToggle";
-    private static final Color ICON_COLOR = Color.web("#64748b");
+    private static final Color ICON_COLOR = Color.web("#4a5d7c");
 
     private PasswordFieldUtils() { }
 
@@ -102,7 +102,7 @@ public final class PasswordFieldUtils {
         toggle.setFocusTraversable(false);
         toggle.setMinWidth(38);
         toggle.setMaxHeight(Double.MAX_VALUE);
-        toggle.setStyle("-fx-background-color:#f8fafc;-fx-border-color:#e2e8f0;-fx-border-width:1 1 1 0;"
+        toggle.setStyle("-fx-background-color:#f0f8ff;-fx-border-color:#d3e3f5;-fx-border-width:1 1 1 0;"
                 + "-fx-border-radius:0 6 6 0;-fx-background-radius:0 6 6 0;-fx-cursor:hand;-fx-padding:0 8;");
         toggle.disableProperty().bind(pf.disableProperty());
 

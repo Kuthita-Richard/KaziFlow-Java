@@ -218,3 +218,8 @@
 .dark-panel     { -fx-background-color: #1e2535 !important; }
 .dark-surface   { -fx-background-color: #161b27 !important; }
 .dark-border    { -fx-border-color: #2d3748 !important; }
+
+/* Keep the light-theme control rules in main.css from showing through. */
+.combo-box:focused, .choice-box:focused { -fx-background-color: #2563eb, #2d3748; }
+.date-picker > .arrow-button { -fx-background-color: #2d3748; }
+.chart-horizontal-grid-lines { -fx-stroke: #2d3748; }

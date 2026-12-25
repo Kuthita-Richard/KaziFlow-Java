@@ -33,10 +33,10 @@ public class SaccoView {
 
     private void build() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color:#f8fafc;");
+        root.setStyle("-fx-background-color:#f0f8ff;");
 
         Label header = new Label("SACCO / SHG Management");
-        header.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#1e293b;-fx-padding:20 20 0 20;");
+        header.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#102a4c;-fx-padding:20 20 0 20;");
 
         TabPane tabs = new TabPane();
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
@@ -61,9 +61,9 @@ public class SaccoView {
         HBox toolbar = new HBox(10);
         toolbar.setAlignment(Pos.CENTER_LEFT);
         Button addBtn = new Button("+ Register Member");
-        addBtn.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        addBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         Button depositBtn = new Button("💰 Record Deposit/Withdrawal");
-        depositBtn.setStyle("-fx-background-color:white;-fx-border-color:#e2e8f0;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        depositBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         toolbar.getChildren().addAll(addBtn, depositBtn);
 
         TableView<String[]> table = new TableView<>();
@@ -153,15 +153,15 @@ public class SaccoView {
         HBox toolbar = new HBox(10);
         toolbar.setAlignment(Pos.CENTER_LEFT);
         Button applyBtn = new Button("+ New Loan Application");
-        applyBtn.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        applyBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         Button approveBtn = new Button("✓ Approve");
-        approveBtn.setStyle("-fx-background-color:white;-fx-border-color:#16a34a;-fx-text-fill:#16a34a;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        approveBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#0b7a53;-fx-text-fill:#0b7a53;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         Button rejectBtn = new Button("✕ Reject");
-        rejectBtn.setStyle("-fx-background-color:white;-fx-border-color:#dc2626;-fx-text-fill:#dc2626;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        rejectBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#c42b3c;-fx-text-fill:#c42b3c;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         Button disburseBtn = new Button("💸 Disburse");
-        disburseBtn.setStyle("-fx-background-color:white;-fx-border-color:#d97706;-fx-text-fill:#d97706;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        disburseBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#9a5b00;-fx-text-fill:#9a5b00;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         Button scheduleBtn = new Button("📋 View Schedule / Repay");
-        scheduleBtn.setStyle("-fx-background-color:white;-fx-border-color:#e2e8f0;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        scheduleBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         toolbar.getChildren().addAll(applyBtn, approveBtn, rejectBtn, disburseBtn, scheduleBtn);
 
         TableView<String[]> table = new TableView<>();
@@ -236,7 +236,7 @@ public class SaccoView {
         Label note = new Label("Interest is calculated on a reducing balance (standard for Kenyan SACCOs) — "
             + "you set the annual rate, the system amortizes it into equal monthly installments once disbursed.");
         note.setWrapText(true);
-        note.setStyle("-fx-text-fill:#64748b;-fx-font-size:11px;");
+        note.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;");
 
         f.addRow(0, note);
         f.addRow(1, new Label("Member"), memberBox);
@@ -283,7 +283,7 @@ public class SaccoView {
         refresh.run();
 
         Button payBtn = new Button("Record Payment for Selected Installment");
-        payBtn.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-background-radius:6;-fx-cursor:hand;-fx-pref-height:32px;");
+        payBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-background-radius:6;-fx-cursor:hand;-fx-pref-height:32px;");
         payBtn.setOnAction(e -> {
             Object[] selected = table.getSelectionModel().getSelectedItem();
             if (selected == null) { Toast.error(stage(), "No Installment Selected", "Select an installment row first."); return; }
@@ -323,7 +323,7 @@ public class SaccoView {
         yearF.setPrefWidth(80);
         TextField rateF = new TextField(); rateF.setPromptText("Dividend rate %"); rateF.setPrefWidth(120);
         Button declareBtn = new Button("Declare Dividends");
-        declareBtn.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        declareBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         toolbar.getChildren().addAll(new Label("Year:"), yearF, new Label("Rate %:"), rateF, declareBtn);
 
         TableView<String[]> table = new TableView<>();
@@ -365,9 +365,9 @@ public class SaccoView {
         HBox toolbar = new HBox(10);
         toolbar.setAlignment(Pos.CENTER_LEFT);
         Button newGroupBtn = new Button("+ New Group");
-        newGroupBtn.setStyle("-fx-background-color:#2563eb;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        newGroupBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         Button viewBtn = new Button("View Current Payout");
-        viewBtn.setStyle("-fx-background-color:white;-fx-border-color:#e2e8f0;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
+        viewBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:8;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
         toolbar.getChildren().addAll(newGroupBtn, viewBtn);
 
         TableView<String[]> table = new TableView<>();

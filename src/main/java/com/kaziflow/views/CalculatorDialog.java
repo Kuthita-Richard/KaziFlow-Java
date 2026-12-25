@@ -35,15 +35,15 @@ public class CalculatorDialog {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Calculator");
         dialog.initOwner(owner);
-        dialog.getDialogPane().setStyle("-fx-background-color: #f8fafc;");
+        dialog.getDialogPane().setStyle("-fx-background-color: #f0f8ff;");
 
         VBox root = new VBox(10);
         root.setPadding(new Insets(14));
         root.setAlignment(Pos.CENTER);
 
         display = new Label("0");
-        display.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #1e293b; "
-            + "-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 8; "
+        display.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #102a4c; "
+            + "-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 8; "
             + "-fx-background-radius: 8; -fx-padding: 14; -fx-min-width: 240px; -fx-alignment: center-right;");
 
         GridPane grid = new GridPane();
@@ -67,8 +67,8 @@ public class CalculatorDialog {
                 btn.setStyle("-fx-pref-width: 56px; -fx-pref-height: 48px; -fx-font-size: 16px; -fx-font-weight: bold; "
                     + "-fx-background-radius: 8; -fx-cursor: hand; "
                     + (isOperator
-                        ? "-fx-background-color: #2563eb; -fx-text-fill: white;"
-                        : "-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-text-fill: #1e293b;"));
+                        ? "-fx-background-color: #1b5fd1; -fx-text-fill: white;"
+                        : "-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 8; -fx-text-fill: #102a4c;"));
                 btn.setOnAction(e -> onKey(key));
                 if ("0".equals(key)) GridPane.setColumnSpan(btn, 1);
                 grid.add(btn, c, r);
