@@ -223,3 +223,5 @@
 .combo-box:focused, .choice-box:focused { -fx-background-color: #2563eb, #2d3748; }
 .date-picker > .arrow-button { -fx-background-color: #2d3748; }
 .chart-horizontal-grid-lines { -fx-stroke: #2d3748; }
+.button { -fx-background-color: #3d4f6b, #2d3748; -fx-text-fill: #e2e8f0; }
+.button:hover { -fx-background-color: #4a6080, #252f42; }

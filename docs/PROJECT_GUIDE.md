@@ -409,3 +409,7 @@ Every version from the original upload (v9) onward has its own dated entry in `d
 ## 13. LAN mode: connecting computers (v12.7)
 
 Join the computers by cable or the same private network. On the host: Settings, Network, "Host for other computers"; note the address and connection code; restart. On each other computer: choose "Connect to another computer", enter address, port and code, press Test Connection, save, restart. Allow the port (default 8765) through the host's firewall. A computer with the code is trusted with the business data. "New code" removes all computers. Limits: `docs/changelog/v12.7-lan-security.md`.
+
+## 14. Dispatch: giving jobs to workers
+
+Delivery, then the Dispatch tab. 1) Task types: add the kinds of job, and say which need a signature. 2) Tasks, New task: pick type and worker, describe the job, add customer, address and due date. 3) Reassign or Cancel (with a reason) from the list; Details shows history and proof. Worker phones: pairing codes are ready, but phones cannot connect until the gateway is built. Non-admin staff need the "Assign tasks to workers" permission.

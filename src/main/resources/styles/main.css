@@ -30,6 +30,17 @@
     -fx-font-size: 13px;
 }
 
+/* Plain buttons. Kept near the top so class and inline styles still win. */
+.button {
+    -fx-background-color: #d3e3f5, #fbfdff;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-text-fill: #102a4c;
+    -fx-cursor: hand;
+}
+.button:hover { -fx-background-color: #b7cde8, #e3f0ff; }
+.button:pressed { -fx-background-color: #8fafd6, #d3e3f5; }
+
 /* ─── Login Screen ────────────────────────────────────────── */
 .login-root {
     -fx-background-color: -kf-white;
