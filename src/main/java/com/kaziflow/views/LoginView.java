@@ -32,7 +32,7 @@ public class LoginView {
     private void buildUI() {
         root = new HBox();
         root.getStyleClass().add("login-root");
-        root.setStyle("-fx-background-color: #fbfdff;");
+        root.setStyle("-fx-background-color: -c-card;");
 
         // ── Left Panel ──
         VBox leftPanel = buildLeftPanel();
@@ -86,7 +86,7 @@ public class LoginView {
         headline.setStyle("-fx-font-size: 38px; -fx-font-weight: bold; -fx-text-fill: white; -fx-wrap-text: true;");
 
         Label subtitle = new Label("Streamline your inventory, manage sales, and grow your retail or workshop business with our comprehensive enterprise solution designed for local SMEs.");
-        subtitle.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 14px; -fx-wrap-text: true;");
+        subtitle.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 14px; -fx-wrap-text: true;");
         subtitle.setWrapText(true);
         subtitle.setPadding(new Insets(16, 0, 0, 0));
 
@@ -102,7 +102,7 @@ public class LoginView {
         Label taglineLbl = new Label(com.kaziflow.brand.Brand.tagline());
         taglineLbl.setStyle("-fx-text-fill: #b7cde8; -fx-font-size: 12px; -fx-font-weight: bold;");
         Label lineageLbl = new Label(com.kaziflow.brand.Brand.lineage());
-        lineageLbl.setStyle("-fx-text-fill: #4a5d7c; -fx-font-size: 11px;");
+        lineageLbl.setStyle("-fx-text-fill: -c-muted; -fx-font-size: 11px;");
         trustRow.getChildren().addAll(taglineLbl, lineageLbl);
 
         panel.getChildren().addAll(brand, topSpacer, headline, subtitle, bottomSpacer, trustRow);
@@ -121,16 +121,16 @@ public class LoginView {
 
         // Title
         Label title = new Label("Welcome back");
-        title.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        title.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
 
         Label subtitle = new Label("Please enter your details to access your dashboard.");
-        subtitle.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 13px;");
+        subtitle.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 13px;");
         subtitle.setWrapText(true);
 
         // Email field
         VBox emailBox = new VBox(6);
         Label emailLabel = new Label("Email Address");
-        emailLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #102a4c; -fx-font-size: 13px;");
+        emailLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: -c-text; -fx-font-size: 13px;");
         emailField = new TextField();
         emailField.setPromptText("name@company.com");
         emailField.getStyleClass().add("login-field");
@@ -140,7 +140,7 @@ public class LoginView {
         // Password field
         VBox passBox = new VBox(6);
         Label passLabel = new Label("Password");
-        passLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #102a4c; -fx-font-size: 13px;");
+        passLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: -c-text; -fx-font-size: 13px;");
 
         HBox passRow = new HBox(0);
         passwordField = new PasswordField();
@@ -157,19 +157,19 @@ public class LoginView {
         optionsRow.setAlignment(Pos.CENTER_LEFT);
 
         CheckBox rememberMe = new CheckBox("Remember me");
-        rememberMe.setStyle("-fx-font-size: 13px; -fx-text-fill: #35496a;");
+        rememberMe.setStyle("-fx-font-size: 13px; -fx-text-fill: -c-text2;");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Label forgotPw = new Label("Forgot password?");
-        forgotPw.setStyle("-fx-text-fill: #1b5fd1; -fx-cursor: hand; -fx-font-size: 13px;");
+        forgotPw.setStyle("-fx-text-fill: -c-primary-ink; -fx-cursor: hand; -fx-font-size: 13px;");
 
         optionsRow.getChildren().addAll(rememberMe, spacer, forgotPw);
 
         // Error label
         errorLabel = new Label();
-        errorLabel.setStyle("-fx-text-fill: #c42b3c; -fx-font-size: 12px;");
+        errorLabel.setStyle("-fx-text-fill: -c-bad-ink; -fx-font-size: 12px;");
         errorLabel.setVisible(false);
 
         // Sign in button
@@ -189,9 +189,9 @@ public class LoginView {
         HBox supportRow = new HBox(4);
         supportRow.setAlignment(Pos.CENTER);
         Label supportText = new Label("Don't have an account?");
-        supportText.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 13px;");
+        supportText.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 13px;");
         Label supportLink = new Label("Contact Support");
-        supportLink.setStyle("-fx-text-fill: #1b5fd1; -fx-cursor: hand; -fx-font-size: 13px;");
+        supportLink.setStyle("-fx-text-fill: -c-primary-ink; -fx-cursor: hand; -fx-font-size: 13px;");
         supportLink.setOnMouseClicked(e -> {
             try {
                 String subject = java.net.URLEncoder.encode(com.kaziflow.brand.Brand.productFullName()+" — Account Help", java.nio.charset.StandardCharsets.UTF_8);
@@ -208,7 +208,7 @@ public class LoginView {
 
         // Copyright (year computed dynamically so it never goes stale)
         Label copyright = new Label(com.kaziflow.brand.Brand.copyright() + "\n" + com.kaziflow.brand.Brand.lineage());
-        copyright.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
+        copyright.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
 
         form.getChildren().addAll(
             title, subtitle,

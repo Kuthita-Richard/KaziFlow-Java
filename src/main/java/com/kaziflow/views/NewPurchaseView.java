@@ -77,12 +77,12 @@ public class NewPurchaseView {
 
     public NewPurchaseView(Mode mode, Runnable onSaved) {
         this.mode = mode; this.onSaved = onSaved;
-        root.setPadding(new Insets(20)); root.setStyle("-fx-background-color:#f0f8ff;");
+        root.setPadding(new Insets(20)); root.setStyle("-fx-background-color:-c-page;");
         VBox left = new VBox(16, supplierCard(), itemEntryCard(), itemsCard());
         VBox right = new VBox(16, summaryCard(), detailsCard());
         HBox.setHgrow(left, Priority.ALWAYS); right.setPrefWidth(340); right.setMinWidth(320);
         HBox cols = new HBox(16, left, right);
-        message.setId("po-error"); message.setWrapText(true); message.setStyle("-fx-text-fill:#b91c1c;-fx-font-weight:bold;"); message.setManaged(false); message.setVisible(false);
+        message.setId("po-error"); message.setWrapText(true); message.setStyle("-fx-text-fill:-c-bad-ink;-fx-font-weight:bold;"); message.setManaged(false); message.setVisible(false);
         root.getChildren().addAll(header(), cols, message);
         refresh();
     }
@@ -163,7 +163,7 @@ public class NewPurchaseView {
         sync();   // a typing problem is reported on Save; while typing the totals simply use what is valid so far
         linesBox.getChildren().clear();
         List<PurchaseDraft.Line> lines = draft.lines();
-        if (lines.isEmpty()) { Label l = new Label("No products yet. Search above and add them."); l.setId("po-empty"); l.setStyle("-fx-text-fill:#5b6f8f;"); linesBox.getChildren().add(l); }
+        if (lines.isEmpty()) { Label l = new Label("No products yet. Search above and add them."); l.setId("po-empty"); l.setStyle("-fx-text-fill:-c-faint;"); linesBox.getChildren().add(l); }
         for (int i = 0; i < lines.size(); i++) linesBox.getChildren().add(lineRow(i, lines.get(i)));
         subtotalL.setText(PurchaseDraft.money(draft.subtotal())); vatL.setText(PurchaseDraft.money(draft.vat()));
         totalL.setText(PurchaseDraft.money(draft.total())); balanceL.setText(PurchaseDraft.money(Math.max(0, draft.balance())));
@@ -173,21 +173,21 @@ public class NewPurchaseView {
     }
 
     private HBox lineRow(int i, PurchaseDraft.Line l) {
-        Label name = new Label(l.name() + (l.sku() == null ? "" : "  [" + l.sku() + "]")); name.setStyle("-fx-font-weight:bold;-fx-text-fill:#102a4c;"); HBox.setHgrow(name, Priority.ALWAYS); name.setMaxWidth(Double.MAX_VALUE);
+        Label name = new Label(l.name() + (l.sku() == null ? "" : "  [" + l.sku() + "]")); name.setStyle("-fx-font-weight:bold;-fx-text-fill:-c-text;"); HBox.setHgrow(name, Priority.ALWAYS); name.setMaxWidth(Double.MAX_VALUE);
         TextField q = new TextField(trim(l.quantity())); q.setId("po-qty-" + i); q.setPrefWidth(70);
         q.setOnAction(e -> { Double v = Amounts.parse(q.getText()); if (v == null) say("The quantity must be a number."); else setQuantity(i, v); });
-        Label cost = new Label("× " + PurchaseDraft.money(l.unitCost())); cost.setStyle("-fx-text-fill:#4a5d7c;"); cost.setMinWidth(130); cost.setAlignment(Pos.CENTER_RIGHT);
+        Label cost = new Label("× " + PurchaseDraft.money(l.unitCost())); cost.setStyle("-fx-text-fill:-c-muted;"); cost.setMinWidth(130); cost.setAlignment(Pos.CENTER_RIGHT);
         Label tot = new Label(PurchaseDraft.money(l.total())); tot.setId("po-line-total-" + i); tot.setStyle("-fx-font-weight:bold;"); tot.setMinWidth(120); tot.setAlignment(Pos.CENTER_RIGHT);
-        Button x = new Button("✕"); x.setId("po-remove-" + i); x.setStyle("-fx-text-fill:#c42b3c;-fx-background-color:transparent;"); x.setOnAction(e -> removeLine(i));
+        Button x = new Button("✕"); x.setId("po-remove-" + i); x.setStyle("-fx-text-fill:-c-bad-ink;-fx-background-color:transparent;"); x.setOnAction(e -> removeLine(i));
         HBox row = new HBox(10, name, q, cost, tot, x); row.setAlignment(Pos.CENTER_LEFT); row.setId("po-line-" + i);
-        row.setStyle("-fx-background-color:#f0f8ff;-fx-background-radius:8;-fx-padding:6 10;");
+        row.setStyle("-fx-background-color:-c-page;-fx-background-radius:8;-fx-padding:6 10;");
         return row;
     }
 
     private HBox header() {
-        Label title = new Label(mode == Mode.RECEIVED ? "Record Goods Received" : "New Purchase Order"); title.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        Label title = new Label(mode == Mode.RECEIVED ? "Record Goods Received" : "New Purchase Order"); title.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         Label sub = new Label(mode == Mode.RECEIVED ? "Goods are already here: saving adds them to stock." : "Order ahead: stock is added when you receive the goods.");
-        sub.setStyle("-fx-text-fill:#4a5d7c;"); sub.setId("po-subtitle");
+        sub.setStyle("-fx-text-fill:-c-muted;"); sub.setId("po-subtitle");
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         saveBtn = new Button(mode == Mode.RECEIVED ? "✓ Save and add to stock" : "✓ Save Purchase Order"); saveBtn.setId("po-save");
         saveBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;");
@@ -201,7 +201,7 @@ public class NewPurchaseView {
         supplierCombo.setPromptText("Choose a supplier…"); supplierCombo.setPrefWidth(360);
         supplierCombo.setConverter(new StringConverter<>() { @Override public String toString(Supplier s) { return s == null ? "" : s.getName(); } @Override public Supplier fromString(String t) { return null; } });
         supplierCombo.setOnAction(e -> { if (supplierCombo.getValue() != supplier) chooseSupplier(supplierCombo.getValue()); });
-        supplierInfo.setId("po-supplier-card"); supplierInfo.setText("No supplier selected"); supplierInfo.setStyle("-fx-text-fill:#4a5d7c;"); supplierInfo.setWrapText(true);
+        supplierInfo.setId("po-supplier-card"); supplierInfo.setText("No supplier selected"); supplierInfo.setStyle("-fx-text-fill:-c-muted;"); supplierInfo.setWrapText(true);
         return card("Supplier", supplierCombo, supplierInfo);
     }
 
@@ -239,10 +239,10 @@ public class NewPurchaseView {
 
     private VBox summaryCard() {
         subtotalL.setId("po-subtotal"); vatL.setId("po-vat"); totalL.setId("po-total"); balanceL.setId("po-balance");
-        totalL.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#1b5fd1;");
+        totalL.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:-c-primary-ink;");
         vatBox = new CheckBox("VAT applies to this order"); vatBox.setId("po-vat-applies"); vatBox.setSelected(draft.vatApplies());
         vatBox.setOnAction(e -> refresh());
-        notice.setId("po-notice"); notice.setWrapText(true); notice.setStyle("-fx-text-fill:#92400e;-fx-background-color:#fef3c7;-fx-background-radius:8;-fx-padding:8 10;"); notice.setManaged(false); notice.setVisible(false);
+        notice.setId("po-notice"); notice.setWrapText(true); notice.setStyle("-fx-text-fill:-c-warn-ink;-fx-background-color:-c-warn-soft;-fx-background-radius:8;-fx-padding:8 10;"); notice.setManaged(false); notice.setVisible(false);
         return card("Summary", line("Subtotal (no VAT)", subtotalL), vatBox, line("VAT", vatL), line("Total", totalL), line("Still to pay", balanceL), notice);
     }
 
@@ -268,11 +268,11 @@ public class NewPurchaseView {
     // ── small helpers ────────────────────────────────────────────────────────────────────────────────────────────
 
     private void say(String s) { message.setText(s == null ? "" : s); message.setVisible(s != null); message.setManaged(s != null); }
-    private static HBox line(String k, Label v) { Label l = new Label(k); l.setStyle("-fx-text-fill:#4a5d7c;"); Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS); return new HBox(8, l, sp, v); }
+    private static HBox line(String k, Label v) { Label l = new Label(k); l.setStyle("-fx-text-fill:-c-muted;"); Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS); return new HBox(8, l, sp, v); }
     private static VBox card(String title, javafx.scene.Node... nodes) {
-        Label t = new Label(title); t.setStyle("-fx-font-size:15px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        Label t = new Label(title); t.setStyle("-fx-font-size:15px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         VBox b = new VBox(8, t); b.getChildren().addAll(nodes); b.setPadding(new Insets(16));
-        b.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:12;-fx-border-color:#d3e3f5;-fx-border-radius:12;");
+        b.setStyle("-fx-background-color:-c-card;-fx-background-radius:12;-fx-border-color:-c-line;-fx-border-radius:12;");
         return b;
     }
     private static String trim(double d) { return d == Math.floor(d) ? String.valueOf((long) d) : String.valueOf(d); }

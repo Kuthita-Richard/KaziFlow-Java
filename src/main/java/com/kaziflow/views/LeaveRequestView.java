@@ -51,12 +51,12 @@ public class LeaveRequestView {
     private Integer typeId;          // null = all
 
     public LeaveRequestView() {
-        root.setStyle("-fx-background-color:#f0f8ff;");
-        message.setId("lv-error"); message.setWrapText(true); message.setStyle("-fx-text-fill:#b91c1c;-fx-font-weight:bold;"); hideMessage();
+        root.setStyle("-fx-background-color:-c-page;");
+        message.setId("lv-error"); message.setWrapText(true); message.setStyle("-fx-text-fill:-c-bad-ink;-fx-font-weight:bold;"); hideMessage();
         requestsTab.setId("lv-tab-requests"); balancesTab.setId("lv-tab-balances");
         requestsTab.setOnAction(e -> showRequests()); balancesTab.setOnAction(e -> showBalances(balanceYear));
-        Label title = new Label("Leave"); title.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
-        Label crumb = new Label("Employees › Leave"); crumb.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:12px;");
+        Label title = new Label("Leave"); title.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
+        Label crumb = new Label("Employees › Leave"); crumb.setStyle("-fx-text-fill:-c-faint;-fx-font-size:12px;");
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         Button record = new Button("+ Record Leave"); record.setId("lv-record");
         record.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;");
@@ -107,18 +107,18 @@ public class LeaveRequestView {
         List<String> names = LeaveService.activeNames(away);
         String who = names.isEmpty() ? "nobody" : String.join(", ", names.stream().limit(3).toList()) + (names.size() > 3 ? " +" + (names.size() - 3) + " more" : "");
         int year = LocalDate.now().getYear();
-        HBox row = new HBox(14, stat("lv-stat-waiting", "Waiting for an answer", String.valueOf(waiting.size()), waiting.isEmpty() ? "nothing to decide" : "needs a decision", "#9a5b00"),
-                stat("lv-stat-today", "On leave today", String.valueOf(away.size()), who, "#6a45cf"),
-                stat("lv-stat-days", "Approved days in " + year, String.valueOf(LeaveService.approvedDays(year)), "working days (calendar days for types that count them)", "#0b7a53"));
+        HBox row = new HBox(14, stat("lv-stat-waiting", "Waiting for an answer", String.valueOf(waiting.size()), waiting.isEmpty() ? "nothing to decide" : "needs a decision", "-c-warn-ink"),
+                stat("lv-stat-today", "On leave today", String.valueOf(away.size()), who, "-c-violet-ink"),
+                stat("lv-stat-days", "Approved days in " + year, String.valueOf(LeaveService.approvedDays(year)), "working days (calendar days for types that count them)", "-c-ok-ink"));
         return row;
     }
 
     private static VBox stat(String id, String caption, String value, String note, String colour) {
-        Label c = new Label(caption); c.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:12px;");
+        Label c = new Label(caption); c.setStyle("-fx-text-fill:-c-muted;-fx-font-size:12px;");
         Label v = new Label(value); v.setId(id); v.setStyle("-fx-font-size:26px;-fx-font-weight:bold;-fx-text-fill:" + colour + ";");
-        Label n = new Label(note); n.setId(id + "-note"); n.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;"); n.setWrapText(true);
+        Label n = new Label(note); n.setId(id + "-note"); n.setStyle("-fx-text-fill:-c-faint;-fx-font-size:11px;"); n.setWrapText(true);
         VBox b = new VBox(2, c, v, n); b.setPadding(new Insets(14, 18, 14, 18)); b.setPrefWidth(260);
-        b.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:12;-fx-border-color:#d3e3f5;-fx-border-radius:12;");
+        b.setStyle("-fx-background-color:-c-card;-fx-background-radius:12;-fx-border-color:-c-line;-fx-border-radius:12;");
         return b;
     }
 
@@ -136,31 +136,31 @@ public class LeaveRequestView {
         List<Leave> list = LeaveService.list(status, null, typeId);
         if (list.isEmpty()) {
             Label l = new Label(LeaveService.list(null, null, null).isEmpty() ? "No leave has been recorded yet." : "No leave matches these filters.");
-            l.setId("lv-empty"); l.setStyle("-fx-text-fill:#5b6f8f;"); content.getChildren().add(l); return;
+            l.setId("lv-empty"); l.setStyle("-fx-text-fill:-c-faint;"); content.getChildren().add(l); return;
         }
         for (Leave l : list) content.getChildren().add(row(l));
     }
 
     private HBox row(Leave l) {
-        Label head = new Label(l.employeeName() + "  ·  " + l.typeName()); head.setStyle("-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        Label head = new Label(l.employeeName() + "  ·  " + l.typeName()); head.setStyle("-fx-font-weight:bold;-fx-text-fill:-c-text;");
         String span = l.start().equals(l.end()) ? l.start().format(DAY) : l.start().format(DAY) + " → " + l.end().format(DAY);
         Label meta = new Label(span + "  ·  " + l.days() + (l.days() == 1 ? " day" : " days") + (l.reason() == null ? "" : "  ·  " + l.reason()));
-        meta.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;"); meta.setWrapText(true); meta.setMinHeight(Region.USE_PREF_SIZE);
+        meta.setStyle("-fx-text-fill:-c-muted;-fx-font-size:11px;"); meta.setWrapText(true); meta.setMinHeight(Region.USE_PREF_SIZE);
         VBox text = new VBox(2, head, meta);
-        if (l.status() == Status.REJECTED && l.reviewerNote() != null) { Label why = new Label("Reason: " + l.reviewerNote()); why.setId("lv-reason-" + l.id()); why.setWrapText(true); why.setStyle("-fx-text-fill:#35496a;-fx-font-size:11px;"); text.getChildren().add(why); }
-        else if (l.status() == Status.APPROVED && l.reviewerNote() != null) { Label n = new Label("Note: " + l.reviewerNote()); n.setWrapText(true); n.setStyle("-fx-text-fill:#35496a;-fx-font-size:11px;"); text.getChildren().add(n); }
+        if (l.status() == Status.REJECTED && l.reviewerNote() != null) { Label why = new Label("Reason: " + l.reviewerNote()); why.setId("lv-reason-" + l.id()); why.setWrapText(true); why.setStyle("-fx-text-fill:-c-text2;-fx-font-size:11px;"); text.getChildren().add(why); }
+        else if (l.status() == Status.APPROVED && l.reviewerNote() != null) { Label n = new Label("Note: " + l.reviewerNote()); n.setWrapText(true); n.setStyle("-fx-text-fill:-c-text2;-fx-font-size:11px;"); text.getChildren().add(n); }
         HBox.setHgrow(text, Priority.ALWAYS); text.setMinWidth(0);
         HBox r = new HBox(10, text); r.setAlignment(Pos.CENTER_LEFT); r.setId("lv-row-" + l.id());
-        r.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:8;-fx-padding:10 14;-fx-border-color:#d3e3f5;-fx-border-radius:8;");
+        r.setStyle("-fx-background-color:-c-card;-fx-background-radius:8;-fx-padding:10 14;-fx-border-color:-c-line;-fx-border-radius:8;");
         if (l.status() == Status.PENDING) {
-            Label st = new Label("Waiting"); st.setId("lv-status-" + l.id()); st.setStyle("-fx-font-weight:bold;-fx-text-fill:#9a5b00;"); st.setMinWidth(Region.USE_PREF_SIZE);
+            Label st = new Label("Waiting"); st.setId("lv-status-" + l.id()); st.setStyle("-fx-font-weight:bold;-fx-text-fill:-c-warn-ink;"); st.setMinWidth(Region.USE_PREF_SIZE);
             Button ok = new Button("Approve"); ok.setId("lv-approve-" + l.id()); ok.setStyle("-fx-background-color:#0b7a53;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:6;"); ok.setOnAction(e -> approve(l));
-            Button no = new Button("Refuse…"); no.setId("lv-refuse-" + l.id()); no.setStyle("-fx-text-fill:#c42b3c;"); no.setOnAction(e -> { hideMessage(); String why = askReason.apply(l); if (why != null) refuse(l, why); });   // a new action starts without the last error
+            Button no = new Button("Refuse…"); no.setId("lv-refuse-" + l.id()); no.setStyle("-fx-text-fill:-c-bad-ink;"); no.setOnAction(e -> { hideMessage(); String why = askReason.apply(l); if (why != null) refuse(l, why); });   // a new action starts without the last error
             r.getChildren().addAll(st, ok, no);
         } else {
             boolean ok = l.status() == Status.APPROVED;
             Label st = new Label((ok ? "Approved" : "Refused") + (l.approvedByName() == null ? "" : " by " + l.approvedByName())); st.setId("lv-status-" + l.id());
-            st.setStyle("-fx-font-weight:bold;-fx-text-fill:" + (ok ? "#0b7a53" : "#c42b3c") + ";"); st.setMinWidth(Region.USE_PREF_SIZE);
+            st.setStyle("-fx-font-weight:bold;-fx-text-fill:" + (ok ? "-c-ok-ink" : "-c-bad-ink") + ";"); st.setMinWidth(Region.USE_PREF_SIZE);
             r.getChildren().add(st);
         }
         return r;
@@ -174,24 +174,24 @@ public class LeaveRequestView {
         List<LeaveType> limited = LeaveService.types(true).stream().filter(t -> t.daysPerYear() != null).toList();
         if (limited.isEmpty()) {
             Label l = new Label("No leave type has a days-per-year limit yet, so there are no balances. Set one under Settings → Leave Types.");
-            l.setId("lv-no-limits"); l.setWrapText(true); l.setStyle("-fx-text-fill:#5b6f8f;"); content.getChildren().add(l); return;
+            l.setId("lv-no-limits"); l.setWrapText(true); l.setStyle("-fx-text-fill:-c-faint;"); content.getChildren().add(l); return;
         }
         List<Balance> all = LeaveService.balances(balanceYear);
-        if (all.isEmpty()) { Label l = new Label("There are no active employees."); l.setId("lv-no-people"); l.setStyle("-fx-text-fill:#5b6f8f;"); content.getChildren().add(l); return; }
+        if (all.isEmpty()) { Label l = new Label("There are no active employees."); l.setId("lv-no-people"); l.setStyle("-fx-text-fill:-c-faint;"); content.getChildren().add(l); return; }
         GridPane g = new GridPane(); g.setHgap(18); g.setVgap(8); g.setPadding(new Insets(14)); g.setId("lv-balances");
-        g.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:12;-fx-border-color:#d3e3f5;-fx-border-radius:12;");
-        Label h0 = new Label("Employee"); h0.setStyle("-fx-font-weight:bold;-fx-text-fill:#4a5d7c;"); g.add(h0, 0, 0);
-        for (int c = 0; c < limited.size(); c++) { Label h = new Label(limited.get(c).name() + " (" + LeaveService.trim(limited.get(c).daysPerYear()) + ")"); h.setStyle("-fx-font-weight:bold;-fx-text-fill:#4a5d7c;"); g.add(h, c + 1, 0); }
+        g.setStyle("-fx-background-color:-c-card;-fx-background-radius:12;-fx-border-color:-c-line;-fx-border-radius:12;");
+        Label h0 = new Label("Employee"); h0.setStyle("-fx-font-weight:bold;-fx-text-fill:-c-muted;"); g.add(h0, 0, 0);
+        for (int c = 0; c < limited.size(); c++) { Label h = new Label(limited.get(c).name() + " (" + LeaveService.trim(limited.get(c).daysPerYear()) + ")"); h.setStyle("-fx-font-weight:bold;-fx-text-fill:-c-muted;"); g.add(h, c + 1, 0); }
         java.util.LinkedHashMap<Integer, String> people = new java.util.LinkedHashMap<>();
         for (Balance b : all) people.putIfAbsent(b.employeeId(), b.employeeName());
         int r = 1;
         for (var p : people.entrySet()) {
-            Label n = new Label(p.getValue()); n.setStyle("-fx-font-weight:bold;-fx-text-fill:#102a4c;"); g.add(n, 0, r);
+            Label n = new Label(p.getValue()); n.setStyle("-fx-font-weight:bold;-fx-text-fill:-c-text;"); g.add(n, 0, r);
             for (int c = 0; c < limited.size(); c++) {
                 int tid = limited.get(c).id();
                 Balance b = all.stream().filter(x -> x.employeeId() == p.getKey() && x.typeId() == tid).findFirst().get();
                 Label cell = new Label(balanceText(b)); cell.setId("lv-bal-" + p.getKey() + "-" + tid);
-                cell.setStyle("-fx-text-fill:" + (b.remaining() != null && b.remaining() <= 0 ? "#c42b3c" : "#102a4c") + ";");
+                cell.setStyle("-fx-text-fill:" + (b.remaining() != null && b.remaining() <= 0 ? "-c-bad-ink" : "-c-text") + ";");
                 g.add(cell, c + 1, r);
             }
             r++;
@@ -226,7 +226,7 @@ public class LeaveRequestView {
             type.setId("lv-type"); type.setPromptText("Choose a leave type"); type.setPrefWidth(300); type.setConverter(typeConverter());
             start.setId("lv-start"); end.setId("lv-end"); com.kaziflow.utils.DateRangePicker.dayFirst(start); com.kaziflow.utils.DateRangePicker.dayFirst(end); reason.setId("lv-reason"); reason.setPromptText("Reason (optional)"); reason.setPrefRowCount(2);
             preview.setId("lv-preview"); preview.setWrapText(true);
-            error.setId("lv-form-error"); error.setWrapText(true); error.setStyle("-fx-text-fill:#b91c1c;"); error.setManaged(false); error.setVisible(false);
+            error.setId("lv-form-error"); error.setWrapText(true); error.setStyle("-fx-text-fill:-c-bad-ink;"); error.setManaged(false); error.setVisible(false);
             save.setId("lv-save"); save.setDisable(true); save.setOnAction(e -> save());
             emp.setOnAction(e -> update()); type.setOnAction(e -> update());
             start.valueProperty().addListener((o, a, b) -> { if (end.getValue() == null || (b != null && end.getValue().isBefore(b))) end.setValue(b); update(); });
@@ -243,11 +243,11 @@ public class LeaveRequestView {
         private void update() {
             error.setVisible(false); error.setManaged(false);
             Employee e = emp.getValue(); LeaveType t = type.getValue();
-            if (e == null || t == null || start.getValue() == null || end.getValue() == null) { preview.setText("Choose the employee, the type and the days."); preview.setStyle("-fx-text-fill:#5b6f8f;"); save.setDisable(true); return; }
+            if (e == null || t == null || start.getValue() == null || end.getValue() == null) { preview.setText("Choose the employee, the type and the days."); preview.setStyle("-fx-text-fill:-c-faint;"); save.setDisable(true); return; }
             LeaveService.Preview p = LeaveService.preview(e.getId(), t.id(), start.getValue(), end.getValue());
-            if (p.problem() != null) { preview.setText(p.problem()); preview.setStyle("-fx-text-fill:#b91c1c;"); save.setDisable(true); return; }
+            if (p.problem() != null) { preview.setText(p.problem()); preview.setStyle("-fx-text-fill:-c-bad-ink;"); save.setDisable(true); return; }
             String left = p.remainingAfter() == null ? "no limit for this type" : LeaveService.trim(p.remainingAfter()) + " days left after this";
-            preview.setText(p.days() + (p.days() == 1 ? " day" : " days") + " counted  ·  " + left); preview.setStyle("-fx-text-fill:#0b7a53;-fx-font-weight:bold;"); save.setDisable(false);
+            preview.setText(p.days() + (p.days() == 1 ? " day" : " days") + " counted  ·  " + left); preview.setStyle("-fx-text-fill:-c-ok-ink;-fx-font-weight:bold;"); save.setDisable(false);
         }
 
         /** @return the new request's id, or null (then {@link #errorText()} says why). */
@@ -274,7 +274,7 @@ public class LeaveRequestView {
         return new StringConverter<>() { @Override public String toString(LeaveType t) { return t == null ? "" : t.name() + (t.active() ? "" : " (off)"); } @Override public LeaveType fromString(String s) { return null; } };
     }
     private static void style(Button b, boolean active) {
-        b.setStyle(active ? "-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;" : "-fx-background-color:#d3e3f5;-fx-text-fill:#334155;-fx-background-radius:8;");
+        b.setStyle(active ? "-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;" : "-fx-background-color:-c-line;-fx-text-fill:#334155;-fx-background-radius:8;");
     }
     private void hideMessage() { message.setManaged(false); message.setVisible(false); }
 }

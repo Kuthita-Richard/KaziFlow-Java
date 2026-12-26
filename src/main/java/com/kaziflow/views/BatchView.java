@@ -53,7 +53,7 @@ public class BatchView {
 
     private void buildUI() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color: #f0f8ff;");
+        root.setStyle("-fx-background-color: -c-page;");
         root.setTop(buildHeader());
         root.setCenter(buildContent());
     }
@@ -65,20 +65,20 @@ public class BatchView {
         HBox bar = new HBox(12);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(16, 24, 16, 24));
-        bar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
+        bar.setStyle("-fx-background-color: -c-card; -fx-border-color: transparent transparent -c-line transparent; -fx-border-width: 0 0 1 0;");
 
         VBox titleBlock = new VBox(2);
         Label title = new Label("📦  Batch & Expiry Management");
-        title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         Label sub = new Label("FEFO dispensing · Expiry alerts · Lot tracking");
-        sub.setStyle("-fx-font-size: 12px; -fx-text-fill: #4a5d7c;");
+        sub.setStyle("-fx-font-size: 12px; -fx-text-fill: -c-muted;");
         titleBlock.getChildren().addAll(title, sub);
 
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
 
         // Alert threshold picker
         Label alertLbl = new Label("Alert before:");
-        alertLbl.setStyle("-fx-text-fill: #4a5d7c; -fx-font-size: 12px;");
+        alertLbl.setStyle("-fx-text-fill: -c-muted; -fx-font-size: 12px;");
         ComboBox<String> alertBox = new ComboBox<>();
         alertBox.getItems().addAll("7 days", "14 days", "30 days", "60 days", "90 days");
         int alertDays = batchDAO.getAlertDays();
@@ -99,18 +99,18 @@ public class BatchView {
         // Stats row
         HBox statsRow = new HBox(16);
         statsRow.setPadding(new Insets(14, 24, 14, 24));
-        statsRow.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
+        statsRow.setStyle("-fx-background-color: -c-card; -fx-border-color: transparent transparent -c-line transparent; -fx-border-width: 0 0 1 0;");
 
         int alertDaysVal = batchDAO.getAlertDays();
         int expiringSoon  = batchDAO.getExpiringSoonCount(alertDaysVal);
         int expired       = batchDAO.getExpiredCount();
 
         expiringCard = statCard("⚠  Expiring Soon",  String.valueOf(expiringSoon),
-            "Within " + alertDaysVal + " days", "#9a5b00");
+            "Within " + alertDaysVal + " days", "-c-warn-ink");
         expiredCard  = statCard("🚫 Expired (w/ stock)", String.valueOf(expired),
-            "Needs disposal", "#c42b3c");
+            "Needs disposal", "-c-bad-ink");
         VBox fefoCard = statCard("✓  FEFO Active",
-            "Enabled", "First-Expiry-First-Out", "#0b7a53");
+            "Enabled", "First-Expiry-First-Out", "-c-ok-ink");
 
         statsRow.getChildren().addAll(expiringCard, expiredCard, fefoCard);
         header.getChildren().addAll(bar, statsRow);
@@ -119,15 +119,15 @@ public class BatchView {
 
     private VBox statCard(String label, String value, String note, String color) {
         VBox card = new VBox(4);
-        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 10;" +
-            "-fx-border-color: #d3e3f5; -fx-border-radius: 10; -fx-border-width: 1; -fx-padding: 12 20; -fx-min-width: 180px;");
+        card.setStyle("-fx-background-color: -c-card; -fx-background-radius: 10;" +
+            "-fx-border-color: -c-line; -fx-border-radius: 10; -fx-border-width: 1; -fx-padding: 12 20; -fx-min-width: 180px;");
         Label lbl = new Label(label);
-        lbl.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px; -fx-font-weight: bold;");
+        lbl.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px; -fx-font-weight: bold;");
         Label val = new Label(value);
         val.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: " + color + ";");
         val.setUserData("value"); // tag so we can find it for updates
         Label noteLbl = new Label(note);
-        noteLbl.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 10px;");
+        noteLbl.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 10px;");
         card.getChildren().addAll(lbl, val, noteLbl);
         return card;
     }
@@ -140,7 +140,7 @@ public class BatchView {
         HBox filterBar = new HBox(8);
         filterBar.setPadding(new Insets(12, 24, 12, 24));
         filterBar.setAlignment(Pos.CENTER_LEFT);
-        filterBar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
+        filterBar.setStyle("-fx-background-color: -c-card; -fx-border-color: transparent transparent -c-line transparent; -fx-border-width: 0 0 1 0;");
 
         ToggleGroup tg = new ToggleGroup();
         ToggleButton allBtn      = filterTab("All Batches",   "all",     tg);
@@ -158,7 +158,7 @@ public class BatchView {
         // Mark expired button
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         Button markExpiredBtn = new Button("⟳ Update Expired");
-        markExpiredBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5;" +
+        markExpiredBtn.setStyle("-fx-background-color: -c-card; -fx-border-color: -c-line;" +
             "-fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 32px;" +
             "-fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;");
         markExpiredBtn.setOnAction(e -> {
@@ -184,7 +184,7 @@ public class BatchView {
         btn.setUserData(data);
         String base = "-fx-background-radius: 6; -fx-border-radius: 6; -fx-border-width: 1;" +
             "-fx-pref-height: 32px; -fx-padding: 0 14; -fx-font-size: 12px; -fx-cursor: hand;";
-        String off  = base + "-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-text-fill: #35496a;";
+        String off  = base + "-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-text-fill: -c-text2;";
         String on   = base + "-fx-background-color: #1b5fd1; -fx-border-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold;";
         btn.setStyle(off);
         btn.selectedProperty().addListener((obs, was, is) -> btn.setStyle(is ? on : off));
@@ -194,7 +194,7 @@ public class BatchView {
     private TableView<String[]> buildTable() {
         TableView<String[]> tv = new TableView<>(tableData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color: #fbfdff;");
+        tv.setStyle("-fx-background-color: -c-card;");
 
         // Product + SKU
         TableColumn<String[], String> productCol = new TableColumn<>("Product");
@@ -207,9 +207,9 @@ public class BatchView {
                 String[] row = getTableView().getItems().get(getIndex());
                 VBox cell = new VBox(2);
                 Label name = new Label(row[2]);
-                name.setStyle("-fx-font-weight: bold; -fx-text-fill: #102a4c;");
+                name.setStyle("-fx-font-weight: bold; -fx-text-fill: -c-text;");
                 Label sku = new Label(row[3]);
-                sku.setStyle("-fx-font-size: 11px; -fx-text-fill: #5b6f8f;");
+                sku.setStyle("-fx-font-size: 11px; -fx-text-fill: -c-faint;");
                 cell.getChildren().addAll(name, sku);
                 setGraphic(cell);
             }
@@ -233,13 +233,13 @@ public class BatchView {
                 try { daysLeft = Integer.parseInt(row[11]); } catch (Exception ignored) {}
                 setText(v);
                 if ("expired".equals(row[11]) || daysLeft < 0) {
-                    setStyle("-fx-text-fill: #c42b3c; -fx-font-weight: bold;");
+                    setStyle("-fx-text-fill: -c-bad-ink; -fx-font-weight: bold;");
                 } else if (daysLeft <= 7) {
-                    setStyle("-fx-text-fill: #c42b3c; -fx-font-weight: bold;");
+                    setStyle("-fx-text-fill: -c-bad-ink; -fx-font-weight: bold;");
                 } else if (daysLeft <= 30) {
-                    setStyle("-fx-text-fill: #9a5b00; -fx-font-weight: bold;");
+                    setStyle("-fx-text-fill: -c-warn-ink; -fx-font-weight: bold;");
                 } else {
-                    setStyle("-fx-text-fill: #0b7a53;");
+                    setStyle("-fx-text-fill: -c-ok-ink;");
                 }
             }
         });
@@ -256,12 +256,12 @@ public class BatchView {
                 try { days = Integer.parseInt(v.trim()); } catch (Exception ignored) {}
                 Label badge = new Label(v);
                 String color = days < 0
-                    ? "-fx-background-color:#fee2e2;-fx-text-fill:#c42b3c;"
+                    ? "-fx-background-color:-c-bad-soft;-fx-text-fill:-c-bad-ink;"
                     : days <= 7
-                    ? "-fx-background-color:#fee2e2;-fx-text-fill:#c42b3c;"
+                    ? "-fx-background-color:-c-bad-soft;-fx-text-fill:-c-bad-ink;"
                     : days <= 30
-                    ? "-fx-background-color:#fef3c7;-fx-text-fill:#9a5b00;"
-                    : "-fx-background-color:#dcfce7;-fx-text-fill:#0b7a53;";
+                    ? "-fx-background-color:-c-warn-soft;-fx-text-fill:-c-warn-ink;"
+                    : "-fx-background-color:-c-ok-soft;-fx-text-fill:-c-ok-ink;";
                 badge.setStyle(color + "-fx-font-size:10px;-fx-font-weight:bold;-fx-background-radius:20;-fx-padding:2 8;");
                 setGraphic(badge);
             }
@@ -277,9 +277,9 @@ public class BatchView {
                 if (empty || v == null) { setGraphic(null); return; }
                 Label badge = new Label(v.toUpperCase());
                 String color = switch (v) {
-                    case "active"   -> "-fx-background-color:#dcfce7;-fx-text-fill:#0b7a53;";
-                    case "expired"  -> "-fx-background-color:#fee2e2;-fx-text-fill:#c42b3c;";
-                    default         -> "-fx-background-color:#e4f0fc;-fx-text-fill:#4a5d7c;";
+                    case "active"   -> "-fx-background-color:-c-ok-soft;-fx-text-fill:-c-ok-ink;";
+                    case "expired"  -> "-fx-background-color:-c-bad-soft;-fx-text-fill:-c-bad-ink;";
+                    default         -> "-fx-background-color:-c-hover;-fx-text-fill:-c-muted;";
                 };
                 badge.setStyle(color + "-fx-font-size:10px;-fx-font-weight:bold;-fx-background-radius:20;-fx-padding:2 8;");
                 setGraphic(badge);
@@ -290,8 +290,8 @@ public class BatchView {
         TableColumn<String[], Void> actCol = new TableColumn<>("");
         actCol.setPrefWidth(130);
         actCol.setCellFactory(c -> new TableCell<>() {
-            private final Button viewBtn = btn("👁 Batches", "#1b5fd1");
-            private final Button delBtn  = btn("🗑",         "#c42b3c");
+            private final Button viewBtn = btn("👁 Batches", "-c-primary-ink");
+            private final Button delBtn  = btn("🗑",         "-c-bad-ink");
             private final HBox box = new HBox(6, viewBtn, delBtn);
             {
                 viewBtn.setOnAction(e -> {
@@ -338,7 +338,7 @@ public class BatchView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Add Batch / Stock Intake");
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color: #fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color: -c-card;");
         dialog.getDialogPane().setPrefWidth(500);
 
         GridPane form = new GridPane();
@@ -381,8 +381,8 @@ public class BatchView {
         String[] periods = {"3M", "6M", "1Y", "2Y", "3Y"};
         for (String p : periods) {
             Button qBtn = new Button(p);
-            qBtn.setStyle("-fx-background-color: #e4f0fc; -fx-text-fill: #35496a;" +
-                "-fx-border-color: #d3e3f5; -fx-border-radius: 4; -fx-background-radius: 4;" +
+            qBtn.setStyle("-fx-background-color: -c-hover; -fx-text-fill: -c-text2;" +
+                "-fx-border-color: -c-line; -fx-border-radius: 4; -fx-background-radius: 4;" +
                 "-fx-font-size: 10px; -fx-padding: 2 8; -fx-cursor: hand;");
             qBtn.setOnAction(e -> {
                 LocalDate date = LocalDate.now();
@@ -470,7 +470,7 @@ public class BatchView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Batches for: " + productName);
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color: #fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color: -c-card;");
         dialog.getDialogPane().setPrefWidth(700);
         dialog.getDialogPane().setPrefHeight(500);
 
@@ -577,7 +577,7 @@ public class BatchView {
 
     private Button btn(String label, String color) {
         Button b = new Button(label);
-        b.setStyle("-fx-background-color: #fbfdff; -fx-border-color: " + color +
+        b.setStyle("-fx-background-color: -c-card; -fx-border-color: " + color +
             "; -fx-border-radius: 5; -fx-background-radius: 5; -fx-font-size: 11px;" +
             "-fx-text-fill: " + color + "; -fx-cursor: hand; -fx-padding: 3 8;");
         return b;
@@ -587,15 +587,15 @@ public class BatchView {
         TextField tf = new TextField(val);
         tf.setPromptText(prompt);
         tf.setPrefWidth(340);
-        tf.setStyle("-fx-pref-height: 34px; -fx-background-color: #fbfdff;" +
-            "-fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6;" +
+        tf.setStyle("-fx-pref-height: 34px; -fx-background-color: -c-card;" +
+            "-fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6;" +
             "-fx-font-size: 13px; -fx-padding: 0 8;");
         return tf;
     }
 
     private Label lbl(String text) {
         Label l = new Label(text);
-        l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #35496a;");
+        l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -c-text2;");
         return l;
     }
 }

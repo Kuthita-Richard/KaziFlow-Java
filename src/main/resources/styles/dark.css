@@ -1,3 +1,29 @@
+/* Dark values for the named colours, and the base that JavaFX derives its own controls from. */
+.root {
+    -c-page: #141a26;
+    -c-card: #1e2535;
+    -c-hover: #2a3448;
+    -c-line: #33415c;
+    -c-line2: #46587a;
+    -c-text: #e8eef8;
+    -c-text2: #cbd7ea;
+    -c-muted: #a9b8d3;
+    -c-faint: #93a4c0;
+    -c-primary-ink: #7cb0ff;
+    -c-ok-ink: #4fd1a0;
+    -c-bad-ink: #ff8a95;
+    -c-warn-ink: #f2b95c;
+    -c-violet-ink: #b9a0ff;
+    -c-primary-soft: #1c2f52;
+    -c-ok-soft: #163a2e;
+    -c-bad-soft: #43222a;
+    -c-warn-soft: #40331a;
+    -c-violet-soft: #2e2650;
+    -fx-base: #1e2535;
+    -fx-background: #141a26;
+    -fx-control-inner-background: #1e2535;
+}
+
 /* ════════════════════════════════════════════════════════════
    KaziFlow ERP – Dark Mode Stylesheet
    Overrides the CSS variables defined in main.css.
@@ -225,3 +251,4 @@
 .chart-horizontal-grid-lines { -fx-stroke: #2d3748; }
 .button { -fx-background-color: #3d4f6b, #2d3748; -fx-text-fill: #e2e8f0; }
 .button:hover { -fx-background-color: #4a6080, #252f42; }
+.nav-scroll, .nav-scroll > .viewport { -fx-background-color: transparent; }

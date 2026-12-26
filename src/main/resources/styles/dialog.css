@@ -1,2 +1,0 @@
-/* Pop-up dialogs do not load main.css; this gives them the same page colour. */
-.dialog-pane, .dialog-pane > .header-panel { -fx-background-color: #f0f8ff; }

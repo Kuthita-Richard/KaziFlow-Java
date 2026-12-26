@@ -32,7 +32,7 @@ import java.util.function.Supplier;
  */
 public final class CustomRecordForm {
 
-    private static final String FIELD = "-fx-pref-height: 34px; -fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
+    private static final String FIELD = "-fx-pref-height: 34px; -fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
     private static final String BTN_PRIMARY = "-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 30px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 12px;";
 
     private CustomRecordForm() {}
@@ -52,7 +52,7 @@ public final class CustomRecordForm {
         com.kaziflow.utils.DialogUtils.makeResizable(d);
         d.setTitle((existing == null ? "New " : "Edit ") + entity.label());
         d.setHeaderText(null);
-        d.getDialogPane().setStyle("-fx-background-color: white;");
+        d.getDialogPane().setStyle("-fx-background-color: -c-card;");
         d.getDialogPane().setPrefWidth(560);
 
         GridPane form = new GridPane();
@@ -137,7 +137,7 @@ public final class CustomRecordForm {
         ScrollPane sp = new ScrollPane(content);
         sp.setFitToWidth(true);
         sp.setPrefViewportHeight(Math.min(560, 100 + fields.size() * 46 + (existing != null ? 200 : 0)));
-        sp.setStyle("-fx-background-color: white;");
+        sp.setStyle("-fx-background-color: -c-card;");
         d.getDialogPane().setContent(sp);
         d.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 

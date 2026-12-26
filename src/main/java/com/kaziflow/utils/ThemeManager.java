@@ -20,7 +20,7 @@ import java.util.prefs.Preferences;
  *    ~/Library/Preferences on macOS, ~/.java/.userPrefs on Linux).
  *  - ThemeColors provides string constants for the two most common inline
  *    style colors, allowing views to use ThemeColors.SURFACE instead of
- *    hardcoded "#f0f8ff" / "#1e2535". Not all 600+ inline styles are
+ *    hardcoded "-c-page" / "#1e2535". Not all 600+ inline styles are
  *    converted — only the most structural ones; the CSS overrides handle
  *    everything that uses a CSS class.
  */
@@ -64,15 +64,20 @@ public class ThemeManager {
     public Theme getTheme() { return currentTheme; }
     public boolean isDark()  { return currentTheme == Theme.DARK; }
 
-    /** Gives pop-up dialogs the light page colour. Call once at start-up. */
+    /**
+     * Dialogs and pop-up windows do not load the app's stylesheets, so without this they ignore the theme and cannot
+     * resolve the named colours. Call once at start-up.
+     */
     public void styleDialogs() {
-        String url = ThemeManager.class.getResource("/styles/dialog.css").toExternalForm();
+        String base = ThemeManager.class.getResource("/styles/main.css").toExternalForm();
+        String darkCss = ThemeManager.class.getResource("/styles/dark.css").toExternalForm();
         javafx.stage.Window.getWindows().addListener((javafx.collections.ListChangeListener<javafx.stage.Window>) change -> {
             while (change.next())
                 for (javafx.stage.Window w : change.getAddedSubList()) {
                     Scene s = w.getScene();
-                    if (!isDark() && s != null && s.getRoot() instanceof javafx.scene.control.DialogPane && !s.getStylesheets().contains(url))
-                        s.getStylesheets().add(url);
+                    if (s == null || w instanceof javafx.stage.PopupWindow && !(w instanceof javafx.stage.Popup)) continue;
+                    if (!s.getStylesheets().contains(base)) s.getStylesheets().add(0, base);
+                    if (isDark() && !s.getStylesheets().contains(darkCss)) s.getStylesheets().add(darkCss);
                 }
         });
     }
@@ -104,7 +109,7 @@ public class ThemeManager {
     /**
      * Returns the appropriate color string for common inline-style properties,
      * based on the current theme.  Views can call these instead of hardcoding
-     * "#f0f8ff" etc., getting theme-correct colors at component-build time.
+     * "-c-page" etc., getting theme-correct colors at component-build time.
      *
      * NOTE: these are evaluated at the time a view is constructed.  Views that
      * are built once and cached will not auto-update when the theme changes —
@@ -113,15 +118,15 @@ public class ThemeManager {
      * is left as a Phase 7 enhancement.
      */
     public String surface()      { return isDark() ? "#1e2535" : "white";    }
-    public String background()   { return isDark() ? "#161b27" : "#f0f8ff";  }
-    public String border()       { return isDark() ? "#2d3748" : "#d3e3f5";  }
-    public String textPrimary()  { return isDark() ? "#d3e3f5" : "#102a4c";  }
-    public String textMuted()    { return isDark() ? "#8892a4" : "#4a5d7c";  }
+    public String background()   { return isDark() ? "#161b27" : "-c-page";  }
+    public String border()       { return isDark() ? "#2d3748" : "-c-line";  }
+    public String textPrimary()  { return isDark() ? "-c-line" : "-c-text";  }
+    public String textMuted()    { return isDark() ? "#8892a4" : "-c-muted";  }
     public String inputBg()      { return isDark() ? "#2d3748" : "white";    }
-    public String inputBorder()  { return isDark() ? "#3d4f6b" : "#d3e3f5";  }
-    public String hoverBg()      { return isDark() ? "#252f42" : "#f0f8ff";  }
+    public String inputBorder()  { return isDark() ? "#3d4f6b" : "-c-line";  }
+    public String hoverBg()      { return isDark() ? "#252f42" : "-c-page";  }
     public String cardBg()       { return isDark() ? "#1e2535" : "white";    }
     public String headerBg()     { return isDark() ? "#1e2535" : "white";    }
     public String sidebarBg()    { return isDark() ? "#0f1420" : "#0f2744";  }
-    public String navActive()    { return "#1b5fd1";                         } // same in both themes
+    public String navActive()    { return "-c-primary-ink";                         } // same in both themes
 }

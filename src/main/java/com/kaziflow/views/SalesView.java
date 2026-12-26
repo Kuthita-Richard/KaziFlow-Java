@@ -71,11 +71,11 @@ public class SalesView {
 
     private void buildUI() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color: #fbfdff;");
+        root.setStyle("-fx-background-color: -c-card;");
 
         // ── Tab bar at top ──
         HBox tabBar = new HBox(0);
-        tabBar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;-fx-padding:0 16;");
+        tabBar.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;-fx-padding:0 16;");
         Button posTab       = tabBtn("Point of Sale",  true);
         Button historyTab   = tabBtn("Sales History",  false);
         Button customersTab = tabBtn("Customers",      false);
@@ -99,13 +99,13 @@ public class SalesView {
     private void setActive(Button a, Button... rest) { applyTab(a,true); for (Button b:rest) applyTab(b,false); }
     private Button tabBtn(String label, boolean active) { Button b=new Button(label); applyTab(b,active); return b; }
     private void applyTab(Button b, boolean active) {
-        if (active) b.setStyle("-fx-background-color:transparent;-fx-text-fill:#1b5fd1;-fx-font-size:13px;-fx-font-weight:bold;-fx-padding:12 16;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;-fx-cursor:hand;");
-        else        b.setStyle("-fx-background-color:transparent;-fx-text-fill:#5b6f8f;-fx-font-size:13px;-fx-padding:12 16;-fx-border-color:transparent;-fx-cursor:hand;");
+        if (active) b.setStyle("-fx-background-color:transparent;-fx-text-fill:-c-primary-ink;-fx-font-size:13px;-fx-font-weight:bold;-fx-padding:12 16;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;-fx-cursor:hand;");
+        else        b.setStyle("-fx-background-color:transparent;-fx-text-fill:-c-faint;-fx-font-size:13px;-fx-padding:12 16;-fx-border-color:transparent;-fx-cursor:hand;");
     }
 
     private BorderPane buildPosPane() {
         BorderPane pane = new BorderPane();
-        pane.setStyle("-fx-background-color: #fbfdff;");
+        pane.setStyle("-fx-background-color: -c-card;");
         HBox topBar = buildTopBar();
         pane.setTop(topBar);
         VBox leftPanel = buildProductPanel();
@@ -123,18 +123,18 @@ public class SalesView {
     private TableView<Sale> salesHistoryTable;
 
     private VBox buildSalesHistory() {
-        VBox view = new VBox(0); view.setStyle("-fx-background-color:#f0f8ff;");
+        VBox view = new VBox(0); view.setStyle("-fx-background-color:-c-page;");
 
         HBox topbar = new HBox(); topbar.setAlignment(Pos.CENTER_LEFT); topbar.setSpacing(10);
         topbar.setPadding(new Insets(16,24,16,24));
-        topbar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        topbar.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
         VBox tb = new VBox(2);
-        Label h = new Label("Sales History"); h.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
-        Label bc = new Label("Sales & POS › History"); bc.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:12px;");
+        Label h = new Label("Sales History"); h.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
+        Label bc = new Label("Sales & POS › History"); bc.setStyle("-fx-text-fill:-c-faint;-fx-font-size:12px;");
         tb.getChildren().addAll(h,bc);
         Region sp = new Region(); HBox.setHgrow(sp,Priority.ALWAYS);
         Button exportBtn = new Button("⬇ Export CSV");
-        exportBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-pref-height:36px;-fx-padding:0 14;-fx-cursor:hand;-fx-font-size:13px;");
+        exportBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-pref-height:36px;-fx-padding:0 14;-fx-cursor:hand;-fx-font-size:13px;");
         exportBtn.setOnAction(e -> new com.kaziflow.services.ReportExportService().exportCSV(com.kaziflow.services.ReportExportService.ReportType.SALES));
         topbar.getChildren().addAll(tb, sp, exportBtn);
 
@@ -148,10 +148,10 @@ public class SalesView {
 
         HBox stats = new HBox(16);
         for (VBox c : new VBox[]{
-            sCard("Today's Revenue",    com.kaziflow.utils.KESFormatter.formatShort(todayRev), todayCnt+" sales",  "#102a4c"),
-            sCard("This Week",          com.kaziflow.utils.KESFormatter.formatShort(weekRev),  "7-day total",      "#1b5fd1"),
-            sCard("Avg Sale Value",     todayCnt>0?com.kaziflow.utils.KESFormatter.format(todayRev/todayCnt):"—","Per transaction","#0b7a53"),
-            sCard("Top Payment Method", topPay == null ? "—" : payLabel(topPay.key()), topPay == null ? "No sales this month" : topPay.percentText() + " of this month's sales", "#6a45cf")
+            sCard("Today's Revenue",    com.kaziflow.utils.KESFormatter.formatShort(todayRev), todayCnt+" sales",  "-c-text"),
+            sCard("This Week",          com.kaziflow.utils.KESFormatter.formatShort(weekRev),  "7-day total",      "-c-primary-ink"),
+            sCard("Avg Sale Value",     todayCnt>0?com.kaziflow.utils.KESFormatter.format(todayRev/todayCnt):"—","Per transaction","-c-ok-ink"),
+            sCard("Top Payment Method", topPay == null ? "—" : payLabel(topPay.key()), topPay == null ? "No sales this month" : topPay.percentText() + " of this month's sales", "-c-violet-ink")
         }) { stats.getChildren().add(c); HBox.setHgrow(c, Priority.ALWAYS); }
 
         // Filter bar
@@ -170,7 +170,7 @@ public class SalesView {
         filterBar.getChildren().addAll(search, pmtFilter);
 
         // Table
-        VBox tableCard = new VBox(0); tableCard.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:12;-fx-border-color:#d3e3f5;-fx-border-radius:12;-fx-border-width:1;");
+        VBox tableCard = new VBox(0); tableCard.setStyle("-fx-background-color:-c-card;-fx-background-radius:12;-fx-border-color:-c-line;-fx-border-radius:12;-fx-border-width:1;");
         salesHistoryTable = buildSalesHistoryTable();
         tableCard.getChildren().add(salesHistoryTable);
 
@@ -183,7 +183,7 @@ public class SalesView {
     private TableView<Sale> buildSalesHistoryTable() {
         TableView<Sale> tv = new TableView<>();
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setPrefHeight(400); tv.setStyle("-fx-background-color:#fbfdff;"); tv.setItems(salesHistoryData);
+        tv.setPrefHeight(400); tv.setStyle("-fx-background-color:-c-card;"); tv.setItems(salesHistoryData);
 
         TableColumn<Sale,String> receiptCol = new TableColumn<>("RECEIPT #");
         receiptCol.setCellValueFactory(d->new javafx.beans.property.SimpleStringProperty(d.getValue().getSaleNumber()!=null?d.getValue().getSaleNumber():"—")); receiptCol.setPrefWidth(120);
@@ -200,7 +200,7 @@ public class SalesView {
         amtCol.setCellFactory(c->new TableCell<>(){
             @Override protected void updateItem(String a, boolean empty){
                 super.updateItem(a,empty); if(empty||a==null){setText(null);return;}
-                Label l=new Label(a); l.setStyle("-fx-font-weight:bold;-fx-font-size:13px;-fx-text-fill:#102a4c;"); setGraphic(l); setText(null);
+                Label l=new Label(a); l.setStyle("-fx-font-weight:bold;-fx-font-size:13px;-fx-text-fill:-c-text;"); setGraphic(l); setText(null);
             }
         }); amtCol.setPrefWidth(120);
 
@@ -210,7 +210,7 @@ public class SalesView {
             @Override protected void updateItem(String pm, boolean empty){
                 super.updateItem(pm,empty); if(empty||pm==null){setGraphic(null);return;}
                 String bg,fg;
-                switch(pm){case"MPESA"->{bg="#dcfce7";fg="#0b7a53";}case"CARD"->{bg="#e3f0ff";fg="#1b5fd1";}default->{bg="#e4f0fc";fg="#35496a";}}
+                switch(pm){case"MPESA"->{bg="-c-ok-soft";fg="-c-ok-ink";}case"CARD"->{bg="-c-primary-soft";fg="-c-primary-ink";}default->{bg="-c-hover";fg="-c-text2";}}
                 Label badge=new Label(pm); badge.setStyle("-fx-background-color:"+bg+";-fx-text-fill:"+fg+";-fx-font-size:11px;-fx-background-radius:20;-fx-padding:3 10;-fx-font-weight:bold;");
                 setGraphic(badge); setText(null);
             }
@@ -229,8 +229,8 @@ public class SalesView {
             private final Button returnBtn = new Button("↩ Return");
             private final HBox box = new HBox(6, printBtn, returnBtn);
             {
-                printBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:#35496a;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
-                returnBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#fca5a5;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:#c42b3c;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
+                printBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:-c-text2;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
+                returnBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:#fca5a5;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:-c-bad-ink;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
                 printBtn.setOnAction(e -> {
                     Sale sale = getTableView().getItems().get(getIndex());
                     new com.kaziflow.services.ReceiptPrinter().showPreview(sale);
@@ -259,10 +259,10 @@ public class SalesView {
     }
 
     private VBox sCard(String label, String value, String note, String color) {
-        VBox card = new VBox(6); card.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:12;-fx-border-color:#d3e3f5;-fx-border-radius:12;-fx-border-width:1;-fx-padding:16;");
-        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;-fx-font-weight:bold;");
+        VBox card = new VBox(6); card.setStyle("-fx-background-color:-c-card;-fx-background-radius:12;-fx-border-color:-c-line;-fx-border-radius:12;-fx-border-width:1;-fx-padding:16;");
+        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill:-c-faint;-fx-font-size:11px;-fx-font-weight:bold;");
         Label val = new Label(value); val.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:"+color+";");
-        Label nt  = new Label(note);  nt .setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;");
+        Label nt  = new Label(note);  nt .setStyle("-fx-text-fill:-c-faint;-fx-font-size:11px;");
         card.getChildren().addAll(lbl,val,nt); return card;
     }
 
@@ -270,7 +270,7 @@ public class SalesView {
         HBox bar = new HBox(12);
         bar.setPadding(new Insets(12, 16, 12, 16));
         bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
+        bar.setStyle("-fx-background-color: -c-card; -fx-border-color: transparent transparent -c-line transparent; -fx-border-width: 0 0 1 0;");
 
         searchField = new TextField();
         searchField.setPromptText("Scan barcode or search products by name, SKU...");
@@ -314,7 +314,7 @@ public class SalesView {
         });
 
         Button barcodeBtn = new Button("⊞ Scan");
-        barcodeBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 36px; -fx-padding: 0 10; -fx-font-size: 13px; -fx-cursor: hand;");
+        barcodeBtn.setStyle("-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 36px; -fx-padding: 0 10; -fx-font-size: 13px; -fx-cursor: hand;");
         barcodeBtn.setTooltip(new Tooltip("Click then scan barcode, or press Enter after typing SKU"));
         barcodeBtn.setOnAction(e -> searchField.requestFocus());
 
@@ -325,7 +325,7 @@ public class SalesView {
     private VBox buildProductPanel() {
         VBox panel = new VBox(12);
         panel.setPadding(new Insets(16));
-        panel.setStyle("-fx-background-color: #f0f8ff;");
+        panel.setStyle("-fx-background-color: -c-page;");
 
         // ── Category tabs ──
         HBox categoryRow = new HBox(8);
@@ -338,8 +338,8 @@ public class SalesView {
             ToggleButton btn = new ToggleButton(cat);
             btn.setToggleGroup(tg);
             btn.setStyle(
-                "-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 20; -fx-background-radius: 20;" +
-                "-fx-font-size: 12px; -fx-padding: 5 14; -fx-cursor: hand; -fx-text-fill: #35496a;"
+                "-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 20; -fx-background-radius: 20;" +
+                "-fx-font-size: 12px; -fx-padding: 5 14; -fx-cursor: hand; -fx-text-fill: -c-text2;"
             );
             if (cat.equals("All Items")) {
                 btn.setSelected(true);
@@ -350,7 +350,7 @@ public class SalesView {
                     btn.setStyle("-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-border-color: #1b5fd1; -fx-border-radius: 20; -fx-background-radius: 20; -fx-font-size: 12px; -fx-padding: 5 14; -fx-cursor: hand;");
                     loadProducts(cat.equals("All Items") ? null : cat);
                 } else {
-                    btn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 20; -fx-background-radius: 20; -fx-font-size: 12px; -fx-padding: 5 14; -fx-cursor: hand; -fx-text-fill: #35496a;");
+                    btn.setStyle("-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 20; -fx-background-radius: 20; -fx-font-size: 12px; -fx-padding: 5 14; -fx-cursor: hand; -fx-text-fill: -c-text2;");
                 }
             });
             categoryRow.getChildren().add(btn);
@@ -368,7 +368,7 @@ public class SalesView {
 
         ScrollPane scroll = new ScrollPane(productGrid);
         scroll.setFitToWidth(true);
-        scroll.setStyle("-fx-background-color: #f0f8ff; -fx-background: #f0f8ff;");
+        scroll.setStyle("-fx-background-color: -c-page; -fx-background: -c-page;");
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
@@ -392,22 +392,22 @@ public class SalesView {
         VBox card = new VBox(8);
         card.setPrefWidth(168);
         card.setMaxWidth(168);
-        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 10; -fx-border-color: #d3e3f5; -fx-border-radius: 10; -fx-border-width: 1; -fx-cursor: hand; -fx-padding: 12; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 6, 0, 0, 1);");
+        card.setStyle("-fx-background-color: -c-card; -fx-background-radius: 10; -fx-border-color: -c-line; -fx-border-radius: 10; -fx-border-width: 1; -fx-cursor: hand; -fx-padding: 12; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 6, 0, 0, 1);");
 
         // Stock badge
         StackPane imgContainer = new StackPane();
         StackPane imgPlaceholder = new StackPane();
-        imgPlaceholder.setStyle("-fx-background-color: #e3f0ff; -fx-background-radius: 8; -fx-pref-height: 80;");
+        imgPlaceholder.setStyle("-fx-background-color: -c-primary-soft; -fx-background-radius: 8; -fx-pref-height: 80;");
         Label imgIcon = new Label("⊞");
-        imgIcon.setStyle("-fx-font-size: 28px; -fx-text-fill: #1b5fd1;");
+        imgIcon.setStyle("-fx-font-size: 28px; -fx-text-fill: -c-primary-ink;");
         imgPlaceholder.getChildren().add(imgIcon);
         javafx.scene.image.ImageView photo = com.kaziflow.utils.ProductImages.thumbView(p.getId(), 80);
         if (photo != null) {
-            imgPlaceholder.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 8; -fx-border-color: #d3e3f5; -fx-border-radius: 8; -fx-pref-height: 80;");
+            imgPlaceholder.setStyle("-fx-background-color: -c-card; -fx-background-radius: 8; -fx-border-color: -c-line; -fx-border-radius: 8; -fx-pref-height: 80;");
             imgPlaceholder.getChildren().setAll(photo);
         }
 
-        String stockColor = p.isOutOfStock() ? "#c42b3c" : p.isLowStock() ? "#9a5b00" : "#0b7a53";
+        String stockColor = p.isOutOfStock() ? "#c42b3c" : p.isLowStock() ? "#9a5b00" : "#0b7a53";   // fixed: white text in both themes
         Label stockBadge = new Label(String.valueOf((int) p.getStockQuantity()));
         stockBadge.setStyle("-fx-background-color: " + stockColor + "; -fx-text-fill: white; -fx-font-size: 10px; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 1 6;");
         StackPane.setAlignment(stockBadge, Pos.TOP_RIGHT);
@@ -415,17 +415,17 @@ public class SalesView {
         imgContainer.getChildren().addAll(imgPlaceholder, stockBadge);
 
         Label name = new Label(p.getName());
-        name.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #102a4c; -fx-wrap-text: true;");
+        name.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -c-text; -fx-wrap-text: true;");
         name.setWrapText(true);
 
         Label sku = new Label(p.getSku() != null ? p.getSku() : "");
-        sku.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 10px;");
+        sku.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 10px;");
 
         String unit = p.getUnit() != null ? p.getUnit() : "pcs";
         Label price = new Label(KESFormatter.format(p.getSellingPrice()));
-        price.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1b5fd1;");
+        price.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -c-primary-ink;");
         Label unitLabel = new Label("/ " + unit);
-        unitLabel.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 10px;");
+        unitLabel.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 10px;");
 
         HBox priceRow = new HBox(4);
         priceRow.setAlignment(Pos.CENTER_LEFT);
@@ -433,8 +433,8 @@ public class SalesView {
 
         card.getChildren().addAll(imgContainer, name, sku, priceRow);
 
-        card.setOnMouseEntered(e -> card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 10; -fx-border-color: #1b5fd1; -fx-border-radius: 10; -fx-border-width: 2; -fx-cursor: hand; -fx-padding: 12; -fx-effect: dropshadow(gaussian, rgba(37,99,235,0.15), 10, 0, 0, 2);"));
-        card.setOnMouseExited(e -> card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 10; -fx-border-color: #d3e3f5; -fx-border-radius: 10; -fx-border-width: 1; -fx-cursor: hand; -fx-padding: 12; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 6, 0, 0, 1);"));
+        card.setOnMouseEntered(e -> card.setStyle("-fx-background-color: -c-card; -fx-background-radius: 10; -fx-border-color: #1b5fd1; -fx-border-radius: 10; -fx-border-width: 2; -fx-cursor: hand; -fx-padding: 12; -fx-effect: dropshadow(gaussian, rgba(37,99,235,0.15), 10, 0, 0, 2);"));
+        card.setOnMouseExited(e -> card.setStyle("-fx-background-color: -c-card; -fx-background-radius: 10; -fx-border-color: -c-line; -fx-border-radius: 10; -fx-border-width: 1; -fx-cursor: hand; -fx-padding: 12; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 6, 0, 0, 1);"));
 
         card.setOnMouseClicked(e -> addToCart(p));
         return card;
@@ -442,19 +442,19 @@ public class SalesView {
 
     private VBox buildCartPanel() {
         VBox panel = new VBox(0);
-        panel.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5 transparent transparent transparent; -fx-border-width: 0 0 0 1;");
+        panel.setStyle("-fx-background-color: -c-card; -fx-border-color: -c-line transparent transparent transparent; -fx-border-width: 0 0 0 1;");
 
         // Cart header
         com.kaziflow.utils.WrapRow header = new com.kaziflow.utils.WrapRow(10);
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(12, 16, 12, 16));
-        header.setStyle("-fx-background-color: #f0f8ff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
+        header.setStyle("-fx-background-color: -c-page; -fx-border-color: transparent transparent -c-line transparent; -fx-border-width: 0 0 1 0;");
 
         orderLabel = new Label("#" + orderCounter);
-        orderLabel.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1b5fd1;");
+        orderLabel.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -c-primary-ink;");
 
         Label dateLabel = new Label("Today");
-        dateLabel.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
+        dateLabel.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -474,16 +474,16 @@ public class SalesView {
         });
 
         Button redeemBtn = new Button("🎁 Redeem");
-        redeemBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #9a5b00; -fx-border-radius: 6; -fx-background-radius: 6; -fx-text-fill: #9a5b00; -fx-font-size: 11px; -fx-cursor: hand; -fx-pref-height: 32px;");
+        redeemBtn.setStyle("-fx-background-color: -c-card; -fx-border-color: #9a5b00; -fx-border-radius: 6; -fx-background-radius: 6; -fx-text-fill: -c-warn-ink; -fx-font-size: 11px; -fx-cursor: hand; -fx-pref-height: 32px;");
         redeemBtn.setOnAction(e -> showRedeemPointsDialog());
         com.kaziflow.utils.PermissionGuard.requireAction(redeemBtn, com.kaziflow.services.SpecialPermissions.APPLY_DISCOUNT);
 
         Button deliveryBtn = new Button("🚚 Delivery");
-        deliveryBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #1b5fd1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-text-fill: #1b5fd1; -fx-font-size: 11px; -fx-cursor: hand; -fx-pref-height: 32px;");
+        deliveryBtn.setStyle("-fx-background-color: -c-card; -fx-border-color: #1b5fd1; -fx-border-radius: 6; -fx-background-radius: 6; -fx-text-fill: -c-primary-ink; -fx-font-size: 11px; -fx-cursor: hand; -fx-pref-height: 32px;");
         deliveryBtn.setOnAction(e -> showAddDeliveryDialog());
 
         Button clearBtn = new Button("✕");
-        clearBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #5b6f8f; -fx-cursor: hand; -fx-font-size: 16px; -fx-border-color: transparent; -fx-padding: 0;");
+        clearBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: -c-faint; -fx-cursor: hand; -fx-font-size: 16px; -fx-border-color: transparent; -fx-padding: 0;");
         clearBtn.setOnAction(e -> clearCart());
 
         header.getChildren().addAll(orderLabel, dateLabel, spacer, customerCombo, redeemBtn, deliveryBtn, clearBtn);
@@ -492,7 +492,7 @@ public class SalesView {
         cartItemsBox = new VBox(0);
         ScrollPane cartScroll = new ScrollPane(cartItemsBox);
         cartScroll.setFitToWidth(true);
-        cartScroll.setStyle("-fx-background: #fbfdff; -fx-background-color: #fbfdff;");
+        cartScroll.setStyle("-fx-background: -c-card; -fx-background-color: -c-card;");
         cartScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(cartScroll, Priority.ALWAYS);
 
@@ -505,14 +505,14 @@ public class SalesView {
 
     private VBox buildTotalsArea() {
         VBox area = new VBox(0);
-        area.setStyle("-fx-background-color: #fbfdff;");
+        area.setStyle("-fx-background-color: -c-card;");
 
         // Numpad
         GridPane numpad = new GridPane();
         numpad.setHgap(6);
         numpad.setVgap(6);
         numpad.setPadding(new Insets(12));
-        numpad.setStyle("-fx-background-color: #f0f8ff;");
+        numpad.setStyle("-fx-background-color: -c-page;");
 
         // cashTenderedField is created here (before the numpad buttons) so the
         // button handlers below can reference it directly.
@@ -525,7 +525,7 @@ public class SalesView {
         for (int i = 0; i < nums.length; i++) {
             String key = nums[i];
             Button btn = new Button(key);
-            btn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #102a4c; -fx-pref-width: 64px; -fx-pref-height: 44px; -fx-cursor: hand;");
+            btn.setStyle("-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -c-text; -fx-pref-width: 64px; -fx-pref-height: 44px; -fx-cursor: hand;");
             btn.setOnAction(e -> onNumpadKey(key));
             numpad.add(btn, i % 3, i / 3);
         }
@@ -533,7 +533,7 @@ public class SalesView {
         // Totals
         VBox totals = new VBox(6);
         totals.setPadding(new Insets(12, 16, 12, 16));
-        totals.setStyle("-fx-border-color: #d3e3f5 transparent transparent transparent; -fx-border-width: 1 0 0 0;");
+        totals.setStyle("-fx-border-color: -c-line transparent transparent transparent; -fx-border-width: 1 0 0 0;");
 
         subtotalLabel = new Label("KES 0.00");
         vatLabel = new Label("KES 0.00");
@@ -549,11 +549,11 @@ public class SalesView {
         HBox grandTotal = new HBox();
         grandTotal.setAlignment(Pos.CENTER_LEFT);
         grandTotal.setPadding(new Insets(8, 0, 0, 0));
-        grandTotal.setStyle("-fx-border-color: #d3e3f5 transparent transparent transparent; -fx-border-width: 1 0 0 0;");
+        grandTotal.setStyle("-fx-border-color: -c-line transparent transparent transparent; -fx-border-width: 1 0 0 0;");
         Label gtLabel = new Label("Total");
-        gtLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        gtLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
-        totalLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        totalLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         grandTotal.getChildren().addAll(gtLabel, sp, totalLabel);
 
         totals.getChildren().add(grandTotal);
@@ -561,7 +561,7 @@ public class SalesView {
         // Cash tendered / change — only meaningful for cash payments, so it's
         // shown/hidden dynamically as the payment method toggle changes below.
         Label tenderedLabel = new Label("Cash Tendered");
-        tenderedLabel.setStyle("-fx-text-fill: #4a5d7c; -fx-font-size: 13px;");
+        tenderedLabel.setStyle("-fx-text-fill: -c-muted; -fx-font-size: 13px;");
         Region tenderedSpacer = new Region();
         HBox.setHgrow(tenderedSpacer, Priority.ALWAYS);
         cashTenderedRow = new HBox(8);
@@ -569,11 +569,11 @@ public class SalesView {
         cashTenderedRow.getChildren().addAll(tenderedLabel, tenderedSpacer, cashTenderedField);
 
         Label changeCaption = new Label("Change");
-        changeCaption.setStyle("-fx-text-fill: #4a5d7c; -fx-font-size: 13px;");
+        changeCaption.setStyle("-fx-text-fill: -c-muted; -fx-font-size: 13px;");
         Region changeSpacer = new Region();
         HBox.setHgrow(changeSpacer, Priority.ALWAYS);
         changeLabel = new Label("KES 0.00");
-        changeLabel.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #0b7a53;");
+        changeLabel.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: -c-ok-ink;");
         HBox changeRow = new HBox(8);
         changeRow.setAlignment(Pos.CENTER_LEFT);
         changeRow.getChildren().addAll(changeCaption, changeSpacer, changeLabel);
@@ -591,7 +591,7 @@ public class SalesView {
         for (com.kaziflow.services.PaymentMethods.Method m : payMethods) {
             ToggleButton tb = new ToggleButton(m.label());
             tb.setToggleGroup(payGroup);
-            tb.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 12px; -fx-pref-height: 32px; -fx-cursor: hand;");
+            tb.setStyle("-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 12px; -fx-pref-height: 32px; -fx-cursor: hand;");
             HBox.setHgrow(tb, Priority.ALWAYS);
             if (m.code().equals("cash")) {
                 tb.setSelected(true);
@@ -606,7 +606,7 @@ public class SalesView {
                     cashTenderedRow.setManaged(isCash);
                     if (isCash) { cashTenderedField.setText(""); updateChangeDue(); }
                 } else {
-                    tb.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 12px; -fx-pref-height: 32px; -fx-cursor: hand;");
+                    tb.setStyle("-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 12px; -fx-pref-height: 32px; -fx-cursor: hand;");
                 }
             });
             paymentRow.getChildren().add(tb);
@@ -636,9 +636,9 @@ public class SalesView {
         HBox row = new HBox();
         row.setAlignment(Pos.CENTER_LEFT);
         Label lbl = new Label(label);
-        lbl.setStyle("-fx-font-size: 12px; -fx-text-fill: #35496a;");
+        lbl.setStyle("-fx-font-size: 12px; -fx-text-fill: -c-text2;");
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
-        valueLabel.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        valueLabel.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         row.getChildren().addAll(lbl, sp, valueLabel);
         return row;
     }
@@ -669,23 +669,23 @@ public class SalesView {
         HBox row = new HBox(10);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setPadding(new Insets(10, 16, 10, 16));
-        row.setStyle("-fx-border-color: transparent transparent #e4f0fc transparent; -fx-border-width: 0 0 1 0;");
+        row.setStyle("-fx-border-color: transparent transparent -c-hover transparent; -fx-border-width: 0 0 1 0;");
 
         VBox info = new VBox(2);
         Label name = new Label(item.getProductName());
-        name.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        name.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         Label detail = new Label(KESFormatter.formatNumber(item.getUnitPrice()) + " × " + (int) item.getQuantity());
-        detail.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
+        detail.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
         info.getChildren().addAll(name, detail);
         HBox.setHgrow(info, Priority.ALWAYS);
 
         // Qty controls
         Button minus = new Button("-");
-        minus.setStyle("-fx-background-color: #e4f0fc; -fx-background-radius: 4; -fx-font-size: 14px; -fx-pref-width: 28; -fx-pref-height: 28; -fx-cursor: hand; -fx-border-color: transparent;");
+        minus.setStyle("-fx-background-color: -c-hover; -fx-background-radius: 4; -fx-font-size: 14px; -fx-pref-width: 28; -fx-pref-height: 28; -fx-cursor: hand; -fx-border-color: transparent;");
         Label qty = new Label(String.valueOf((int) item.getQuantity()));
         qty.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-min-width: 24; -fx-alignment: center;");
         Button plus = new Button("+");
-        plus.setStyle("-fx-background-color: #e4f0fc; -fx-background-radius: 4; -fx-font-size: 14px; -fx-pref-width: 28; -fx-pref-height: 28; -fx-cursor: hand; -fx-border-color: transparent;");
+        plus.setStyle("-fx-background-color: -c-hover; -fx-background-radius: 4; -fx-font-size: 14px; -fx-pref-width: 28; -fx-pref-height: 28; -fx-cursor: hand; -fx-border-color: transparent;");
 
         minus.setOnAction(e -> {
             if (item.getQuantity() > 1) { item.setQuantity(item.getQuantity() - 1); refreshCart(); }
@@ -694,10 +694,10 @@ public class SalesView {
         plus.setOnAction(e -> { item.setQuantity(item.getQuantity() + 1); refreshCart(); });
 
         Label lineTotal = new Label(KESFormatter.formatNumber(item.getLineTotal()));
-        lineTotal.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #102a4c; -fx-min-width: 70; -fx-alignment: center-right;");
+        lineTotal.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: -c-text; -fx-min-width: 70; -fx-alignment: center-right;");
 
         Button removeBtn = new Button("✕");
-        removeBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #5b6f8f; -fx-cursor: hand; -fx-font-size: 12px; -fx-border-color: transparent; -fx-padding: 0;");
+        removeBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: -c-faint; -fx-cursor: hand; -fx-font-size: 12px; -fx-border-color: transparent; -fx-padding: 0;");
         removeBtn.setOnAction(e -> { cartItems.remove(item); refreshCart(); });
 
         row.getChildren().addAll(info, minus, qty, plus, lineTotal, removeBtn);
@@ -977,7 +977,7 @@ public class SalesView {
         TextField weightF = new TextField(); weightF.setPromptText("Weight in kg (optional)"); weightF.setText("0");
         TextField phoneF = new TextField(); phoneF.setPromptText("Customer phone (optional)");
         Label chargePreview = new Label("Charge: KES 0.00");
-        chargePreview.setStyle("-fx-font-weight:bold;-fx-text-fill:#1b5fd1;");
+        chargePreview.setStyle("-fx-font-weight:bold;-fx-text-fill:-c-primary-ink;");
 
         Runnable updatePreview = () -> {
             try {
@@ -1056,7 +1056,7 @@ public class SalesView {
     /** Builds the Customers tab pane (populated lazily on tab activation) */
     private VBox buildCustomersPane() {
         VBox pane = new VBox(0);
-        pane.setStyle("-fx-background-color:#f0f8ff;");
+        pane.setStyle("-fx-background-color:-c-page;");
         pane.setUserData("customers-pane");
         return pane;
     }
@@ -1068,11 +1068,11 @@ public class SalesView {
         com.kaziflow.utils.WrapRow header = new com.kaziflow.utils.WrapRow(12);
         header.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         header.setPadding(new Insets(14, 24, 14, 24));
-        header.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        header.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
         Label title = new Label("Customers");
-        title.setStyle("-fx-font-size:17px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        title.setStyle("-fx-font-size:17px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         TextField search = new TextField(); search.setPromptText("Search name, phone, email…"); search.setPrefWidth(260);
-        search.setStyle("-fx-pref-height:36px;-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:8;-fx-background-radius:8;-fx-font-size:13px;-fx-padding:0 8;");
+        search.setStyle("-fx-pref-height:36px;-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:8;-fx-background-radius:8;-fx-font-size:13px;-fx-padding:0 8;");
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         Button addBtn = new Button("+ Add Customer");
         addBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:36px;-fx-padding:0 16;-fx-cursor:hand;-fx-font-size:13px;");
@@ -1092,7 +1092,7 @@ public class SalesView {
 
         // Table
         TableView<String[]> tv = new TableView<>();
-        tv.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent;");
+        tv.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent;");
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         VBox.setVgrow(tv, Priority.ALWAYS);
 
@@ -1121,8 +1121,8 @@ public class SalesView {
             private final Button delBtn  = new Button("🗑");
             private final HBox box = new HBox(6, editBtn, delBtn);
             {
-                editBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:11px;-fx-cursor:hand;-fx-padding:3 8;");
-                delBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#fca5a5;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:#c42b3c;-fx-font-size:11px;-fx-cursor:hand;-fx-padding:3 6;");
+                editBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:11px;-fx-cursor:hand;-fx-padding:3 8;");
+                delBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:#fca5a5;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:-c-bad-ink;-fx-font-size:11px;-fx-cursor:hand;-fx-padding:3 6;");
                 editBtn.setOnAction(e -> showCustomerDialog(getTableView().getItems().get(getIndex()), tv, dao));
                 delBtn.setOnAction(e -> {
                     String[] row = getTableView().getItems().get(getIndex());
@@ -1152,10 +1152,10 @@ public class SalesView {
 
     private VBox cStatCard(String label, String value, String note) {
         VBox c = new VBox(4);
-        c.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:10;-fx-border-color:#d3e3f5;-fx-border-radius:10;-fx-border-width:1;-fx-padding:14 20;");
-        Label l = new Label(label); l.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;-fx-font-weight:bold;");
-        Label v = new Label(value); v.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
-        Label n = new Label(note);  n.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:10px;");
+        c.setStyle("-fx-background-color:-c-card;-fx-background-radius:10;-fx-border-color:-c-line;-fx-border-radius:10;-fx-border-width:1;-fx-padding:14 20;");
+        Label l = new Label(label); l.setStyle("-fx-text-fill:-c-faint;-fx-font-size:11px;-fx-font-weight:bold;");
+        Label v = new Label(value); v.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
+        Label n = new Label(note);  n.setStyle("-fx-text-fill:-c-faint;-fx-font-size:10px;");
         c.getChildren().addAll(l, v, n);
         return c;
     }
@@ -1165,7 +1165,7 @@ public class SalesView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle(existing == null ? "Add Customer" : "Edit Customer");
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color:-c-card;");
         dialog.getDialogPane().setPrefWidth(400);
 
         GridPane form = new GridPane(); form.setHgap(12); form.setVgap(12); form.setPadding(new Insets(20));
@@ -1199,12 +1199,12 @@ public class SalesView {
 
     private TextField fld(String prompt, String val) {
         TextField tf = new TextField(val); tf.setPromptText(prompt); tf.setPrefWidth(260);
-        tf.setStyle("-fx-pref-height:34px;-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
+        tf.setStyle("-fx-pref-height:34px;-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
         return tf;
     }
 
     private Label fl(String t) {
-        Label l = new Label(t); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#35496a;"); return l;
+        Label l = new Label(t); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:-c-text2;"); return l;
     }
 
     private void showAlert(String title, String msg) {
@@ -1226,7 +1226,7 @@ public class SalesView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Process Return — " + sale.getSaleNumber());
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color: #fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color: -c-card;");
         dialog.getDialogPane().setPrefWidth(480);
 
         GridPane form = new GridPane();
@@ -1249,7 +1249,7 @@ public class SalesView {
         reasonField.setPrefWidth(340);
 
         Label previewLabel = new Label();
-        previewLabel.setStyle("-fx-text-fill: #c42b3c; -fx-font-weight: bold; -fx-font-size: 13px;");
+        previewLabel.setStyle("-fx-text-fill: -c-bad-ink; -fx-font-weight: bold; -fx-font-size: 13px;");
 
         // Update preview on change
         Runnable updatePreview = () -> {
@@ -1266,7 +1266,7 @@ public class SalesView {
         qtyField.textProperty().addListener((o, ov, nv) -> updatePreview.run());
         updatePreview.run();
 
-        java.util.function.Function<String, Label> lbl = t -> { Label l = new Label(t); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#35496a;"); return l; };
+        java.util.function.Function<String, Label> lbl = t -> { Label l = new Label(t); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:-c-text2;"); return l; };
         form.addRow(0, lbl.apply("Item to return"), itemCombo);
         form.addRow(1, lbl.apply("Quantity"), qtyField);
         form.addRow(2, lbl.apply("Reason"), reasonField);

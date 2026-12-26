@@ -29,7 +29,7 @@ public class RestaurantView {
 
     private void buildUI() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color:#f0f8ff;");
+        root.setStyle("-fx-background-color:-c-page;");
 
         Button tablesBtn = tabBtn("🪑  Tables",       true);
         Button ordersBtn = tabBtn("📋  Open Orders",  false);
@@ -47,7 +47,7 @@ public class RestaurantView {
         menuBtn  .setOnAction(e -> { area.getChildren().setAll(menuView);   setActive(menuBtn, tablesBtn, ordersBtn); });
 
         HBox tabBar = new HBox(0, tablesBtn, ordersBtn, menuBtn);
-        tabBar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;-fx-padding:0 24;");
+        tabBar.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;-fx-padding:0 24;");
 
         VBox layout = new VBox(0, buildHeader(), tabBar, area);
         VBox.setVgrow(area, Priority.ALWAYS);
@@ -62,13 +62,13 @@ public class RestaurantView {
         HBox h = new HBox(16);
         h.setAlignment(Pos.CENTER_LEFT);
         h.setPadding(new Insets(16, 24, 16, 24));
-        h.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        h.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
 
         VBox tb = new VBox(2);
         Label t = new Label("🍽  Restaurant Manager");
-        t.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        t.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         Label s = new Label("Table management · Orders · KOT · Kitchen");
-        s.setStyle("-fx-font-size:12px;-fx-text-fill:#4a5d7c;");
+        s.setStyle("-fx-font-size:12px;-fx-text-fill:-c-muted;");
         tb.getChildren().addAll(t, s);
 
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
@@ -91,30 +91,30 @@ public class RestaurantView {
     }
 
     private Label statVal(String v) {
-        Label l = new Label(v); l.setStyle("-fx-font-size:18px;-fx-font-weight:bold;-fx-text-fill:#102a4c;"); return l;
+        Label l = new Label(v); l.setStyle("-fx-font-size:18px;-fx-font-weight:bold;-fx-text-fill:-c-text;"); return l;
     }
     private VBox statCard(String label, Label valLbl) {
-        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;-fx-font-weight:bold;");
+        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill:-c-faint;-fx-font-size:11px;-fx-font-weight:bold;");
         VBox card = new VBox(2, lbl, valLbl);
-        card.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:10;-fx-border-color:#d3e3f5;-fx-border-radius:10;-fx-border-width:1;-fx-padding:8 16;-fx-min-width:110px;");
+        card.setStyle("-fx-background-color:-c-card;-fx-background-radius:10;-fx-border-color:-c-line;-fx-border-radius:10;-fx-border-width:1;-fx-padding:8 16;-fx-min-width:110px;");
         return card;
     }
 
     // ── Tables View ────────────────────────────────────────────────────────
 
     private VBox buildTablesView() {
-        VBox v = new VBox(0); v.setStyle("-fx-background-color:#e4f0fc;");
+        VBox v = new VBox(0); v.setStyle("-fx-background-color:-c-hover;");
 
         // Legend
         HBox legend = new HBox(20);
         legend.setPadding(new Insets(10, 24, 10, 24));
         legend.setAlignment(Pos.CENTER_LEFT);
-        legend.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        legend.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
         legend.getChildren().addAll(
-            legendItem("#dcfce7","#0b7a53","Free"),
-            legendItem("#fee2e2","#c42b3c","Occupied"),
-            legendItem("#fef3c7","#9a5b00","Reserved"),
-            legendItem("#e4f0fc","#4a5d7c","Cleaning")
+            legendItem("-c-ok-soft","-c-ok-ink","Free"),
+            legendItem("-c-bad-soft","-c-bad-ink","Occupied"),
+            legendItem("-c-warn-soft","-c-warn-ink","Reserved"),
+            legendItem("-c-hover","-c-muted","Cleaning")
         );
 
         tableGrid = new FlowPane();
@@ -123,7 +123,7 @@ public class RestaurantView {
 
         ScrollPane scroll = new ScrollPane(tableGrid);
         scroll.setFitToWidth(true);
-        scroll.setStyle("-fx-background-color:#e4f0fc;-fx-background:#e4f0fc;");
+        scroll.setStyle("-fx-background-color:-c-hover;-fx-background:-c-hover;");
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
         v.getChildren().addAll(legend, scroll);
@@ -133,7 +133,7 @@ public class RestaurantView {
     private HBox legendItem(String bg, String text, String label) {
         StackPane box = new StackPane();
         box.setStyle("-fx-background-color:" + bg + ";-fx-background-radius:6;-fx-min-width:20;-fx-min-height:20;");
-        Label l = new Label(label); l.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:12px;");
+        Label l = new Label(label); l.setStyle("-fx-text-fill:-c-muted;-fx-font-size:12px;");
         HBox item = new HBox(6, box, l); item.setAlignment(Pos.CENTER_LEFT); return item;
     }
 
@@ -153,10 +153,10 @@ public class RestaurantView {
         String status = tbl[4];
         String bg, border, txtColor;
         switch (status) {
-            case "occupied"  -> { bg="#fee2e2"; border="#c42b3c"; txtColor="#c42b3c"; }
-            case "reserved"  -> { bg="#fef3c7"; border="#9a5b00"; txtColor="#9a5b00"; }
-            case "cleaning"  -> { bg="#e4f0fc"; border="#5b6f8f"; txtColor="#4a5d7c"; }
-            default          -> { bg="#dcfce7"; border="#0b7a53"; txtColor="#0b7a53"; }
+            case "occupied"  -> { bg="-c-bad-soft"; border="-c-bad-ink"; txtColor="-c-bad-ink"; }
+            case "reserved"  -> { bg="-c-warn-soft"; border="-c-warn-ink"; txtColor="-c-warn-ink"; }
+            case "cleaning"  -> { bg="-c-hover"; border="-c-faint"; txtColor="-c-muted"; }
+            default          -> { bg="-c-ok-soft"; border="-c-ok-ink"; txtColor="-c-ok-ink"; }
         }
 
         VBox card = new VBox(8);
@@ -169,7 +169,7 @@ public class RestaurantView {
         Label tableNo = new Label(tbl[1]);
         tableNo.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:" + txtColor + ";");
         Label section = new Label(tbl[3] + " · " + tbl[2] + " seats");
-        section.setStyle("-fx-font-size:10px;-fx-text-fill:#4a5d7c;");
+        section.setStyle("-fx-font-size:10px;-fx-text-fill:-c-muted;");
         Label statusLbl = new Label(status.toUpperCase());
         statusLbl.setStyle("-fx-font-size:10px;-fx-font-weight:bold;-fx-text-fill:" + txtColor + ";");
 
@@ -177,9 +177,9 @@ public class RestaurantView {
 
         if ("occupied".equals(status) && !tbl[5].isEmpty()) {
             Label ordLbl = new Label(tbl[5]);
-            ordLbl.setStyle("-fx-font-size:10px;-fx-text-fill:#c42b3c;");
+            ordLbl.setStyle("-fx-font-size:10px;-fx-text-fill:-c-bad-ink;");
             Label amtLbl = new Label("KES " + KESFormatter.formatShort(Double.parseDouble(tbl[6])));
-            amtLbl.setStyle("-fx-font-size:11px;-fx-font-weight:bold;-fx-text-fill:#c42b3c;");
+            amtLbl.setStyle("-fx-font-size:11px;-fx-font-weight:bold;-fx-text-fill:-c-bad-ink;");
             card.getChildren().addAll(ordLbl, amtLbl);
         }
 
@@ -231,7 +231,7 @@ public class RestaurantView {
         Dialog<ButtonType> dialog = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Order — " + tableNo);
-        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color:-c-card;");
         dialog.getDialogPane().setPrefWidth(720);
         dialog.getDialogPane().setPrefHeight(580);
 
@@ -241,12 +241,12 @@ public class RestaurantView {
         // Left — menu
         VBox menuPane = new VBox(0);
         menuPane.setPrefWidth(400);
-        menuPane.setStyle("-fx-background-color:#f0f8ff;");
+        menuPane.setStyle("-fx-background-color:-c-page;");
 
         // Category filter
         HBox catBar = new HBox(6);
         catBar.setPadding(new Insets(10, 12, 10, 12));
-        catBar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        catBar.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
         ToggleGroup catGroup = new ToggleGroup();
         ToggleButton allCat = catFilterBtn("All", null, catGroup, true);
         catBar.getChildren().add(allCat);
@@ -259,17 +259,17 @@ public class RestaurantView {
         menuGrid.setHgap(8); menuGrid.setVgap(8); menuGrid.setPadding(new Insets(12));
         ScrollPane menuScroll = new ScrollPane(menuGrid);
         menuScroll.setFitToWidth(true);
-        menuScroll.setStyle("-fx-background:#f0f8ff;-fx-background-color:#f0f8ff;");
+        menuScroll.setStyle("-fx-background:-c-page;-fx-background-color:-c-page;");
         VBox.setVgrow(menuScroll, Priority.ALWAYS);
         menuPane.getChildren().addAll(catBar, menuScroll);
 
         // Right — cart
         VBox cartPane = new VBox(0);
         cartPane.setPrefWidth(320);
-        cartPane.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent transparent #d3e3f5;-fx-border-width:0 0 0 1;");
+        cartPane.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent transparent -c-line;-fx-border-width:0 0 0 1;");
 
         Label cartTitle = new Label("Order — " + tableNo);
-        cartTitle.setStyle("-fx-font-size:14px;-fx-font-weight:bold;-fx-text-fill:#102a4c;-fx-padding:14 16;");
+        cartTitle.setStyle("-fx-font-size:14px;-fx-font-weight:bold;-fx-text-fill:-c-text;-fx-padding:14 16;");
 
         ObservableList<String[]> cartItems = FXCollections.observableArrayList();
         ListView<String[]> cartList = new ListView<>(cartItems);
@@ -281,9 +281,9 @@ public class RestaurantView {
                 HBox row = new HBox(8);
                 row.setAlignment(Pos.CENTER_LEFT);
                 Label name = new Label(item[0]); name.setStyle("-fx-font-size:12px;-fx-font-weight:bold;"); HBox.setHgrow(name, Priority.ALWAYS);
-                Label qty = new Label("x" + item[1]); qty.setStyle("-fx-font-size:12px;-fx-text-fill:#4a5d7c;");
+                Label qty = new Label("x" + item[1]); qty.setStyle("-fx-font-size:12px;-fx-text-fill:-c-muted;");
                 Label price = new Label("KES " + item[2]); price.setStyle("-fx-font-size:12px;-fx-font-weight:bold;");
-                Button del = new Button("✕"); del.setStyle("-fx-background-color:transparent;-fx-text-fill:#c42b3c;-fx-cursor:hand;");
+                Button del = new Button("✕"); del.setStyle("-fx-background-color:transparent;-fx-text-fill:-c-bad-ink;-fx-cursor:hand;");
                 del.setOnAction(e -> cartItems.remove(item));
                 row.getChildren().addAll(name, qty, price, del);
                 setGraphic(row);
@@ -292,7 +292,7 @@ public class RestaurantView {
 
         // Total row
         Label totalLbl = new Label("KES 0.00");
-        totalLbl.setStyle("-fx-font-size:18px;-fx-font-weight:bold;-fx-text-fill:#102a4c;-fx-padding:0 16;");
+        totalLbl.setStyle("-fx-font-size:18px;-fx-font-weight:bold;-fx-text-fill:-c-text;-fx-padding:0 16;");
         cartItems.addListener((javafx.collections.ListChangeListener<String[]>) c -> {
             double total = cartItems.stream()
                 .mapToDouble(i -> { try { return Double.parseDouble(i[2]); } catch (Exception ex) { return 0; } })
@@ -303,11 +303,11 @@ public class RestaurantView {
         HBox totalRow = new HBox(new Label("Total: "), totalLbl);
         totalRow.setPadding(new Insets(8, 16, 8, 16));
         totalRow.setAlignment(Pos.CENTER_LEFT);
-        totalRow.setStyle("-fx-border-color:#d3e3f5 transparent transparent transparent;-fx-border-width:1 0 0 0;");
+        totalRow.setStyle("-fx-border-color:-c-line transparent transparent transparent;-fx-border-width:1 0 0 0;");
 
         // Waiter field
         TextField waiterF = new TextField(); waiterF.setPromptText("Waiter name");
-        waiterF.setStyle("-fx-margin:8;-fx-pref-height:32px;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:12px;-fx-padding:0 8;");
+        waiterF.setStyle("-fx-margin:8;-fx-pref-height:32px;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:12px;-fx-padding:0 8;");
         HBox waiterRow = new HBox(waiterF); waiterRow.setPadding(new Insets(8,16,8,16)); HBox.setHgrow(waiterF, Priority.ALWAYS);
 
         cartPane.getChildren().addAll(cartTitle, cartList, totalRow, waiterRow);
@@ -323,11 +323,11 @@ public class RestaurantView {
                 VBox card = new VBox(4);
                 card.setAlignment(Pos.CENTER);
                 card.setPrefWidth(110); card.setPrefHeight(90);
-                card.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:10;-fx-border-color:#d3e3f5;-fx-border-radius:10;-fx-border-width:1;-fx-padding:8;-fx-cursor:hand;");
+                card.setStyle("-fx-background-color:-c-card;-fx-background-radius:10;-fx-border-color:-c-line;-fx-border-radius:10;-fx-border-width:1;-fx-padding:8;-fx-cursor:hand;");
                 Label nameL = new Label(item[1]); nameL.setWrapText(true); nameL.setMaxWidth(100);
-                nameL.setStyle("-fx-font-size:11px;-fx-font-weight:bold;-fx-text-fill:#102a4c;-fx-text-alignment:center;");
+                nameL.setStyle("-fx-font-size:11px;-fx-font-weight:bold;-fx-text-fill:-c-text;-fx-text-alignment:center;");
                 Label priceL = new Label("KES " + KESFormatter.formatShort(Double.parseDouble(item[3])));
-                priceL.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#1b5fd1;");
+                priceL.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:-c-primary-ink;");
                 card.getChildren().addAll(nameL, priceL);
                 card.setOnMouseClicked(e -> {
                     double unitPrice = Double.parseDouble(item[3]);
@@ -385,7 +385,7 @@ public class RestaurantView {
         ToggleButton btn = new ToggleButton(label);
         btn.setToggleGroup(group); btn.setUserData(catId); btn.setSelected(selected);
         String base = "-fx-background-radius:20;-fx-border-radius:20;-fx-border-width:1;-fx-pref-height:28px;-fx-padding:0 12;-fx-font-size:11px;-fx-cursor:hand;";
-        String off = base + "-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-text-fill:#35496a;";
+        String off = base + "-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-text-fill:-c-text2;";
         String on  = base + "-fx-background-color:#1b5fd1;-fx-border-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;";
         btn.setStyle(selected ? on : off);
         btn.selectedProperty().addListener((obs, was, is) -> btn.setStyle(is ? on : off));
@@ -422,10 +422,10 @@ public class RestaurantView {
     // ── Orders View ────────────────────────────────────────────────────────
 
     private VBox buildOrdersView() {
-        VBox v = new VBox(0); v.setStyle("-fx-background-color:#fbfdff;");
+        VBox v = new VBox(0); v.setStyle("-fx-background-color:-c-card;");
         TableView<String[]> tv = new TableView<>(orderData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:#fbfdff;");
+        tv.setStyle("-fx-background-color:-c-card;");
         VBox.setVgrow(tv, Priority.ALWAYS);
 
         String[] hdrs = {"Order #","Table","Type","Waiter","Status","Total (KES)","Time"};
@@ -439,9 +439,9 @@ public class RestaurantView {
         TableColumn<String[],Void> actCol = new TableColumn<>("");
         actCol.setPrefWidth(160);
         actCol.setCellFactory(c -> new TableCell<>(){
-            private final Button kotBtn  = btn2("🖨 KOT",    "#9a5b00");
-            private final Button paidBtn = btn2("✓ Paid",   "#0b7a53");
-            private final Button cancelBtn = btn2("✕",      "#c42b3c");
+            private final Button kotBtn  = btn2("🖨 KOT",    "-c-warn-ink");
+            private final Button paidBtn = btn2("✓ Paid",   "-c-ok-ink");
+            private final Button cancelBtn = btn2("✕",      "-c-bad-ink");
             private final HBox box = new HBox(5, kotBtn, paidBtn, cancelBtn);
             {
                 kotBtn.setOnAction(e -> {
@@ -479,13 +479,13 @@ public class RestaurantView {
     // ── Menu Management View ───────────────────────────────────────────────
 
     private VBox buildMenuView() {
-        VBox v = new VBox(0); v.setStyle("-fx-background-color:#f0f8ff;");
+        VBox v = new VBox(0); v.setStyle("-fx-background-color:-c-page;");
 
         HBox hdr = new HBox(12);
         hdr.setAlignment(Pos.CENTER_LEFT);
         hdr.setPadding(new Insets(14,24,14,24));
-        hdr.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
-        Label title = new Label("Menu Items"); title.setStyle("-fx-font-size:16px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        hdr.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
+        Label title = new Label("Menu Items"); title.setStyle("-fx-font-size:16px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         Button addBtn = new Button("+ Add Menu Item");
         addBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
@@ -494,7 +494,7 @@ public class RestaurantView {
 
         TableView<String[]> tv = new TableView<>(FXCollections.observableArrayList(dao.getMenuItems(null)));
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:#fbfdff;");
+        tv.setStyle("-fx-background-color:-c-card;");
         VBox.setVgrow(tv, Priority.ALWAYS);
         String[] cols = {"ID","Name","Description","Price (KES)","Station","Prep (min)","Category"};
         for (int i=0;i<cols.length;i++) {
@@ -511,7 +511,7 @@ public class RestaurantView {
         Dialog<ButtonType> dialog = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Add Menu Item");
-        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color:-c-card;");
         dialog.getDialogPane().setPrefWidth(440);
 
         GridPane form = new GridPane(); form.setHgap(12); form.setVgap(12); form.setPadding(new Insets(20));
@@ -553,23 +553,23 @@ public class RestaurantView {
     private Button tabBtn(String label, boolean active) {
         Button b = new Button(label);
         String base="-fx-background-color:transparent;-fx-border-color:transparent;-fx-pref-height:44px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;";
-        b.setStyle(base+(active?"-fx-text-fill:#1b5fd1;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;":"-fx-text-fill:#4a5d7c;"));
+        b.setStyle(base+(active?"-fx-text-fill:-c-primary-ink;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;":"-fx-text-fill:-c-muted;"));
         return b;
     }
     private void setActive(Button active, Button... rest) {
         String base="-fx-background-color:transparent;-fx-pref-height:44px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;";
-        active.setStyle(base+"-fx-text-fill:#1b5fd1;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;");
-        for (Button b:rest) b.setStyle(base+"-fx-text-fill:#4a5d7c;-fx-border-color:transparent;");
+        active.setStyle(base+"-fx-text-fill:-c-primary-ink;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;");
+        for (Button b:rest) b.setStyle(base+"-fx-text-fill:-c-muted;-fx-border-color:transparent;");
     }
     private Button btn2(String t, String color){
         Button b=new Button(t);
-        b.setStyle("-fx-background-color:#fbfdff;-fx-border-color:"+color+";-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:11px;-fx-text-fill:"+color+";-fx-cursor:hand;-fx-padding:3 8;");
+        b.setStyle("-fx-background-color:-c-card;-fx-border-color:"+color+";-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:11px;-fx-text-fill:"+color+";-fx-cursor:hand;-fx-padding:3 8;");
         return b;
     }
     private TextField fld(String prompt, String val){
         TextField tf=new TextField(val); tf.setPromptText(prompt); tf.setPrefWidth(240);
-        tf.setStyle("-fx-pref-height:34px;-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
+        tf.setStyle("-fx-pref-height:34px;-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
         return tf;
     }
-    private Label lbl(String t){Label l=new Label(t);l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#35496a;");return l;}
+    private Label lbl(String t){Label l=new Label(t);l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:-c-text2;");return l;}
 }

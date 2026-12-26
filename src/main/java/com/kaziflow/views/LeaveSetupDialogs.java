@@ -36,7 +36,7 @@ public final class LeaveSetupDialogs {
 
     private static boolean canManage() { return PermissionService.getInstance().canPerform(LeaveService.MANAGE); }
     private static void show(Label l, String s) { l.setText(s == null ? "" : s); l.setManaged(s != null); l.setVisible(s != null); }
-    private static Label errorLabel(String id) { Label l = new Label(); l.setId(id); l.setWrapText(true); l.setStyle("-fx-text-fill:#b91c1c;"); l.setManaged(false); l.setVisible(false); return l; }
+    private static Label errorLabel(String id) { Label l = new Label(); l.setId(id); l.setWrapText(true); l.setStyle("-fx-text-fill:-c-bad-ink;"); l.setManaged(false); l.setVisible(false); return l; }
     private static Button small(String text, String id) { Button b = new Button(text); b.setId(id); return b; }
 
     // ── leave types ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -60,14 +60,14 @@ public final class LeaveSetupDialogs {
             for (LeaveType t : LeaveService.types(false)) {
                 Label n = new Label(t.name()); n.setStyle("-fx-font-weight:bold;");
                 Label m = new Label((t.daysPerYear() == null ? "no limit" : LeaveService.trim(t.daysPerYear()) + " days a year") + "  ·  " + (t.calendarDays() ? "calendar days" : "working days") + "  ·  " + (t.paid() ? "paid" : "unpaid") + (t.active() ? "" : "  ·  SWITCHED OFF"));
-                m.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;");
+                m.setStyle("-fx-text-fill:-c-muted;-fx-font-size:11px;");
                 VBox text = new VBox(2, n, m); HBox.setHgrow(text, Priority.ALWAYS);
                 Button edit = small("Edit", "ls-edit-" + t.id());
                 edit.setOnAction(e -> { editing[0] = t.id(); formTitle.setText("Edit leave type"); name.setText(t.name()); days.setText(t.daysPerYear() == null ? "" : LeaveService.trim(t.daysPerYear())); calendar.setSelected(t.calendarDays()); paid.setSelected(t.paid()); active.setSelected(t.active()); });
-                Button del = small("Delete", "ls-delete-" + t.id()); del.setStyle("-fx-text-fill:#c42b3c;");
+                Button del = small("Delete", "ls-delete-" + t.id()); del.setStyle("-fx-text-fill:-c-bad-ink;");
                 del.setOnAction(e -> { if (!confirmDelete.apply("Delete the leave type \"" + t.name() + "\"?")) return; String msg = LeaveService.deleteType(t.id()); show(error, msg); if (msg == null) reload[0].run(); });
                 HBox row = new HBox(8, text, edit, del); row.setAlignment(Pos.CENTER_LEFT); row.setId("ls-type-" + t.id());
-                row.setStyle("-fx-background-color:#f0f8ff;-fx-background-radius:8;-fx-padding:8 10;"); list.getChildren().add(row);
+                row.setStyle("-fx-background-color:-c-page;-fx-background-radius:8;-fx-padding:8 10;"); list.getChildren().add(row);
             }
         };
         save.setOnAction(e -> {
@@ -98,12 +98,12 @@ public final class LeaveSetupDialogs {
             list.getChildren().clear();
             if (!canManage()) { Label l = new Label("You do not have permission to manage leave setup."); l.setId("lh-noperm"); list.getChildren().add(l); return; }
             List<Holiday> hs = LeaveService.holidays();
-            if (hs.isEmpty()) { Label l = new Label("No holidays listed yet. Weekends are handled by the working week; add public holidays here."); l.setId("lh-none"); l.setWrapText(true); l.setStyle("-fx-text-fill:#5b6f8f;"); list.getChildren().add(l); }
+            if (hs.isEmpty()) { Label l = new Label("No holidays listed yet. Weekends are handled by the working week; add public holidays here."); l.setId("lh-none"); l.setWrapText(true); l.setStyle("-fx-text-fill:-c-faint;"); list.getChildren().add(l); }
             for (Holiday h : hs) {
                 Label t = new Label(h.date() + "  ·  " + h.name() + (h.yearly() ? "  (every year)" : "")); HBox.setHgrow(t, Priority.ALWAYS); t.setMaxWidth(Double.MAX_VALUE);
-                Button del = small("Delete", "lh-del-" + h.id()); del.setStyle("-fx-text-fill:#c42b3c;");
+                Button del = small("Delete", "lh-del-" + h.id()); del.setStyle("-fx-text-fill:-c-bad-ink;");
                 del.setOnAction(e -> { if (!confirmDelete.apply("Delete " + h.name() + " (" + h.date() + ")?")) return; String msg = LeaveService.deleteHoliday(h.id()); show(error, msg); if (msg == null) reload[0].run(); });
-                HBox row = new HBox(8, t, del); row.setAlignment(Pos.CENTER_LEFT); row.setId("lh-row-" + h.id()); row.setStyle("-fx-background-color:#f0f8ff;-fx-background-radius:8;-fx-padding:6 10;"); list.getChildren().add(row);
+                HBox row = new HBox(8, t, del); row.setAlignment(Pos.CENTER_LEFT); row.setId("lh-row-" + h.id()); row.setStyle("-fx-background-color:-c-page;-fx-background-radius:8;-fx-padding:6 10;"); list.getChildren().add(row);
             }
         };
         add.setOnAction(e -> { String msg = LeaveService.addHoliday(date.getValue(), name.getText(), yearly.isSelected()); show(error, msg); if (msg == null) { date.setValue(null); name.clear(); yearly.setSelected(false); reload[0].run(); } });

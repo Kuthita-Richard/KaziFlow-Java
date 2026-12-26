@@ -90,7 +90,7 @@ public class ProfileSelector {
         HBox footer = new HBox(16);
         footer.setAlignment(Pos.CENTER_RIGHT);
         footer.setPadding(new Insets(14, 28, 18, 28));
-        footer.setStyle("-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-width: 1 0 0 0;");
+        footer.setStyle("-fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-width: 1 0 0 0;");
 
         selectedLabel = new Label("Selected: " + selected.displayName);
         selectedLabel.setStyle("-fx-text-fill: #64748b; -fx-font-size: 12px;");
@@ -218,7 +218,7 @@ public class ProfileSelector {
         String base = "-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-width: 2;";
         return isSelected
             ? base + " -fx-background-color: #eff6ff; -fx-border-color: #2563eb;"
-            : base + " -fx-background-color: white; -fx-border-color: #e2e8f0;";
+            : base + " -fx-background-color: -c-card; -fx-border-color: #e2e8f0;";
     }
 
     /** Builds the short "Includes: ..." text for a card, skipping universal modules, capped so cards stay small. */

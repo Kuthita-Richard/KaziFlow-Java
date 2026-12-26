@@ -38,7 +38,7 @@ public class StockTakeView {
         dialogStage.setTitle("Stock Take");
 
         root = new BorderPane();
-        root.setStyle("-fx-background-color: #f0f8ff;");
+        root.setStyle("-fx-background-color: -c-page;");
         showHistoryScreen();
 
         javafx.scene.Scene scene = new javafx.scene.Scene(root, 720, 560);
@@ -54,7 +54,7 @@ public class StockTakeView {
 
         HBox header = new HBox();
         Label title = new Label("Stock Take History");
-        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         Button newBtn = new Button("+ Start New Count");
@@ -122,7 +122,7 @@ public class StockTakeView {
         backBtn.setStyle("-fx-background-color: transparent; -fx-cursor: hand; -fx-font-size: 13px;");
         backBtn.setOnAction(e -> showHistoryScreen());
         Label title = new Label(readOnly ? "Completed Count — Read Only" : "Counting in Progress");
-        title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 

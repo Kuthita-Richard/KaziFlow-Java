@@ -59,15 +59,15 @@ public class BranchView {
 
     private VBox buildBranchesTab() {
         VBox root = new VBox(0);
-        root.setStyle("-fx-background-color:#f0f8ff;");
+        root.setStyle("-fx-background-color:-c-page;");
 
         // Header
         HBox header = new HBox(12);
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(16, 24, 16, 24));
-        header.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        header.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
         Label title = new Label("Branches");
-        title.setStyle("-fx-font-size:17px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        title.setStyle("-fx-font-size:17px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         Button addBtn = new Button("+ Add Branch");
         addBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:36px;-fx-padding:0 16;-fx-cursor:hand;");
@@ -77,7 +77,7 @@ public class BranchView {
         // Table
         TableView<String[]> tv = new TableView<>(branchData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:#fbfdff;");
+        tv.setStyle("-fx-background-color:-c-card;");
         VBox.setVgrow(tv, Priority.ALWAYS);
 
         String[] cols = {"ID", "Branch Name", "Address", "Phone", "Manager", "Status"};
@@ -95,7 +95,7 @@ public class BranchView {
         actCol.setCellFactory(c -> new TableCell<>() {
             private final Button editBtn = new Button("✎ Edit");
             {
-                editBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:11px;-fx-cursor:hand;-fx-padding:3 10;");
+                editBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:11px;-fx-cursor:hand;-fx-padding:3 10;");
                 editBtn.setOnAction(e -> showBranchDialog(getTableView().getItems().get(getIndex())));
             }
             @Override protected void updateItem(Void v, boolean empty) { super.updateItem(v, empty); setGraphic(empty ? null : editBtn); }
@@ -115,7 +115,7 @@ public class BranchView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle(existing == null ? "Add Branch" : "Edit Branch");
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color:-c-card;");
         dialog.getDialogPane().setPrefWidth(420);
 
         GridPane form = new GridPane(); form.setHgap(12); form.setVgap(12); form.setPadding(new Insets(20));
@@ -154,19 +154,19 @@ public class BranchView {
 
     private VBox buildTransfersTab() {
         VBox root = new VBox(0);
-        root.setStyle("-fx-background-color:#f0f8ff;");
+        root.setStyle("-fx-background-color:-c-page;");
 
         HBox header = new HBox(12);
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(16, 24, 16, 24));
-        header.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        header.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
         Label title = new Label("Stock Transfers");
-        title.setStyle("-fx-font-size:17px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        title.setStyle("-fx-font-size:17px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
 
         // Stats
         Label pendingBadge = new Label();
-        pendingBadge.setStyle("-fx-background-color:#fef3c7;-fx-text-fill:#9a5b00;-fx-font-weight:bold;-fx-background-radius:20;-fx-padding:4 12;-fx-font-size:12px;");
+        pendingBadge.setStyle("-fx-background-color:-c-warn-soft;-fx-text-fill:-c-warn-ink;-fx-font-weight:bold;-fx-background-radius:20;-fx-padding:4 12;-fx-font-size:12px;");
         int pending = branchDAO.getPendingTransferCount();
         pendingBadge.setText(pending + " Pending");
 
@@ -178,7 +178,7 @@ public class BranchView {
         // Transfer table
         TableView<String[]> tv = new TableView<>(transferData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:#fbfdff;");
+        tv.setStyle("-fx-background-color:-c-card;");
         VBox.setVgrow(tv, Priority.ALWAYS);
 
         String[] cols = {"Transfer #", "From", "To", "Product", "Qty", "Status", "Notes", "Date"};
@@ -196,7 +196,7 @@ public class BranchView {
         statusCol.setCellFactory(c -> new TableCell<>() {
             private final Button recvBtn = new Button("✔ Receive");
             {
-                recvBtn.setStyle("-fx-background-color:#dcfce7;-fx-text-fill:#0b7a53;-fx-font-weight:bold;-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:11px;-fx-cursor:hand;-fx-padding:4 10;");
+                recvBtn.setStyle("-fx-background-color:-c-ok-soft;-fx-text-fill:-c-ok-ink;-fx-font-weight:bold;-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:11px;-fx-cursor:hand;-fx-padding:4 10;");
                 recvBtn.setOnAction(e -> {
                     String[] row = getTableView().getItems().get(getIndex());
                     if ("pending".equals(row[5]) || "dispatched".equals(row[5])) {
@@ -236,7 +236,7 @@ public class BranchView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("New Stock Transfer");
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color:-c-card;");
         dialog.getDialogPane().setPrefWidth(460);
 
         GridPane form = new GridPane(); form.setHgap(12); form.setVgap(12); form.setPadding(new Insets(20));
@@ -318,11 +318,11 @@ public class BranchView {
 
     private TextField field(String prompt, String val) {
         TextField tf = new TextField(val); tf.setPromptText(prompt); tf.setPrefWidth(280);
-        tf.setStyle("-fx-pref-height:34px;-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
+        tf.setStyle("-fx-pref-height:34px;-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
         return tf;
     }
 
     private Label lbl(String text) {
-        Label l = new Label(text); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#35496a;"); return l;
+        Label l = new Label(text); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:-c-text2;"); return l;
     }
 }

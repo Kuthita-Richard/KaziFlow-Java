@@ -41,6 +41,38 @@ public class ResponsiveCheck {
         seen++;
     }
 
+    static int unreadable;
+
+    static double lum(javafx.scene.paint.Color c) {
+        double[] v = {c.getRed(), c.getGreen(), c.getBlue()};
+        for (int i = 0; i < 3; i++) v[i] = v[i] <= 0.03928 ? v[i] / 12.92 : Math.pow((v[i] + 0.055) / 1.055, 2.4);
+        return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+    }
+
+    static javafx.scene.paint.Color behind(Node n) {
+        for (Node p = n; p != null; p = p.getParent())
+            if (p instanceof javafx.scene.layout.Region r && r.getBackground() != null) {
+                var fills = r.getBackground().getFills();
+                for (int i = fills.size() - 1; i >= 0; i--) {
+                    if (fills.get(i).getFill() instanceof javafx.scene.paint.Color c && c.getOpacity() > 0.5) return c;
+                    if (fills.get(i).getFill() instanceof javafx.scene.paint.LinearGradient g) return g.getStops().get(0).getColor();
+                }
+            }
+        return javafx.scene.paint.Color.WHITE;
+    }
+
+    /** Text closer than 3:1 to its background, which is hard or impossible to read. */
+    static void contrast(Node n, List<String> out) {
+        if (!n.isVisible() || n.isDisabled()) return;
+        if (n instanceof Labeled l && l.getText() != null && l.getText().strip().length() > 1 && l.getTextFill() instanceof javafx.scene.paint.Color fg) {
+            var bg = behind(l);
+            double a = lum(fg), b = lum(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            if (ratio < 3) out.add("\"" + l.getText() + "\" " + fg.toString().substring(2, 8) + " on " + bg.toString().substring(2, 8));
+        }
+        if (n instanceof ScrollPane sp && sp.getContent() != null) contrast(sp.getContent(), out);
+        if (n instanceof Parent p) p.getChildrenUnmodifiable().forEach(c -> contrast(c, out));
+    }
+
     public static void main(String[] args) throws Exception {
         boolean dark = List.of(args).contains("dark"), shots = List.of(args).contains("shots");
         DatabaseManager.getInstance().initialize();
@@ -75,6 +107,11 @@ public class ResponsiveCheck {
                             List<String> out = new ArrayList<>();
                             clipped(root, width, out);
                             if (!out.isEmpty()) { total[0] += out.size(); System.out.println("CLIP " + id + " @" + width + ": " + out.size() + " " + out.subList(0, Math.min(3, out.size()))); }
+                            if (width == 1280) {
+                                List<String> low = new ArrayList<>();
+                                contrast(root, low);
+                                if (!low.isEmpty()) { low = low.stream().distinct().toList(); unreadable += low.size(); System.out.println("CONTRAST " + id + ": " + low.size() + " " + low.subList(0, Math.min(4, low.size()))); }
+                            }
                             if (shots && width != 1700) {
                                 WritableImage w = root.snapshot(null, null);
                                 var b = new java.awt.image.BufferedImage((int) w.getWidth(), (int) w.getHeight(), 2);
@@ -89,6 +126,7 @@ public class ResponsiveCheck {
         });
         done.await(150, java.util.concurrent.TimeUnit.SECONDS);
         ThemeManager.getInstance().setTheme(ThemeManager.Theme.LIGHT);
+        System.out.println("unreadable texts: " + unreadable);
         System.out.println("clipped controls: " + total[0] + " of " + seen + " examined");
         System.exit(0);
     }

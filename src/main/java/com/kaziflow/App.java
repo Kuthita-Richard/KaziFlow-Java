@@ -21,6 +21,7 @@ public class App extends Application {
 
     @Override
     public void start(Stage primaryStage) throws Exception {
+        com.kaziflow.utils.ThemeManager.getInstance().styleDialogs();   // before any window or pop-up can open
 
         // ── 0. Database encryption (if passphrase was previously set) ────
         DatabaseEncryption enc = DatabaseEncryption.getInstance(DB_DIR);
@@ -46,8 +47,6 @@ public class App extends Application {
                 return;
             }
         }
-
-        com.kaziflow.utils.ThemeManager.getInstance().styleDialogs();
 
         // A LAN client that cannot reach its host must be able to fix that before login.
         if (!com.kaziflow.views.LanConnectDialog.ensureReachable()) {

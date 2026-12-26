@@ -25,17 +25,17 @@ public class HelpView {
 
     private void buildUI() {
         root = new VBox(0);
-        root.setStyle("-fx-background-color: #f0f8ff;");
+        root.setStyle("-fx-background-color: -c-page;");
 
         // Top bar
         HBox topbar = new HBox(12);
         topbar.setAlignment(Pos.CENTER_LEFT);
         topbar.setPadding(new Insets(0, 24, 0, 24));
         topbar.setPrefHeight(60);
-        topbar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
+        topbar.setStyle("-fx-background-color: -c-card; -fx-border-color: transparent transparent -c-line transparent; -fx-border-width: 0 0 1 0;");
 
         Label pageTitle = new Label("Help & Support");
-        pageTitle.setStyle("-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        pageTitle.setStyle("-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         Region spacer = new Region(); HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Button feedbackBtn = new Button("📧 Send Feedback");
@@ -47,7 +47,7 @@ public class HelpView {
         // Scrollable content
         ScrollPane scroll = new ScrollPane();
         scroll.setFitToWidth(true);
-        scroll.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+        scroll.setStyle("-fx-background-color: transparent;");
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
         VBox content = new VBox(20);
@@ -56,9 +56,9 @@ public class HelpView {
         // ── Header ────────────────────────────────────────────────────
         VBox header = new VBox(6);
         Label title = new Label("How can we help?");
-        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         Label subtitle = new Label("" + com.kaziflow.brand.Brand.productFullName() + " v" + com.kaziflow.brand.Brand.version() + " — " + com.kaziflow.brand.Brand.tagline() + ". Find answers, shortcuts, and contact support below.");
-        subtitle.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 13px;");
+        subtitle.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 13px;");
         header.getChildren().addAll(title, subtitle);
 
         // ── Quick Links ───────────────────────────────────────────────
@@ -98,12 +98,12 @@ public class HelpView {
         for (int i = 0; i < shortcuts.length; i++) {
             Label key = new Label(shortcuts[i][0]);
             key.setStyle(
-                "-fx-font-family: monospace; -fx-font-size: 12px; -fx-text-fill: #102a4c;" +
-                "-fx-background-color: #e4f0fc; -fx-border-color: #b7cde8; -fx-border-radius: 4;" +
+                "-fx-font-family: monospace; -fx-font-size: 12px; -fx-text-fill: -c-text;" +
+                "-fx-background-color: -c-hover; -fx-border-color: -c-line2; -fx-border-radius: 4;" +
                 "-fx-background-radius: 4; -fx-padding: 2 8;"
             );
             Label desc = new Label(shortcuts[i][1]);
-            desc.setStyle("-fx-font-size: 13px; -fx-text-fill: #35496a;");
+            desc.setStyle("-fx-font-size: 13px; -fx-text-fill: -c-text2;");
             grid.add(key, (i < 6 ? 0 : 2), (i < 6 ? i : i - 6));
             grid.add(desc, (i < 6 ? 1 : 3), (i < 6 ? i : i - 6));
         }
@@ -128,7 +128,7 @@ public class HelpView {
             HBox row = new HBox(14);
             row.setAlignment(Pos.TOP_LEFT);
             row.setPadding(new Insets(12, 0, 12, 0));
-            row.setStyle("-fx-border-color: transparent transparent #e4f0fc transparent; -fx-border-width: 0 0 1 0;");
+            row.setStyle("-fx-border-color: transparent transparent -c-hover transparent; -fx-border-width: 0 0 1 0;");
 
             Label icon = new Label(m[0]);
             icon.setStyle("-fx-font-size: 20px;");
@@ -136,9 +136,9 @@ public class HelpView {
 
             VBox info = new VBox(3);
             Label name = new Label(m[1]);
-            name.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
+            name.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: -c-text;");
             Label desc = new Label(m[2]);
-            desc.setStyle("-fx-font-size: 12px; -fx-text-fill: #4a5d7c;");
+            desc.setStyle("-fx-font-size: 12px; -fx-text-fill: -c-muted;");
             desc.setWrapText(true);
             info.getChildren().addAll(name, desc);
 
@@ -170,10 +170,10 @@ public class HelpView {
             TitledPane tp = new TitledPane(faq[0], null);
             Label ans = new Label(faq[1]);
             ans.setWrapText(true);
-            ans.setStyle("-fx-font-size: 13px; -fx-text-fill: #35496a; -fx-padding: 8 4;");
+            ans.setStyle("-fx-font-size: 13px; -fx-text-fill: -c-text2; -fx-padding: 8 4;");
             tp.setContent(ans);
             tp.setExpanded(false);
-            tp.setStyle("-fx-font-size: 13px; -fx-text-fill: #102a4c;");
+            tp.setStyle("-fx-font-size: 13px; -fx-text-fill: -c-text;");
             faqList.getChildren().add(tp);
         }
         faqCard.getChildren().add(faqList);
@@ -202,15 +202,15 @@ public class HelpView {
 
         for (int i = 0; i < sysInfo.length; i++) {
             Label key = new Label(sysInfo[i][0]);
-            key.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #4a5d7c; -fx-min-width: 160;");
+            key.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: -c-muted; -fx-min-width: 160;");
             Label val = new Label(sysInfo[i][1]); val.setWrapText(true); val.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
-            val.setStyle("-fx-font-size: 13px; -fx-text-fill: #102a4c;");
+            val.setStyle("-fx-font-size: 13px; -fx-text-fill: -c-text;");
             sysGrid.add(key, (i < 6 ? 0 : 2), (i < 6 ? i : i - 6));
             sysGrid.add(val, (i < 6 ? 1 : 3), (i < 6 ? i : i - 6));
         }
 
         Button copyInfoBtn = new Button("📋 Copy System Info");
-        copyInfoBtn.setStyle("-fx-background-color: #e4f0fc; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 12px; -fx-padding: 6 14; -fx-cursor: hand;");
+        copyInfoBtn.setStyle("-fx-background-color: -c-hover; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 12px; -fx-padding: 6 14; -fx-cursor: hand;");
         copyInfoBtn.setOnAction(e -> {
             StringBuilder sb = new StringBuilder(com.kaziflow.brand.Brand.productFullName()+" System Info\n");
             for (String[] row : sysInfo) sb.append(row[0]).append(": ").append(row[1]).append("\n");
@@ -232,13 +232,13 @@ public class HelpView {
     private VBox card(String title) {
         VBox card = new VBox(12);
         card.setPadding(new Insets(20));
-        card.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-background-radius: 12; -fx-border-width: 1;");
+        card.setStyle("-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 12; -fx-background-radius: 12; -fx-border-width: 1;");
 
         Label hdr = new Label(title);
-        hdr.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        hdr.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
 
         Separator sep = new Separator();
-        sep.setStyle("-fx-background-color: #e4f0fc;");
+        sep.setStyle("-fx-background-color: -c-hover;");
 
         card.getChildren().addAll(hdr, sep);
         return card;
@@ -248,7 +248,7 @@ public class HelpView {
         VBox card = new VBox(8);
         card.setPadding(new Insets(16));
         card.setStyle(
-            "-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 10;" +
+            "-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 10;" +
             "-fx-background-radius: 10; -fx-border-width: 1; -fx-cursor: hand;"
         );
         HBox.setHgrow(card, Priority.ALWAYS);
@@ -257,21 +257,21 @@ public class HelpView {
         iconLbl.setStyle("-fx-font-size: 22px;");
 
         Label titleLbl = new Label(title);
-        titleLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
+        titleLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: -c-text;");
 
         Label descLbl = new Label(desc);
-        descLbl.setStyle("-fx-font-size: 12px; -fx-text-fill: #5b6f8f;");
+        descLbl.setStyle("-fx-font-size: 12px; -fx-text-fill: -c-faint;");
         descLbl.setWrapText(true);
 
         card.getChildren().addAll(iconLbl, titleLbl, descLbl);
 
         // Hover effect
         card.setOnMouseEntered(e -> card.setStyle(
-            "-fx-background-color: #f0f8ff; -fx-border-color: #1b5fd1; -fx-border-radius: 10;" +
+            "-fx-background-color: -c-page; -fx-border-color: #1b5fd1; -fx-border-radius: 10;" +
             "-fx-background-radius: 10; -fx-border-width: 1; -fx-cursor: hand;"
         ));
         card.setOnMouseExited(e -> card.setStyle(
-            "-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 10;" +
+            "-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 10;" +
             "-fx-background-radius: 10; -fx-border-width: 1; -fx-cursor: hand;"
         ));
 

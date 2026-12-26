@@ -26,9 +26,9 @@ import java.util.*;
 public class CustomModuleBuilderView {
 
     private static final String BTN_PRIMARY = "-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 16; -fx-cursor: hand; -fx-font-size: 13px;";
-    private static final String BTN_PLAIN = "-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 32px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
-    private static final String BTN_DANGER = "-fx-background-color: white; -fx-border-color: #fecaca; -fx-text-fill: #dc2626; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 32px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
-    private static final String FIELD = "-fx-pref-height: 34px; -fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
+    private static final String BTN_PLAIN = "-fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 32px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
+    private static final String BTN_DANGER = "-fx-background-color: -c-card; -fx-border-color: #fecaca; -fx-text-fill: #dc2626; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 32px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
+    private static final String FIELD = "-fx-pref-height: 34px; -fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
 
     private final CustomModuleService defs = CustomModuleService.getInstance();
     private final HBox root = new HBox(0);
@@ -185,7 +185,7 @@ public class CustomModuleBuilderView {
         }
         Label access = new Label("New modules start with no access for anyone except Administrators. Grant access to the people who need it in Positions & Access.");
         access.setWrapText(true);
-        access.setStyle("-fx-background-color: #ede9fe; -fx-text-fill: #6d28d9; -fx-background-radius: 8; -fx-padding: 10 12; -fx-font-size: 12px;");
+        access.setStyle("-fx-background-color: -c-violet-soft; -fx-text-fill: #6d28d9; -fx-background-radius: 8; -fx-padding: 10 12; -fx-font-size: 12px;");
         editor.getChildren().add(access);
 
         for (EntityDef e : defs.listEntities(def.id())) editor.getChildren().add(entityCard(def, e));
@@ -268,7 +268,7 @@ public class CustomModuleBuilderView {
         com.kaziflow.utils.DialogUtils.makeResizable(d);
         d.setTitle(existing == null ? "Add record type" : "Rename record type");
         d.setHeaderText(null);
-        d.getDialogPane().setStyle("-fx-background-color: white;");
+        d.getDialogPane().setStyle("-fx-background-color: -c-card;");
         TextField label = new TextField(existing == null ? "" : existing.label()); label.setPromptText("e.g. Vehicle"); label.setStyle(FIELD); label.setId("cmEntityLabel");
         TextField plural = new TextField(existing == null || existing.pluralLabel() == null ? "" : existing.pluralLabel()); plural.setPromptText("e.g. Vehicles (optional)"); plural.setStyle(FIELD); plural.setId("cmEntityPlural");
         VBox form = new VBox(8, lbl("Name (singular)"), label, lbl("Plural name (shown on the tab)"), plural);
@@ -291,7 +291,7 @@ public class CustomModuleBuilderView {
         com.kaziflow.utils.DialogUtils.makeResizable(d);
         d.setTitle(existing == null ? "Add field to " + entity.label() : "Edit field");
         d.setHeaderText(null);
-        d.getDialogPane().setStyle("-fx-background-color: white;");
+        d.getDialogPane().setStyle("-fx-background-color: -c-card;");
         d.getDialogPane().setPrefWidth(500);
 
         TextField label = new TextField(existing == null ? "" : existing.label()); label.setStyle(FIELD); label.setPromptText("e.g. Registration"); label.setId("cmFieldLabel");
@@ -360,7 +360,7 @@ public class CustomModuleBuilderView {
         ScrollPane sp = new ScrollPane(form);
         sp.setFitToWidth(true);
         sp.setPrefViewportHeight(480);
-        sp.setStyle("-fx-background-color: white;");
+        sp.setStyle("-fx-background-color: -c-card;");
         d.getDialogPane().setContent(sp);
         d.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
@@ -401,7 +401,7 @@ public class CustomModuleBuilderView {
 
     private VBox card() {
         VBox c = new VBox(10);
-        c.setStyle("-fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 18;");
+        c.setStyle("-fx-background-color: -c-card; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 18;");
         return c;
     }
     private Label sectionTitle(String t) { Label l = new Label(t); l.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;"); return l; }

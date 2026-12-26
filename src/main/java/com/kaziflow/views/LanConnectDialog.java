@@ -59,11 +59,11 @@ public final class LanConnectDialog {
         Label reason = new Label(problem);
         reason.setWrapText(true);
         reason.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
-        reason.setStyle("-fx-text-fill:#c42b3c;");
+        reason.setStyle("-fx-text-fill:-c-bad-ink;");
         Label alone = new Label("\"Use this computer only\" opens this computer's own separate data. Sales recorded there do not appear on the host.");
         alone.setWrapText(true);
         alone.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
-        alone.setStyle("-fx-text-fill:#9a5b00;-fx-font-size:11px;");
+        alone.setStyle("-fx-text-fill:-c-warn-ink;-fx-font-size:11px;");
         GridPane g = new GridPane();
         g.setHgap(10);
         g.setVgap(8);

@@ -42,6 +42,7 @@ public class UserManagementViewCheck {
         CompletableFuture<String> done = new CompletableFuture<>();
         Platform.runLater(() -> {
             try {
+                com.kaziflow.utils.ThemeManager.getInstance().styleDialogs();   // as App.start does
                 UserManagementView v = new UserManagementView();
                 Stage st = new Stage(); Scene sc = new Scene(v.getRoot(), 1200, 720); st.setScene(sc); st.show();
                 Platform.runLater(() -> { try {

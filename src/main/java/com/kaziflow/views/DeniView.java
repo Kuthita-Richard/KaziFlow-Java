@@ -45,7 +45,7 @@ public class DeniView {
 
     private void buildUI() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color: #f0f8ff;");
+        root.setStyle("-fx-background-color: -c-page;");
         root.setTop(buildHeader());
         root.setCenter(buildContent());
     }
@@ -59,14 +59,14 @@ public class DeniView {
         HBox titleBar = new HBox(12);
         titleBar.setAlignment(Pos.CENTER_LEFT);
         titleBar.setPadding(new Insets(16, 24, 16, 24));
-        titleBar.setStyle("-fx-background-color: #fbfdff; " +
-            "-fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
+        titleBar.setStyle("-fx-background-color: -c-card; " +
+            "-fx-border-color: transparent transparent -c-line transparent; -fx-border-width: 0 0 1 0;");
 
         VBox titleBlock = new VBox(2);
         Label title = new Label("📒  Deni Book");
-        title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         Label subtitle = new Label("Track who owes you money and send reminders");
-        subtitle.setStyle("-fx-font-size: 13px; -fx-text-fill: #4a5d7c;");
+        subtitle.setStyle("-fx-font-size: 13px; -fx-text-fill: -c-muted;");
         titleBlock.getChildren().addAll(title, subtitle);
 
         Region sp = new Region();
@@ -82,19 +82,19 @@ public class DeniView {
         // Stats row
         HBox statsRow = new HBox(16);
         statsRow.setPadding(new Insets(16, 24, 16, 24));
-        statsRow.setStyle("-fx-background-color: #fbfdff; " +
-            "-fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
+        statsRow.setStyle("-fx-background-color: -c-card; " +
+            "-fx-border-color: transparent transparent -c-line transparent; -fx-border-width: 0 0 1 0;");
 
         double outstanding = dao.getTotalOutstanding();
         int debtors = dao.getDebtorCount();
         int overdue = dao.getOverdueCount();
 
         totalOutstandingLabel = statCard("Total Outstanding",
-            "KES " + KESFormatter.format(outstanding), "#c42b3c", "💰");
+            "KES " + KESFormatter.format(outstanding), "-c-bad-ink", "💰");
         debtorCountLabel = statCard("People Owing",
-            String.valueOf(debtors), "#9a5b00", "👥");
+            String.valueOf(debtors), "-c-warn-ink", "👥");
         overdueLabel = statCard("Overdue",
-            String.valueOf(overdue) + " entries", "#6a45cf", "⚠");
+            String.valueOf(overdue) + " entries", "-c-violet-ink", "⚠");
 
         statsRow.getChildren().addAll(totalOutstandingLabel, debtorCountLabel, overdueLabel);
         header.getChildren().addAll(titleBar, statsRow);
@@ -103,11 +103,11 @@ public class DeniView {
 
     private Label statCard(String label, String value, String color, String icon) {
         VBox card = new VBox(4);
-        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 10; " +
-            "-fx-border-color: #d3e3f5; -fx-border-radius: 10; -fx-border-width: 1; " +
+        card.setStyle("-fx-background-color: -c-card; -fx-background-radius: 10; " +
+            "-fx-border-color: -c-line; -fx-border-radius: 10; -fx-border-width: 1; " +
             "-fx-padding: 12 20; -fx-min-width: 180px;");
         Label lbl = new Label(icon + "  " + label);
-        lbl.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px; -fx-font-weight: bold;");
+        lbl.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px; -fx-font-weight: bold;");
         Label val = new Label(value);
         val.setStyle("-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: " + color + ";");
         card.getChildren().addAll(lbl, val);
@@ -125,14 +125,14 @@ public class DeniView {
         HBox filterBar = new HBox(10);
         filterBar.setPadding(new Insets(14, 24, 14, 24));
         filterBar.setAlignment(Pos.CENTER_LEFT);
-        filterBar.setStyle("-fx-background-color: #fbfdff; " +
-            "-fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
+        filterBar.setStyle("-fx-background-color: -c-card; " +
+            "-fx-border-color: transparent transparent -c-line transparent; -fx-border-width: 0 0 1 0;");
 
         TextField search = new TextField();
         search.setPromptText("Search by name, phone...");
         search.setPrefWidth(280);
-        search.setStyle("-fx-pref-height: 34px; -fx-background-color: #f0f8ff; " +
-            "-fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; " +
+        search.setStyle("-fx-pref-height: 34px; -fx-background-color: -c-page; " +
+            "-fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; " +
             "-fx-font-size: 13px; -fx-padding: 0 10;");
 
         ToggleGroup statusGroup = new ToggleGroup();
@@ -175,18 +175,18 @@ public class DeniView {
         btn.setUserData(data);
         String base = "-fx-background-radius: 6; -fx-border-radius: 6; -fx-border-width: 1; " +
             "-fx-pref-height: 34px; -fx-padding: 0 14; -fx-font-size: 13px; -fx-cursor: hand;";
-        btn.setStyle(base + "-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-text-fill: #35496a;");
+        btn.setStyle(base + "-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-text-fill: -c-text2;");
         btn.selectedProperty().addListener((obs, was, is) ->
             btn.setStyle(base + (is
                 ? "-fx-background-color: #c42b3c; -fx-border-color: #c42b3c; -fx-text-fill: white; -fx-font-weight: bold;"
-                : "-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-text-fill: #35496a;")));
+                : "-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-text-fill: -c-text2;")));
         return btn;
     }
 
     private TableView<String[]> buildTable() {
         TableView<String[]> tv = new TableView<>(tableData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color: #fbfdff;");
+        tv.setStyle("-fx-background-color: -c-card;");
 
         // Name + phone
         TableColumn<String[], String> nameCol = col("Debtor", 1, 160);
@@ -197,9 +197,9 @@ public class DeniView {
                 String[] row = getTableView().getItems().get(getIndex());
                 VBox cell = new VBox(2);
                 Label name = new Label(row[1]);
-                name.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
+                name.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: -c-text;");
                 Label phone = new Label(row[2]);
-                phone.setStyle("-fx-font-size: 11px; -fx-text-fill: #5b6f8f;");
+                phone.setStyle("-fx-font-size: 11px; -fx-text-fill: -c-faint;");
                 cell.getChildren().addAll(name, phone);
                 setGraphic(cell);
             }
@@ -219,7 +219,7 @@ public class DeniView {
                 super.updateItem(v, empty);
                 if (empty || v == null) { setText(null); return; }
                 setText("KES " + KESFormatter.formatShort(Double.parseDouble(v)));
-                setStyle("-fx-font-weight: bold; -fx-text-fill: #c42b3c;");
+                setStyle("-fx-font-weight: bold; -fx-text-fill: -c-bad-ink;");
             }
         });
 
@@ -234,9 +234,9 @@ public class DeniView {
                 if (empty || v == null) { setGraphic(null); return; }
                 Label badge = new Label(v.toUpperCase());
                 String color = switch (v) {
-                    case "paid"    -> "-fx-background-color:#dcfce7; -fx-text-fill:#0b7a53;";
-                    case "partial" -> "-fx-background-color:#fef3c7; -fx-text-fill:#9a5b00;";
-                    default        -> "-fx-background-color:#fee2e2; -fx-text-fill:#c42b3c;";
+                    case "paid"    -> "-fx-background-color:-c-ok-soft; -fx-text-fill:-c-ok-ink;";
+                    case "partial" -> "-fx-background-color:-c-warn-soft; -fx-text-fill:-c-warn-ink;";
+                    default        -> "-fx-background-color:-c-bad-soft; -fx-text-fill:-c-bad-ink;";
                 };
                 badge.setStyle(color + "-fx-font-size:10px; -fx-font-weight:bold; " +
                     "-fx-background-radius:20; -fx-padding:3 10;");
@@ -251,10 +251,10 @@ public class DeniView {
         TableColumn<String[], Void> actCol = new TableColumn<>("Actions");
         actCol.setPrefWidth(280);
         actCol.setCellFactory(c -> new TableCell<>() {
-            private final Button payBtn      = actionBtn("✔ Pay",      "#0b7a53");
+            private final Button payBtn      = actionBtn("✔ Pay",      "-c-ok-ink");
             private final Button whatsappBtn = actionBtn("💬 WhatsApp", "#25D366");
-            private final Button smsBtn      = actionBtn("✉ SMS",      "#1b5fd1");
-            private final Button delBtn      = actionBtn("🗑",           "#c42b3c");
+            private final Button smsBtn      = actionBtn("✉ SMS",      "-c-primary-ink");
+            private final Button delBtn      = actionBtn("🗑",           "-c-bad-ink");
             private final HBox box = new HBox(6, payBtn, whatsappBtn, smsBtn, delBtn);
 
             {
@@ -306,7 +306,7 @@ public class DeniView {
 
     private Button actionBtn(String label, String color) {
         Button btn = new Button(label);
-        btn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: " + color + "; " +
+        btn.setStyle("-fx-background-color: -c-card; -fx-border-color: " + color + "; " +
             "-fx-border-radius: 5; -fx-background-radius: 5; -fx-font-size: 11px; " +
             "-fx-text-fill: " + color + "; -fx-cursor: hand; -fx-padding: 3 8;");
         return btn;
@@ -319,7 +319,7 @@ public class DeniView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Add Deni Entry");
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color: #fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color: -c-card;");
         dialog.getDialogPane().setPrefWidth(420);
 
         GridPane form = new GridPane();
@@ -374,7 +374,7 @@ public class DeniView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Record Payment — " + row[1]);
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color: #fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color: -c-card;");
         dialog.getDialogPane().setPrefWidth(380);
 
         GridPane form = new GridPane();
@@ -382,7 +382,7 @@ public class DeniView {
 
         double balance = Double.parseDouble(row[6]);
         Label balLbl = new Label("Balance outstanding: KES " + KESFormatter.format(balance));
-        balLbl.setStyle("-fx-text-fill: #c42b3c; -fx-font-weight: bold; -fx-font-size: 13px;");
+        balLbl.setStyle("-fx-text-fill: -c-bad-ink; -fx-font-weight: bold; -fx-font-size: 13px;");
 
         TextField amtF  = field("Amount Paid (KES)");
         amtF.setText(String.valueOf(balance)); // prefill with full balance
@@ -480,15 +480,15 @@ public class DeniView {
         TextField tf = new TextField();
         tf.setPromptText(prompt);
         tf.setPrefWidth(280);
-        tf.setStyle("-fx-pref-height: 34px; -fx-background-color: #fbfdff; " +
-            "-fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; " +
+        tf.setStyle("-fx-pref-height: 34px; -fx-background-color: -c-card; " +
+            "-fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; " +
             "-fx-font-size: 13px; -fx-padding: 0 8;");
         return tf;
     }
 
     private Label lbl(String text) {
         Label l = new Label(text);
-        l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #35496a;");
+        l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -c-text2;");
         return l;
     }
 }

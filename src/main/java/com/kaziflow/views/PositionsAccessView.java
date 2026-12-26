@@ -40,9 +40,9 @@ public class PositionsAccessView {
 
     private static final String[] ACTION_LABELS = {"Read", "Create", "Write", "Delete"};
     private static final String BTN_PRIMARY = "-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 16; -fx-cursor: hand; -fx-font-size: 13px;";
-    private static final String BTN_PLAIN = "-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;";
-    private static final String BTN_DANGER = "-fx-background-color: #fbfdff; -fx-border-color: #fecaca; -fx-text-fill: #c42b3c; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;";
-    private static final String FIELD = "-fx-pref-height: 34px; -fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
+    private static final String BTN_PLAIN = "-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;";
+    private static final String BTN_DANGER = "-fx-background-color: -c-card; -fx-border-color: #fecaca; -fx-text-fill: -c-bad-ink; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;";
+    private static final String FIELD = "-fx-pref-height: 34px; -fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
 
     private final PermissionAdminService svc = PermissionAdminService.getInstance();
     private final HBox root = new HBox(0);
@@ -83,7 +83,7 @@ public class PositionsAccessView {
         if (owner != null) d.initOwner(owner);
         d.setTitle("Positions & Access");
         d.setHeaderText(null);
-        d.getDialogPane().setStyle("-fx-background-color: #f0f8ff;");
+        d.getDialogPane().setStyle("-fx-background-color: -c-page;");
         d.getDialogPane().setContent(view.getRoot());
         d.getDialogPane().setPrefSize(1040, 680);
         d.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
@@ -93,7 +93,7 @@ public class PositionsAccessView {
     // ── layout ────────────────────────────────────────────────────────────
 
     private void build() {
-        root.setStyle("-fx-background-color: #f0f8ff;");
+        root.setStyle("-fx-background-color: -c-page;");
 
         // left: positions list
         VBox left = new VBox(10);
@@ -101,10 +101,10 @@ public class PositionsAccessView {
         left.setPrefWidth(250);
         left.setMinWidth(220);
         Label title = new Label("Positions");
-        title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         Label hint = new Label("A position is a set of access (e.g. Cashier). Staff can hold more than one.");
         hint.setWrapText(true);
-        hint.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
+        hint.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
         Button newBtn = new Button("+ New position");
         newBtn.setId("posNew");
         newBtn.setStyle(BTN_PRIMARY);
@@ -118,9 +118,9 @@ public class PositionsAccessView {
                 super.updateItem(p, empty);
                 if (empty || p == null) { setGraphic(null); setText(null); return; }
                 Label name = new Label(p.name());
-                name.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
+                name.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: -c-text;");
                 Label sub = new Label(p.memberCount() + (p.memberCount() == 1 ? " person" : " people") + (p.system() ? "  ·  built-in" : ""));
-                sub.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
+                sub.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
                 setGraphic(new VBox(1, name, sub));
                 setText(null);
             }
@@ -138,7 +138,7 @@ public class PositionsAccessView {
         editorBody.setPadding(new Insets(20));
         ScrollPane scroll = new ScrollPane(editorBody);
         scroll.setFitToWidth(true);
-        scroll.setStyle("-fx-background-color: transparent; -fx-background: #f0f8ff;");
+        scroll.setStyle("-fx-background-color: transparent; -fx-background: -c-page;");
         HBox.setHgrow(scroll, Priority.ALWAYS);
 
         banner.setWrapText(true);
@@ -225,10 +225,10 @@ public class PositionsAccessView {
         VBox header = card();
         header.getChildren().addAll(sectionTitle(detail == null ? "New position" : "Position"), lbl("Name"), nameField, lbl("Description"), descField);
         if (!editable) {
-            setBanner("You can view positions, but changing them needs permission to manage Settings.", "#fef3c7", "#92400e");
+            setBanner("You can view positions, but changing them needs permission to manage Settings.", "-c-warn-soft", "-c-warn-ink");
             header.getChildren().add(0, banner);
         } else if (isAdminPosition) {
-            setBanner("Administrator is built in: it always has full access to everything (including modules added in future) and can't be edited or deleted.", "#ede9fe", "#6d28d9");
+            setBanner("Administrator is built in: it always has full access to everything (including modules added in future) and can't be edited or deleted.", "-c-violet-soft", "#6d28d9");
             header.getChildren().add(0, banner);
         } else {
             banner.setVisible(false); banner.setManaged(false);
@@ -240,7 +240,7 @@ public class PositionsAccessView {
         inheritCard.getChildren().add(sectionTitle("Also includes"));
         Label inheritHint = new Label("Everything in the positions ticked here is granted too. Access is always added together — a position can't take away what another gives.");
         inheritHint.setWrapText(true);
-        inheritHint.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
+        inheritHint.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
         inheritCard.getChildren().add(inheritHint);
         FlowPane implyFlow = new FlowPane(16, 8);
         boolean anyOther = false;
@@ -294,7 +294,7 @@ public class PositionsAccessView {
         card.getChildren().add(sectionTitle("What this position can do in each module"));
         Label hint = new Label("Read lets someone open the module. Create, Write and Delete need Read. The list always shows every module the app has — including ones added later.");
         hint.setWrapText(true);
-        hint.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
+        hint.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
         card.getChildren().add(hint);
 
         GridPane grid = new GridPane();
@@ -308,13 +308,13 @@ public class PositionsAccessView {
 
         // header row with "select whole column" checkboxes
         Label modHeader = new Label("MODULE");
-        modHeader.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #5b6f8f;");
+        modHeader.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -c-faint;");
         grid.add(modHeader, 0, 0);
         CheckBox[] colAll = new CheckBox[4];
         for (int i = 0; i < 4; i++) {
             final int col = i;
             CheckBox all = new CheckBox(ACTION_LABELS[i]);
-            all.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #35496a;");
+            all.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -c-text2;");
             all.setDisable(!editable || isAdminPosition);
             all.setOnAction(e -> {
                 for (CheckBox[] row : moduleBoxes.values()) if (!row[col].isDisabled()) row[col].setSelected(all.isSelected());
@@ -323,7 +323,7 @@ public class PositionsAccessView {
             grid.add(all, 1 + i, 0);
         }
         Label inhHeader = new Label("INHERITED");
-        inhHeader.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #5b6f8f;");
+        inhHeader.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -c-faint;");
         grid.add(inhHeader, 5, 0);
 
         // module rows: live from the registry, plus any orphaned grants
@@ -344,7 +344,7 @@ public class PositionsAccessView {
 
             VBox nameBox = new VBox(0);
             Label nm = new Label(e.getValue()[0]);
-            nm.setStyle("-fx-font-size: 13px; -fx-text-fill: #102a4c;");
+            nm.setStyle("-fx-font-size: 13px; -fx-text-fill: -c-text;");
             nameBox.getChildren().add(nm);
             if (!e.getValue()[1].isEmpty()) nameBox.getChildren().add(grey(e.getValue()[1]));
             grid.add(nameBox, 0, r);
@@ -393,7 +393,7 @@ public class PositionsAccessView {
         card.getChildren().add(head);
         Label hint = new Label("Sensitive things beyond plain open/edit access. Each one is checked where it matters in the app.");
         hint.setWrapText(true);
-        hint.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
+        hint.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
         card.getChildren().add(hint);
 
         List<SpecialPermissions.Definition> defs = SpecialPermissions.list();
@@ -423,13 +423,13 @@ public class PositionsAccessView {
         com.kaziflow.utils.DialogUtils.makeResizable(d);
         d.setTitle("New special action");
         d.setHeaderText(null);
-        d.getDialogPane().setStyle("-fx-background-color: #fbfdff;");
+        d.getDialogPane().setStyle("-fx-background-color: -c-card;");
         TextField key = new TextField(); key.setPromptText("approve_refund"); key.setStyle(FIELD);
         TextField label = new TextField(); label.setPromptText("Approve refunds"); label.setStyle(FIELD);
         TextField desc = new TextField(); desc.setPromptText("What does it allow? (optional)"); desc.setStyle(FIELD);
         Label note = new Label("The key is what code checks (lowercase letters, digits, underscores). A new action only has an effect once a screen checks it — for example a module you build calls PermissionService.canPerform(\"approve_refund\").");
         note.setWrapText(true);
-        note.setStyle("-fx-text-fill: #4a5d7c; -fx-font-size: 11px;");
+        note.setStyle("-fx-text-fill: -c-muted; -fx-font-size: 11px;");
         VBox form = new VBox(8, lbl("Key"), key, lbl("Label"), label, lbl("Description"), desc, note);
         form.setPadding(new Insets(16));
         form.setPrefWidth(420);
@@ -529,26 +529,26 @@ public class PositionsAccessView {
 
     private VBox card() {
         VBox c = new VBox(10);
-        c.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 18;");
+        c.setStyle("-fx-background-color: -c-card; -fx-background-radius: 12; -fx-border-color: -c-line; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 18;");
         return c;
     }
 
     private Label sectionTitle(String t) {
         Label l = new Label(t);
-        l.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        l.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         return l;
     }
 
     private Label lbl(String t) {
         Label l = new Label(t);
-        l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #35496a;");
+        l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -c-text2;");
         return l;
     }
 
     private Label grey(String t) {
         Label l = new Label(t);
         l.setWrapText(true);
-        l.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
+        l.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
         return l;
     }
 

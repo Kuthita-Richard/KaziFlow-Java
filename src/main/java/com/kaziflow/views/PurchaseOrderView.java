@@ -30,15 +30,15 @@ public class PurchaseOrderView extends VBox {
     public PurchaseOrderView(Runnable onChange) {
         super(16);
         this.onChange = onChange;
-        setStyle("-fx-background-color:#f0f8ff;"); setPadding(new Insets(0));
+        setStyle("-fx-background-color:-c-page;"); setPadding(new Insets(0));
         owed.setId("pov-owed"); waiting.setId("pov-waiting");
-        for (Label l : new Label[]{owed, waiting}) l.setStyle("-fx-font-size:15px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        for (Label l : new Label[]{owed, waiting}) l.setStyle("-fx-font-size:15px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         Label owedCap = new Label("We owe suppliers"), waitCap = new Label("Orders waiting for delivery");
-        owedCap.setStyle("-fx-text-fill:#4a5d7c;"); waitCap.setStyle("-fx-text-fill:#4a5d7c;");
+        owedCap.setStyle("-fx-text-fill:-c-muted;"); waitCap.setStyle("-fx-text-fill:-c-muted;");
         HBox chips = new HBox(16, chip(owedCap, owed), chip(waitCap, waiting)); chips.setPadding(new Insets(16, 20, 0, 20));
-        Label h = new Label("Recent purchase orders"); h.setStyle("-fx-font-size:15px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        Label h = new Label("Recent purchase orders"); h.setStyle("-fx-font-size:15px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         VBox histCard = new VBox(8, h, history); histCard.setPadding(new Insets(16));
-        histCard.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:12;-fx-border-color:#d3e3f5;-fx-border-radius:12;");
+        histCard.setStyle("-fx-background-color:-c-card;-fx-background-radius:12;-fx-border-color:-c-line;-fx-border-radius:12;");
         VBox.setMargin(histCard, new Insets(0, 20, 20, 20));
         getChildren().addAll(chips, formHolder, histCard);
         newForm(); refreshHistory();
@@ -46,7 +46,7 @@ public class PurchaseOrderView extends VBox {
 
     private static VBox chip(Label cap, Label value) {
         VBox b = new VBox(2, cap, value); b.setPadding(new Insets(12, 18, 12, 18));
-        b.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:12;-fx-border-color:#d3e3f5;-fx-border-radius:12;"); return b;
+        b.setStyle("-fx-background-color:-c-card;-fx-background-radius:12;-fx-border-color:-c-line;-fx-border-radius:12;"); return b;
     }
 
     private void newForm() {
@@ -70,21 +70,21 @@ public class PurchaseOrderView extends VBox {
         Double outstanding = purchaseDAO.getTotalOutstanding();
         owed.setText(PurchaseDraft.money(outstanding == null ? 0 : outstanding));
         waiting.setText(String.valueOf(all.stream().filter(p -> !"received".equals(p.getStatus())).count()));
-        if (all.isEmpty()) { Label l = new Label("No purchase orders yet."); l.setId("pov-none"); l.setStyle("-fx-text-fill:#5b6f8f;"); history.getChildren().add(l); return; }
+        if (all.isEmpty()) { Label l = new Label("No purchase orders yet."); l.setId("pov-none"); l.setStyle("-fx-text-fill:-c-faint;"); history.getChildren().add(l); return; }
         for (Purchase p : all.stream().limit(RECENT).toList()) history.getChildren().add(row(p));
     }
 
     private HBox row(Purchase p) {
-        Label num = new Label(p.getPurchaseNumber()); num.setStyle("-fx-font-weight:bold;-fx-text-fill:#102a4c;"); num.setMinWidth(Region.USE_PREF_SIZE);
+        Label num = new Label(p.getPurchaseNumber()); num.setStyle("-fx-font-weight:bold;-fx-text-fill:-c-text;"); num.setMinWidth(Region.USE_PREF_SIZE);
         String detail = (p.getSupplierName() == null ? "" : p.getSupplierName()) + (p.getSupplierInvoiceNo() == null ? "" : "  ·  invoice " + p.getSupplierInvoiceNo())
                 + (p.getDueDate() != null && p.getBalance() > 0 ? "  ·  pay by " + p.getDueDate() : "");
-        Label d = new Label(detail); d.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;"); d.setWrapText(true);
+        Label d = new Label(detail); d.setStyle("-fx-text-fill:-c-muted;-fx-font-size:11px;"); d.setWrapText(true);
         VBox text = new VBox(2, num, d); HBox.setHgrow(text, Priority.ALWAYS); text.setMinWidth(0);
         Label total = new Label(PurchaseDraft.money(p.getTotalAmount())); total.setStyle("-fx-font-weight:bold;"); total.setMinWidth(Region.USE_PREF_SIZE);
         Label st = new Label(PurchaseDraft.statusLabel(p.getStatus()) + " · " + p.getPaymentStatus()); st.setMinWidth(Region.USE_PREF_SIZE);
-        st.setStyle("-fx-text-fill:" + ("received".equals(p.getStatus()) ? "#0b7a53" : "#9a5b00") + ";-fx-font-weight:bold;");
+        st.setStyle("-fx-text-fill:" + ("received".equals(p.getStatus()) ? "-c-ok-ink" : "-c-warn-ink") + ";-fx-font-weight:bold;");
         HBox r = new HBox(14, text, total, st); r.setAlignment(Pos.CENTER_LEFT); r.setId("pov-order-" + p.getId());
-        r.setStyle("-fx-background-color:#f0f8ff;-fx-background-radius:8;-fx-padding:8 12;");
+        r.setStyle("-fx-background-color:-c-page;-fx-background-radius:8;-fx-padding:8 12;");
         return r;
     }
 }

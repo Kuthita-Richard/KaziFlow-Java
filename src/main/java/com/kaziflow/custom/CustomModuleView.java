@@ -38,7 +38,7 @@ import java.util.*;
 public class CustomModuleView {
 
     private static final String BTN_PRIMARY = "-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 16; -fx-cursor: hand; -fx-font-size: 13px;";
-    private static final String BTN_PLAIN = "-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
+    private static final String BTN_PLAIN = "-fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
 
     private final VBox root = new VBox(0);
     private final CustomModuleService defs = CustomModuleService.getInstance();
@@ -76,7 +76,7 @@ public class CustomModuleView {
         HBox bar = new HBox(12);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(16, 24, 16, 24));
-        bar.setStyle("-fx-background-color: white; -fx-border-color: transparent transparent #e2e8f0 transparent; -fx-border-width: 0 0 1 0;");
+        bar.setStyle("-fx-background-color: -c-card; -fx-border-color: transparent transparent #e2e8f0 transparent; -fx-border-width: 0 0 1 0;");
         VBox titles = new VBox(2);
         Label title = new Label(def.icon() + "  " + def.label());
         title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
@@ -437,13 +437,13 @@ public class CustomModuleView {
             com.kaziflow.utils.DialogUtils.makeResizable(d);
             d.setTitle("Import preview — " + fileName);
             d.setHeaderText(null);
-            d.getDialogPane().setStyle("-fx-background-color: white;");
+            d.getDialogPane().setStyle("-fx-background-color: -c-card;");
             d.getDialogPane().setPrefWidth(620);
 
             VBox body = new VBox(10);
             body.setPadding(new Insets(16));
             Label summary = new Label(plan.validCount() + " row(s) are ready to import" + (plan.errorCount() > 0 ? ", " + plan.errorCount() + " have problems and will be skipped." : "."));
-            summary.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + (plan.errorCount() > 0 ? "#b45309" : "#16a34a") + ";");
+            summary.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + (plan.errorCount() > 0 ? "-c-warn-ink" : "#16a34a") + ";");
             body.getChildren().add(summary);
             body.getChildren().add(grey("Columns used: " + (plan.mappedColumns().isEmpty() ? "none" : String.join(", ", plan.mappedColumns()))));
             if (!plan.ignoredColumns().isEmpty()) body.getChildren().add(grey("Columns ignored (no matching field): " + String.join(", ", plan.ignoredColumns())));

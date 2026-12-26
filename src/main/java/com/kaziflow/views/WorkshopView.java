@@ -25,7 +25,7 @@ public class WorkshopView {
 
     private void buildUI() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color:#f0f8ff;");
+        root.setStyle("-fx-background-color:-c-page;");
         root.setTop(buildHeader());
         root.setCenter(buildContent());
     }
@@ -33,10 +33,10 @@ public class WorkshopView {
     private HBox buildHeader() {
         HBox h = new HBox(16); h.setAlignment(Pos.CENTER_LEFT);
         h.setPadding(new Insets(16,24,16,24));
-        h.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        h.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
         VBox tb = new VBox(2);
-        Label t = new Label("🔧  Workshop — Job Cards"); t.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
-        Label s = new Label("Job tracking · Parts used · Labour billing · Customer SMS"); s.setStyle("-fx-font-size:12px;-fx-text-fill:#4a5d7c;");
+        Label t = new Label("🔧  Workshop — Job Cards"); t.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
+        Label s = new Label("Job tracking · Parts used · Labour billing · Customer SMS"); s.setStyle("-fx-font-size:12px;-fx-text-fill:-c-muted;");
         tb.getChildren().addAll(t,s);
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         openLbl  = sVal(String.valueOf(dao.getOpenCount()));
@@ -48,18 +48,18 @@ public class WorkshopView {
         return h;
     }
 
-    private Label sVal(String v) { Label l=new Label(v); l.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#102a4c;"); return l; }
+    private Label sVal(String v) { Label l=new Label(v); l.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:-c-text;"); return l; }
     private VBox sCard(String label, Label val) {
-        Label lbl=new Label(label); lbl.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;-fx-font-weight:bold;");
+        Label lbl=new Label(label); lbl.setStyle("-fx-text-fill:-c-faint;-fx-font-size:11px;-fx-font-weight:bold;");
         VBox c=new VBox(2,lbl,val);
-        c.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:10;-fx-border-color:#d3e3f5;-fx-border-radius:10;-fx-border-width:1;-fx-padding:10 20;-fx-min-width:100px;");
+        c.setStyle("-fx-background-color:-c-card;-fx-background-radius:10;-fx-border-color:-c-line;-fx-border-radius:10;-fx-border-width:1;-fx-padding:10 20;-fx-min-width:100px;");
         return c;
     }
 
     private VBox buildContent() {
         VBox content = new VBox(0); VBox.setVgrow(content, Priority.ALWAYS);
         HBox filterBar = new HBox(8); filterBar.setPadding(new Insets(12,24,12,24)); filterBar.setAlignment(Pos.CENTER_LEFT);
-        filterBar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        filterBar.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
         ToggleGroup tg = new ToggleGroup();
         String[][] filters = {{"All","all"},{"Received","received"},{"In Progress","in_progress"},
             {"Waiting Parts","waiting_parts"},{"Ready","ready"},{"Collected","collected"}};
@@ -80,7 +80,7 @@ public class WorkshopView {
     private ToggleButton fTab(String label, String data, ToggleGroup group) {
         ToggleButton btn=new ToggleButton(label); btn.setToggleGroup(group); btn.setUserData(data);
         String base="-fx-background-radius:6;-fx-border-radius:6;-fx-border-width:1;-fx-pref-height:32px;-fx-padding:0 12;-fx-font-size:12px;-fx-cursor:hand;";
-        String off=base+"-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-text-fill:#35496a;";
+        String off=base+"-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-text-fill:-c-text2;";
         String on=base+"-fx-background-color:#1b5fd1;-fx-border-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;";
         btn.setStyle(off); btn.selectedProperty().addListener((o,w,is)->btn.setStyle(is?on:off));
         return btn;
@@ -90,7 +90,7 @@ public class WorkshopView {
         // [0]=id [1]=job_no [2]=cust_name [3]=phone [4]=item [5]=status [6]=tech [7]=total [8]=deposit [9]=date
         TableView<String[]> tv = new TableView<>(jobData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:#fbfdff;");
+        tv.setStyle("-fx-background-color:-c-card;");
 
         TableColumn<String[],String> jobNoCol = col("Job #",1,90);
         TableColumn<String[],String> custCol = new TableColumn<>("Customer"); custCol.setPrefWidth(150);
@@ -100,8 +100,8 @@ public class WorkshopView {
                 super.updateItem(v,empty); if(empty){setGraphic(null);return;}
                 String[] row=getTableView().getItems().get(getIndex());
                 VBox cell=new VBox(2);
-                Label name=new Label(row[2]); name.setStyle("-fx-font-weight:bold;-fx-text-fill:#102a4c;");
-                Label ph=new Label(row[3]); ph.setStyle("-fx-font-size:11px;-fx-text-fill:#5b6f8f;");
+                Label name=new Label(row[2]); name.setStyle("-fx-font-weight:bold;-fx-text-fill:-c-text;");
+                Label ph=new Label(row[3]); ph.setStyle("-fx-font-size:11px;-fx-text-fill:-c-faint;");
                 cell.getChildren().addAll(name,ph); setGraphic(cell);
             }
         });
@@ -124,12 +124,12 @@ public class WorkshopView {
                 super.updateItem(v,empty); if(empty||v==null){setGraphic(null);return;}
                 Label b=new Label(v.replace("_"," ").toUpperCase());
                 String color=switch(v){
-                    case "ready"->"#dcfce7;-fx-text-fill:#0b7a53;";
-                    case "in_progress"->"#dbeafe;-fx-text-fill:#1b5fd1;";
-                    case "waiting_parts"->"#fef3c7;-fx-text-fill:#9a5b00;";
-                    case "collected"->"#e4f0fc;-fx-text-fill:#4a5d7c;";
-                    case "cancelled"->"#fee2e2;-fx-text-fill:#c42b3c;";
-                    default->"#e3f0ff;-fx-text-fill:#1b5fd1;";
+                    case "ready"->"#dcfce7;-fx-text-fill:-c-ok-ink;";
+                    case "in_progress"->"#dbeafe;-fx-text-fill:-c-primary-ink;";
+                    case "waiting_parts"->"#fef3c7;-fx-text-fill:-c-warn-ink;";
+                    case "collected"->"#e4f0fc;-fx-text-fill:-c-muted;";
+                    case "cancelled"->"#fee2e2;-fx-text-fill:-c-bad-ink;";
+                    default->"#e3f0ff;-fx-text-fill:-c-primary-ink;";
                 };
                 b.setStyle("-fx-background-color:"+color+"-fx-font-size:10px;-fx-font-weight:bold;-fx-background-radius:20;-fx-padding:2 8;");
                 setGraphic(b);
@@ -138,9 +138,9 @@ public class WorkshopView {
 
         TableColumn<String[],Void> actCol = new TableColumn<>(""); actCol.setPrefWidth(250);
         actCol.setCellFactory(c->new TableCell<>(){
-            private final Button detBtn    = b2("📋 Details","#1b5fd1");
-            private final Button partsBtn  = b2("🔩 Parts","#9a5b00");
-            private final Button statBtn   = b2("↑ Status","#0b7a53");
+            private final Button detBtn    = b2("📋 Details","-c-primary-ink");
+            private final Button partsBtn  = b2("🔩 Parts","-c-warn-ink");
+            private final Button statBtn   = b2("↑ Status","-c-ok-ink");
             private final Button waBtn     = b2("💬 Notify","#25D366");
             private final HBox box = new HBox(5,detBtn,partsBtn,statBtn,waBtn);
             {
@@ -158,7 +158,7 @@ public class WorkshopView {
 
     private void showNewJobDialog() {
         Dialog<ButtonType> d=new Dialog<>(); d.setTitle("New Job Card");
-        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;"); d.getDialogPane().setPrefWidth(480);
+        d.getDialogPane().setStyle("-fx-background-color:-c-card;"); d.getDialogPane().setPrefWidth(480);
         GridPane f=new GridPane(); f.setHgap(12); f.setVgap(12); f.setPadding(new Insets(20));
         TextField custF=fld("Customer Name *",""); TextField phoneF=fld("Phone","");
         TextField itemF=fld("Item/Vehicle description *","");
@@ -190,7 +190,7 @@ public class WorkshopView {
     private void showDetail(String[] row) {
         int jobId=Integer.parseInt(row[0]);
         Dialog<ButtonType> d=new Dialog<>(); d.setTitle("Job "+row[1]+" — "+row[2]);
-        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;"); d.getDialogPane().setPrefWidth(580); d.getDialogPane().setPrefHeight(420);
+        d.getDialogPane().setStyle("-fx-background-color:-c-card;"); d.getDialogPane().setPrefWidth(580); d.getDialogPane().setPrefHeight(420);
         TabPane tabs=new TabPane(); tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         TableView<String[]> pTv=new TableView<>(FXCollections.observableArrayList(dao.getParts(jobId)));
         pTv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
@@ -219,7 +219,7 @@ public class WorkshopView {
     private void showPartsDialog(String[] row) {
         int jobId=Integer.parseInt(row[0]);
         Dialog<ButtonType> d=new Dialog<>(); d.setTitle("Add Parts/Labour — "+row[1]);
-        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;"); d.getDialogPane().setPrefWidth(460);
+        d.getDialogPane().setStyle("-fx-background-color:-c-card;"); d.getDialogPane().setPrefWidth(460);
         TabPane tabs=new TabPane(); tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         GridPane pf=new GridPane(); pf.setHgap(12); pf.setVgap(12); pf.setPadding(new Insets(16));
         ComboBox<String> prodCb=new ComboBox<>(); prodCb.setPrefWidth(300); prodCb.getItems().add("0:-- Manual --");
@@ -282,7 +282,7 @@ public class WorkshopView {
         c.setCellValueFactory(d->new javafx.beans.property.SimpleStringProperty(idx<d.getValue().length?d.getValue()[idx]:""));
         return c;
     }
-    private Button b2(String t,String color){Button b=new Button(t);b.setStyle("-fx-background-color:#fbfdff;-fx-border-color:"+color+";-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:10px;-fx-text-fill:"+color+";-fx-cursor:hand;-fx-padding:2 6;");return b;}
-    private TextField fld(String p,String v){TextField tf=new TextField(v);tf.setPromptText(p);tf.setPrefWidth(220);tf.setStyle("-fx-pref-height:34px;-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");return tf;}
-    private Label lbl(String t){Label l=new Label(t);l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#35496a;");return l;}
+    private Button b2(String t,String color){Button b=new Button(t);b.setStyle("-fx-background-color:-c-card;-fx-border-color:"+color+";-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:10px;-fx-text-fill:"+color+";-fx-cursor:hand;-fx-padding:2 6;");return b;}
+    private TextField fld(String p,String v){TextField tf=new TextField(v);tf.setPromptText(p);tf.setPrefWidth(220);tf.setStyle("-fx-pref-height:34px;-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");return tf;}
+    private Label lbl(String t){Label l=new Label(t);l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:-c-text2;");return l;}
 }

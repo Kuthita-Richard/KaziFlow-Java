@@ -9,7 +9,7 @@ import javafx.stage.Window;
  * have had from the start. Before this existed, every one of the ~76
  * dialogs across ~31 files was hand-built from scratch, each repeating the
  * same 3-4 lines: `new Dialog<>()`, `setTitle(...)`,
- * `getDialogPane().setStyle("-fx-background-color:#fbfdff;")`,
+ * `getDialogPane().setStyle("-fx-background-color:-c-card;")`,
  * `getDialogPane().setPrefWidth(...)`. That's exactly the kind of
  * duplication the project's "make it dynamic, build reusable components"
  * principle is against — when a project-wide concern like "dialogs should
@@ -29,7 +29,7 @@ import javafx.stage.Window;
  */
 public class DialogUtils {
 
-    private static final String STANDARD_STYLE = "-fx-background-color:#fbfdff;";
+    private static final String STANDARD_STYLE = "-fx-background-color:-c-card;";
 
     /** Standard dialog: titled, styled, sized, and resizable by dragging edges/corners. */
     public static Dialog<ButtonType> styledDialog(String title, double prefWidth) {

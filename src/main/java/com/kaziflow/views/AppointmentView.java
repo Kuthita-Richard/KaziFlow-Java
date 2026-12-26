@@ -37,7 +37,7 @@ public class AppointmentView {
 
     private void buildUI() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color:#f0f8ff;");
+        root.setStyle("-fx-background-color:-c-page;");
 
         Button calBtn   = tabBtn("📅  Calendar",   true);
         Button listBtn  = tabBtn("🕐  Upcoming",   false);
@@ -55,7 +55,7 @@ public class AppointmentView {
         typesBtn.setOnAction(e -> { area.getChildren().setAll(typesView); setActive(typesBtn, calBtn, listBtn); });
 
         HBox tabBar = new HBox(0, calBtn, listBtn, typesBtn);
-        tabBar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;-fx-padding:0 24;");
+        tabBar.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;-fx-padding:0 24;");
 
         VBox layout = new VBox(0, buildHeader(), tabBar, area);
         VBox.setVgrow(area, Priority.ALWAYS);
@@ -68,21 +68,21 @@ public class AppointmentView {
         HBox h = new HBox(16);
         h.setAlignment(Pos.CENTER_LEFT);
         h.setPadding(new Insets(16,24,16,24));
-        h.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        h.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
 
         VBox tb = new VBox(2);
         Label t = new Label("📅  Appointments");
-        t.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        t.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         Label s = new Label("Booking calendar · Walk-in queue · Service history");
-        s.setStyle("-fx-font-size:12px;-fx-text-fill:#4a5d7c;");
+        s.setStyle("-fx-font-size:12px;-fx-text-fill:-c-muted;");
         tb.getChildren().addAll(t, s);
 
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
 
         todayLbl    = new Label(String.valueOf(dao.getTodayCount()));
         upcomingLbl = new Label(String.valueOf(dao.getUpcomingCount()));
-        todayLbl.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
-        upcomingLbl.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        todayLbl.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
+        upcomingLbl.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
 
         Button newBtn = new Button("+ New Appointment");
         newBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;");
@@ -94,30 +94,30 @@ public class AppointmentView {
 
     private VBox statCard(String label, Label valLbl) {
         Label lbl = new Label(label);
-        lbl.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;-fx-font-weight:bold;");
+        lbl.setStyle("-fx-text-fill:-c-faint;-fx-font-size:11px;-fx-font-weight:bold;");
         VBox card = new VBox(2, lbl, valLbl);
-        card.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:10;-fx-border-color:#d3e3f5;-fx-border-radius:10;-fx-border-width:1;-fx-padding:10 20;-fx-min-width:100px;");
+        card.setStyle("-fx-background-color:-c-card;-fx-background-radius:10;-fx-border-color:-c-line;-fx-border-radius:10;-fx-border-width:1;-fx-padding:10 20;-fx-min-width:100px;");
         return card;
     }
 
     // ── Calendar View ──────────────────────────────────────────────────────
 
     private VBox buildCalView() {
-        VBox v = new VBox(0); v.setStyle("-fx-background-color:#f0f8ff;");
+        VBox v = new VBox(0); v.setStyle("-fx-background-color:-c-page;");
 
         HBox nav = new HBox(8);
         nav.setAlignment(Pos.CENTER_LEFT);
         nav.setPadding(new Insets(10,24,10,24));
-        nav.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        nav.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
 
         Button prev = sBtn("◀"); Button next = sBtn("▶");
         Button today = new Button("Today");
-        today.setStyle("-fx-background-color:#e4f0fc;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-pref-height:32px;-fx-padding:0 12;-fx-cursor:hand;");
+        today.setStyle("-fx-background-color:-c-hover;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-pref-height:32px;-fx-padding:0 12;-fx-cursor:hand;");
         prev.setOnAction(e -> { selectedDate = selectedDate.minusDays(1); updateDayLabel(); loadDay(selectedDate); });
         next.setOnAction(e -> { selectedDate = selectedDate.plusDays(1);  updateDayLabel(); loadDay(selectedDate); });
         today.setOnAction(e -> { selectedDate = LocalDate.now(); updateDayLabel(); loadDay(selectedDate); });
 
-        dayLabel = new Label(); dayLabel.setStyle("-fx-font-size:15px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        dayLabel = new Label(); dayLabel.setStyle("-fx-font-size:15px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         updateDayLabel();
 
         DatePicker dp = new DatePicker(selectedDate); dp.setPrefWidth(140);
@@ -135,7 +135,7 @@ public class AppointmentView {
     private TableView<String[]> buildDayTable() {
         TableView<String[]> tv = new TableView<>(dayData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:#fbfdff;");
+        tv.setStyle("-fx-background-color:-c-card;");
 
         // [0]=id [1]=apt_no [2]=cust_name [3]=phone [4]=provider [5]=type
         // [6]=start [7]=end [8]=duration [9]=status [10]=deposit [11]=amount [12]=notes
@@ -150,8 +150,8 @@ public class AppointmentView {
                 if (empty) { setGraphic(null); return; }
                 String[] row = getTableView().getItems().get(getIndex());
                 VBox cell = new VBox(2);
-                Label name = new Label(row[2]); name.setStyle("-fx-font-weight:bold;-fx-text-fill:#102a4c;");
-                Label ph   = new Label(row[3]); ph.setStyle("-fx-font-size:11px;-fx-text-fill:#5b6f8f;");
+                Label name = new Label(row[2]); name.setStyle("-fx-font-weight:bold;-fx-text-fill:-c-text;");
+                Label ph   = new Label(row[3]); ph.setStyle("-fx-font-size:11px;-fx-text-fill:-c-faint;");
                 cell.getChildren().addAll(name, ph);
                 setGraphic(cell);
             }
@@ -170,11 +170,11 @@ public class AppointmentView {
                 if (empty || v == null) { setGraphic(null); return; }
                 Label b = new Label(v.replace("_"," ").toUpperCase());
                 String color = switch(v) {
-                    case "completed"   -> "-fx-background-color:#dcfce7;-fx-text-fill:#0b7a53;";
-                    case "confirmed"   -> "-fx-background-color:#dbeafe;-fx-text-fill:#1b5fd1;";
-                    case "in_progress" -> "-fx-background-color:#fef3c7;-fx-text-fill:#9a5b00;";
-                    case "cancelled","no_show" -> "-fx-background-color:#fee2e2;-fx-text-fill:#c42b3c;";
-                    default -> "-fx-background-color:#e4f0fc;-fx-text-fill:#4a5d7c;";
+                    case "completed"   -> "-fx-background-color:-c-ok-soft;-fx-text-fill:-c-ok-ink;";
+                    case "confirmed"   -> "-fx-background-color:-c-primary-soft;-fx-text-fill:-c-primary-ink;";
+                    case "in_progress" -> "-fx-background-color:-c-warn-soft;-fx-text-fill:-c-warn-ink;";
+                    case "cancelled","no_show" -> "-fx-background-color:-c-bad-soft;-fx-text-fill:-c-bad-ink;";
+                    default -> "-fx-background-color:-c-hover;-fx-text-fill:-c-muted;";
                 };
                 b.setStyle(color+"-fx-font-size:10px;-fx-font-weight:bold;-fx-background-radius:20;-fx-padding:2 8;");
                 setGraphic(b);
@@ -196,9 +196,9 @@ public class AppointmentView {
         TableColumn<String[], Void> actCol = new TableColumn<>("");
         actCol.setPrefWidth(190);
         actCol.setCellFactory(c -> new TableCell<>() {
-            private final Button confirmBtn = btn2("✔ Confirm","#0b7a53");
-            private final Button doneBtn    = btn2("✓ Done",   "#1b5fd1");
-            private final Button cancelBtn  = btn2("✕",        "#c42b3c");
+            private final Button confirmBtn = btn2("✔ Confirm","-c-ok-ink");
+            private final Button doneBtn    = btn2("✓ Done",   "-c-primary-ink");
+            private final Button cancelBtn  = btn2("✕",        "-c-bad-ink");
             private final HBox box = new HBox(5, confirmBtn, doneBtn, cancelBtn);
             {
                 confirmBtn.setOnAction(e -> doStatus(getIndex(), "confirmed"));
@@ -223,10 +223,10 @@ public class AppointmentView {
     // ── Upcoming List View ─────────────────────────────────────────────────
 
     private VBox buildListView() {
-        VBox v = new VBox(0); v.setStyle("-fx-background-color:#fbfdff;");
+        VBox v = new VBox(0); v.setStyle("-fx-background-color:-c-card;");
         TableView<String[]> tv = new TableView<>(upcomingData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:#fbfdff;");
+        tv.setStyle("-fx-background-color:-c-card;");
         VBox.setVgrow(tv, Priority.ALWAYS);
         // [0]=id [1]=apt_no [2]=name [3]=phone [4]=provider [5]=type [6]=date [7]=time [8]=status [9]=amount
         String[] hdrs = {"Appt #","Client","Phone","Provider","Service","Date","Time","Status","Amount (KES)"};
@@ -252,12 +252,12 @@ public class AppointmentView {
     // ── Service Types View ─────────────────────────────────────────────────
 
     private VBox buildTypesView() {
-        VBox v = new VBox(0); v.setStyle("-fx-background-color:#f0f8ff;");
+        VBox v = new VBox(0); v.setStyle("-fx-background-color:-c-page;");
         HBox hdr = new HBox(12);
         hdr.setAlignment(Pos.CENTER_LEFT);
         hdr.setPadding(new Insets(14,24,14,24));
-        hdr.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
-        Label title = new Label("Service Types"); title.setStyle("-fx-font-size:16px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        hdr.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
+        Label title = new Label("Service Types"); title.setStyle("-fx-font-size:16px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         Button addBtn = new Button("+ Add Service Type");
         addBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:34px;-fx-padding:0 14;-fx-cursor:hand;");
@@ -266,7 +266,7 @@ public class AppointmentView {
         ObservableList<String[]> typeData = FXCollections.observableArrayList(dao.getTypes());
         TableView<String[]> tv = new TableView<>(typeData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color:#fbfdff;");
+        tv.setStyle("-fx-background-color:-c-card;");
         VBox.setVgrow(tv, Priority.ALWAYS);
         String[] cols = {"ID","Service Name","Duration (min)","Price (KES)","Color"};
         for (int i = 0; i < cols.length; i++) {
@@ -285,7 +285,7 @@ public class AppointmentView {
         Dialog<ButtonType> dialog = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("New Appointment");
-        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color:-c-card;");
         dialog.getDialogPane().setPrefWidth(480);
 
         GridPane form = new GridPane(); form.setHgap(12); form.setVgap(12); form.setPadding(new Insets(20));
@@ -373,7 +373,7 @@ public class AppointmentView {
         Dialog<ButtonType> dialog = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Add Service Type");
-        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color:-c-card;");
         dialog.getDialogPane().setPrefWidth(360);
         GridPane form = new GridPane(); form.setHgap(12); form.setVgap(12); form.setPadding(new Insets(20));
         TextField nameF  = fld("e.g. Deep Tissue Massage","");
@@ -388,7 +388,7 @@ public class AppointmentView {
             if (r!=ButtonType.OK||nameF.getText().isBlank()) return;
             try {
                 dao.saveType(nameF.getText().trim(), Integer.parseInt(durF.getText().trim()),
-                    Double.parseDouble(priceF.getText().trim()), "#1b5fd1");
+                    Double.parseDouble(priceF.getText().trim()), "-c-primary-ink");
                 Toast.success(SceneManager.getInstance().getStage(),"Service added", nameF.getText());
             } catch(Exception ex){
                 Toast.error(SceneManager.getInstance().getStage(),"Invalid","Check duration and price.");
@@ -443,30 +443,30 @@ public class AppointmentView {
     private Button tabBtn(String label, boolean active) {
         Button b = new Button(label);
         String base = "-fx-background-color:transparent;-fx-border-color:transparent;-fx-pref-height:44px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;";
-        b.setStyle(base+(active?"-fx-text-fill:#1b5fd1;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;":"-fx-text-fill:#4a5d7c;"));
+        b.setStyle(base+(active?"-fx-text-fill:-c-primary-ink;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;":"-fx-text-fill:-c-muted;"));
         return b;
     }
     private void setActive(Button active, Button... rest) {
         String base = "-fx-background-color:transparent;-fx-pref-height:44px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;";
-        active.setStyle(base+"-fx-text-fill:#1b5fd1;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;");
-        for (Button b : rest) b.setStyle(base+"-fx-text-fill:#4a5d7c;-fx-border-color:transparent;");
+        active.setStyle(base+"-fx-text-fill:-c-primary-ink;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;");
+        for (Button b : rest) b.setStyle(base+"-fx-text-fill:-c-muted;-fx-border-color:transparent;");
     }
     private Button sBtn(String t) {
         Button b = new Button(t);
-        b.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-pref-height:32px;-fx-padding:0 10;-fx-cursor:hand;");
+        b.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-pref-height:32px;-fx-padding:0 10;-fx-cursor:hand;");
         return b;
     }
     private Button btn2(String t, String color) {
         Button b = new Button(t);
-        b.setStyle("-fx-background-color:#fbfdff;-fx-border-color:"+color+";-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:11px;-fx-text-fill:"+color+";-fx-cursor:hand;-fx-padding:3 8;");
+        b.setStyle("-fx-background-color:-c-card;-fx-border-color:"+color+";-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:11px;-fx-text-fill:"+color+";-fx-cursor:hand;-fx-padding:3 8;");
         return b;
     }
     private TextField fld(String prompt, String val) {
         TextField tf = new TextField(val); tf.setPromptText(prompt); tf.setPrefWidth(320);
-        tf.setStyle("-fx-pref-height:34px;-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
+        tf.setStyle("-fx-pref-height:34px;-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
         return tf;
     }
     private Label lbl(String t) {
-        Label l = new Label(t); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#35496a;"); return l;
+        Label l = new Label(t); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:-c-text2;"); return l;
     }
 }

@@ -26,7 +26,7 @@ public class HotelView {
 
     private void buildUI() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color:#f0f8ff;");
+        root.setStyle("-fx-background-color:-c-page;");
         Button roomsBtn = tBtn("🛏 Rooms",        true);
         Button resBtn   = tBtn("📋 Reservations",  false);
         VBox roomsView  = buildRoomsView();
@@ -36,7 +36,7 @@ public class HotelView {
         roomsBtn.setOnAction(e -> { area.getChildren().setAll(roomsView); setActive(roomsBtn,resBtn); refreshRooms(); });
         resBtn  .setOnAction(e -> { area.getChildren().setAll(resView);   setActive(resBtn,roomsBtn); loadReservations("all"); });
         HBox tabBar = new HBox(0,roomsBtn,resBtn);
-        tabBar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;-fx-padding:0 24;");
+        tabBar.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;-fx-padding:0 24;");
         VBox layout = new VBox(0, buildHeader(), tabBar, area);
         VBox.setVgrow(area, Priority.ALWAYS);
         root.setCenter(layout);
@@ -45,10 +45,10 @@ public class HotelView {
     private HBox buildHeader() {
         HBox h = new HBox(16); h.setAlignment(Pos.CENTER_LEFT);
         h.setPadding(new Insets(16,24,16,24));
-        h.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        h.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
         VBox tb = new VBox(2);
-        Label t = new Label("🏨  Hotel & Lodging"); t.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
-        Label s = new Label("Room management · Reservations · Guest folio"); s.setStyle("-fx-font-size:12px;-fx-text-fill:#4a5d7c;");
+        Label t = new Label("🏨  Hotel & Lodging"); t.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
+        Label s = new Label("Room management · Reservations · Guest folio"); s.setStyle("-fx-font-size:12px;-fx-text-fill:-c-muted;");
         tb.getChildren().addAll(t,s);
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         occupiedLbl  = sv(String.valueOf(dao.getOccupiedCount()));
@@ -61,23 +61,23 @@ public class HotelView {
         return h;
     }
 
-    private Label sv(String v){Label l=new Label(v);l.setStyle("-fx-font-size:18px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");return l;}
-    private VBox sc(String label,Label val){Label lbl=new Label(label);lbl.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;-fx-font-weight:bold;");VBox c=new VBox(2,lbl,val);c.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:10;-fx-border-color:#d3e3f5;-fx-border-radius:10;-fx-border-width:1;-fx-padding:8 16;-fx-min-width:100px;");return c;}
+    private Label sv(String v){Label l=new Label(v);l.setStyle("-fx-font-size:18px;-fx-font-weight:bold;-fx-text-fill:-c-text;");return l;}
+    private VBox sc(String label,Label val){Label lbl=new Label(label);lbl.setStyle("-fx-text-fill:-c-faint;-fx-font-size:11px;-fx-font-weight:bold;");VBox c=new VBox(2,lbl,val);c.setStyle("-fx-background-color:-c-card;-fx-background-radius:10;-fx-border-color:-c-line;-fx-border-radius:10;-fx-border-width:1;-fx-padding:8 16;-fx-min-width:100px;");return c;}
 
     // ── Rooms View ─────────────────────────────────────────────────────────
 
     private VBox buildRoomsView() {
-        VBox v = new VBox(0); v.setStyle("-fx-background-color:#e4f0fc;");
+        VBox v = new VBox(0); v.setStyle("-fx-background-color:-c-hover;");
         HBox legend = new HBox(20); legend.setPadding(new Insets(10,24,10,24)); legend.setAlignment(Pos.CENTER_LEFT);
-        legend.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
-        legend.getChildren().addAll(legItem("#dcfce7","#0b7a53","Available"),legItem("#fee2e2","#c42b3c","Occupied"),legItem("#fef3c7","#9a5b00","Reserved"),legItem("#dbeafe","#1b5fd1","Cleaning"),legItem("#e4f0fc","#5b6f8f","Maintenance"));
+        legend.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
+        legend.getChildren().addAll(legItem("-c-ok-soft","-c-ok-ink","Available"),legItem("-c-bad-soft","-c-bad-ink","Occupied"),legItem("-c-warn-soft","-c-warn-ink","Reserved"),legItem("-c-primary-soft","-c-primary-ink","Cleaning"),legItem("-c-hover","-c-faint","Maintenance"));
         roomGrid = new FlowPane(); roomGrid.setHgap(14); roomGrid.setVgap(14); roomGrid.setPadding(new Insets(20));
         ScrollPane scroll = new ScrollPane(roomGrid); scroll.setFitToWidth(true);
-        scroll.setStyle("-fx-background-color:#e4f0fc;-fx-background:#e4f0fc;"); VBox.setVgrow(scroll, Priority.ALWAYS);
+        scroll.setStyle("-fx-background-color:-c-hover;-fx-background:-c-hover;"); VBox.setVgrow(scroll, Priority.ALWAYS);
         v.getChildren().addAll(legend, scroll); return v;
     }
 
-    private HBox legItem(String bg,String text,String label){StackPane box=new StackPane();box.setStyle("-fx-background-color:"+bg+";-fx-background-radius:5;-fx-min-width:18;-fx-min-height:18;");Label l=new Label(label);l.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:12px;");HBox item=new HBox(6,box,l);item.setAlignment(Pos.CENTER_LEFT);return item;}
+    private HBox legItem(String bg,String text,String label){StackPane box=new StackPane();box.setStyle("-fx-background-color:"+bg+";-fx-background-radius:5;-fx-min-width:18;-fx-min-height:18;");Label l=new Label(label);l.setStyle("-fx-text-fill:-c-muted;-fx-font-size:12px;");HBox item=new HBox(6,box,l);item.setAlignment(Pos.CENTER_LEFT);return item;}
 
     private void refreshRooms() {
         roomGrid.getChildren().clear();
@@ -92,20 +92,20 @@ public class HotelView {
         String status = room[6];
         String bg,border,tc;
         switch(status){
-            case "occupied"    ->{bg="#fee2e2";border="#c42b3c";tc="#c42b3c";}
-            case "reserved"    ->{bg="#fef3c7";border="#9a5b00";tc="#9a5b00";}
-            case "cleaning"    ->{bg="#dbeafe";border="#1b5fd1";tc="#1b5fd1";}
-            case "maintenance" ->{bg="#e4f0fc";border="#5b6f8f";tc="#4a5d7c";}
-            default            ->{bg="#dcfce7";border="#0b7a53";tc="#0b7a53";}
+            case "occupied"    ->{bg="-c-bad-soft";border="-c-bad-ink";tc="-c-bad-ink";}
+            case "reserved"    ->{bg="-c-warn-soft";border="-c-warn-ink";tc="-c-warn-ink";}
+            case "cleaning"    ->{bg="-c-primary-soft";border="-c-primary-ink";tc="-c-primary-ink";}
+            case "maintenance" ->{bg="-c-hover";border="-c-faint";tc="-c-muted";}
+            default            ->{bg="-c-ok-soft";border="-c-ok-ink";tc="-c-ok-ink";}
         }
         VBox card = new VBox(6); card.setAlignment(Pos.CENTER); card.setPrefWidth(120); card.setPrefHeight(120);
         card.setStyle("-fx-background-color:"+bg+";-fx-background-radius:12;-fx-border-color:"+border+";-fx-border-radius:12;-fx-border-width:2;-fx-padding:10;-fx-cursor:hand;");
         Label no=new Label(room[1]); no.setStyle("-fx-font-size:20px;-fx-font-weight:bold;-fx-text-fill:"+tc+";");
-        Label type=new Label(room[2]); type.setStyle("-fx-font-size:10px;-fx-text-fill:#4a5d7c;");
+        Label type=new Label(room[2]); type.setStyle("-fx-font-size:10px;-fx-text-fill:-c-muted;");
         Label rate=new Label("KES "+KESFormatter.formatShort(Double.parseDouble(room[5]))+"/night"); rate.setStyle("-fx-font-size:10px;-fx-font-weight:bold;-fx-text-fill:"+tc+";");
         card.getChildren().addAll(no,type,rate);
         if("occupied".equals(status)&&!room[7].isEmpty()){
-            Label guest=new Label(room[7].split(" ")[0]); guest.setStyle("-fx-font-size:10px;-fx-text-fill:#c42b3c;");
+            Label guest=new Label(room[7].split(" ")[0]); guest.setStyle("-fx-font-size:10px;-fx-text-fill:-c-bad-ink;");
             card.getChildren().add(guest);
         }
         card.setOnMouseClicked(e->handleRoomClick(room));
@@ -151,9 +151,9 @@ public class HotelView {
     // ── Reservations View ──────────────────────────────────────────────────
 
     private VBox buildResView() {
-        VBox v=new VBox(0); v.setStyle("-fx-background-color:#fbfdff;");
+        VBox v=new VBox(0); v.setStyle("-fx-background-color:-c-card;");
         TableView<String[]> tv=new TableView<>(resData);
-        tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY); tv.setStyle("-fx-background-color:#fbfdff;");
+        tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY); tv.setStyle("-fx-background-color:-c-card;");
         VBox.setVgrow(tv,Priority.ALWAYS);
         // [0]=id [1]=res_no [2]=guest_name [3]=phone [4]=room_id [5]=room_no
         // [6]=checkin [7]=checkout [8]=nights [9]=total [10]=status
@@ -163,9 +163,9 @@ public class HotelView {
             tc.setCellValueFactory(d->new javafx.beans.property.SimpleStringProperty(ci<d.getValue().length?d.getValue()[ci]:""));tv.getColumns().add(tc);}
         TableColumn<String[],Void> actCol=new TableColumn<>(""); actCol.setPrefWidth(200);
         actCol.setCellFactory(c->new TableCell<>(){
-            private final Button ciBtn=btn2("✔ Check-In","#0b7a53");
-            private final Button folioBtn=btn2("📋 Folio","#1b5fd1");
-            private final Button cancelBtn=btn2("✕","#c42b3c");
+            private final Button ciBtn=btn2("✔ Check-In","-c-ok-ink");
+            private final Button folioBtn=btn2("📋 Folio","-c-primary-ink");
+            private final Button cancelBtn=btn2("✕","-c-bad-ink");
             private final HBox box=new HBox(5,ciBtn,folioBtn,cancelBtn);
             {
                 ciBtn.setOnAction(e->{String[] row=getTableView().getItems().get(getIndex());
@@ -187,26 +187,26 @@ public class HotelView {
     private void showFolioDialog(String[] res) {
         List<String[]> folio=dao.getFolio(Integer.parseInt(res[0]));
         Dialog<ButtonType> d=new Dialog<>(); d.setTitle("Guest Folio — "+res[2]+" Room "+res[5]);
-        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;"); d.getDialogPane().setPrefWidth(500); d.getDialogPane().setPrefHeight(400);
+        d.getDialogPane().setStyle("-fx-background-color:-c-card;"); d.getDialogPane().setPrefWidth(500); d.getDialogPane().setPrefHeight(400);
         VBox layout=new VBox(0);
         TableView<String[]> tv=new TableView<>(FXCollections.observableArrayList(folio));
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY); VBox.setVgrow(tv,Priority.ALWAYS);
         String[] cols={"Description","Amount (KES)","Date"};
         for(int i=0;i<cols.length;i++){final int ci=i;TableColumn<String[],String> tc=new TableColumn<>(cols[i]);tc.setCellValueFactory(dd->new javafx.beans.property.SimpleStringProperty(ci<dd.getValue().length?dd.getValue()[ci]:""));tv.getColumns().add(tc);}
         HBox addBar=new HBox(8); addBar.setPadding(new Insets(10,16,10,16)); addBar.setAlignment(Pos.CENTER_LEFT);
-        TextField descF=new TextField(); descF.setPromptText("Charge description e.g. Restaurant"); descF.setPrefWidth(220); descF.setStyle("-fx-pref-height:32px;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:12px;");
+        TextField descF=new TextField(); descF.setPromptText("Charge description e.g. Restaurant"); descF.setPrefWidth(220); descF.setStyle("-fx-pref-height:32px;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:12px;");
         TextField amtF=new TextField(); amtF.setPromptText("Amount (KES)"); amtF.setPrefWidth(100); amtF.setStyle(descF.getStyle());
         Button addBtn=new Button("+ Add Charge"); addBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-background-radius:6;-fx-pref-height:32px;-fx-cursor:hand;");
         addBtn.setOnAction(e->{if(descF.getText().isBlank()) return;try{dao.addFolioCharge(Integer.parseInt(res[0]),descF.getText().trim(),Double.parseDouble(amtF.getText()));tv.setItems(FXCollections.observableArrayList(dao.getFolio(Integer.parseInt(res[0]))));descF.clear();amtF.clear();}catch(Exception ex){}});
         addBar.getChildren().addAll(descF,amtF,addBtn);
-        Label totalLbl=new Label("Grand Total: KES "+KESFormatter.format(Double.parseDouble(res[9]))); totalLbl.setStyle("-fx-font-size:15px;-fx-font-weight:bold;-fx-text-fill:#102a4c;-fx-padding:8 16;");
+        Label totalLbl=new Label("Grand Total: KES "+KESFormatter.format(Double.parseDouble(res[9]))); totalLbl.setStyle("-fx-font-size:15px;-fx-font-weight:bold;-fx-text-fill:-c-text;-fx-padding:8 16;");
         layout.getChildren().addAll(addBar,tv,totalLbl); VBox.setVgrow(tv,Priority.ALWAYS);
         d.getDialogPane().setContent(layout); d.getDialogPane().getButtonTypes().add(ButtonType.CLOSE); d.showAndWait();
     }
 
     private void showReservationDialog(String[] room) {
         Dialog<ButtonType> d=new Dialog<>(); d.setTitle("New Reservation"+(room!=null?" — Room "+room[1]:""));
-        d.getDialogPane().setStyle("-fx-background-color:#fbfdff;"); d.getDialogPane().setPrefWidth(480);
+        d.getDialogPane().setStyle("-fx-background-color:-c-card;"); d.getDialogPane().setPrefWidth(480);
         GridPane f=new GridPane(); f.setHgap(12); f.setVgap(12); f.setPadding(new Insets(20));
         TextField guestF=fld("Guest Name *",""); TextField phoneF=fld("Phone",""); TextField emailF=fld("Email","");
         List<String[]> rooms=dao.getRooms();
@@ -248,9 +248,9 @@ public class HotelView {
 
     private void loadReservations(String filter) { AsyncTask.run(()->dao.getReservations(filter),resData::setAll,err->{}); }
 
-    private Button tBtn(String label,boolean active){Button b=new Button(label);String base="-fx-background-color:transparent;-fx-border-color:transparent;-fx-pref-height:44px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;";b.setStyle(base+(active?"-fx-text-fill:#1b5fd1;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;":"-fx-text-fill:#4a5d7c;"));return b;}
-    private void setActive(Button active,Button...rest){String base="-fx-background-color:transparent;-fx-pref-height:44px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;";active.setStyle(base+"-fx-text-fill:#1b5fd1;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;");for(Button b:rest)b.setStyle(base+"-fx-text-fill:#4a5d7c;-fx-border-color:transparent;");}
-    private Button btn2(String t,String color){Button b=new Button(t);b.setStyle("-fx-background-color:#fbfdff;-fx-border-color:"+color+";-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:10px;-fx-text-fill:"+color+";-fx-cursor:hand;-fx-padding:2 6;");return b;}
-    private TextField fld(String p,String v){TextField tf=new TextField(v);tf.setPromptText(p);tf.setPrefWidth(220);tf.setStyle("-fx-pref-height:34px;-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");return tf;}
-    private Label lbl(String t){Label l=new Label(t);l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#35496a;");return l;}
+    private Button tBtn(String label,boolean active){Button b=new Button(label);String base="-fx-background-color:transparent;-fx-border-color:transparent;-fx-pref-height:44px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;";b.setStyle(base+(active?"-fx-text-fill:-c-primary-ink;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;":"-fx-text-fill:-c-muted;"));return b;}
+    private void setActive(Button active,Button...rest){String base="-fx-background-color:transparent;-fx-pref-height:44px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;";active.setStyle(base+"-fx-text-fill:-c-primary-ink;-fx-font-weight:bold;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;");for(Button b:rest)b.setStyle(base+"-fx-text-fill:-c-muted;-fx-border-color:transparent;");}
+    private Button btn2(String t,String color){Button b=new Button(t);b.setStyle("-fx-background-color:-c-card;-fx-border-color:"+color+";-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:10px;-fx-text-fill:"+color+";-fx-cursor:hand;-fx-padding:2 6;");return b;}
+    private TextField fld(String p,String v){TextField tf=new TextField(v);tf.setPromptText(p);tf.setPrefWidth(220);tf.setStyle("-fx-pref-height:34px;-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");return tf;}
+    private Label lbl(String t){Label l=new Label(t);l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:-c-text2;");return l;}
 }

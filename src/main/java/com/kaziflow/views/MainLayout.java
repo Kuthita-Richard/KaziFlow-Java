@@ -74,15 +74,15 @@ public class MainLayout {
         ScrollPane scrollPane = new ScrollPane(contentHolder);
         scrollPane.setFitToWidth(true);
         scrollPane.setFitToHeight(true);
-        scrollPane.setStyle("-fx-background-color: #f0f8ff; -fx-background: #f0f8ff;");
+        scrollPane.setStyle("-fx-background-color: -c-page; -fx-background: -c-page;");
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);   // last resort: nothing is ever unreachable
 
         // Top bar with AI toggle button
         HBox topBar = new HBox();
         topBar.setAlignment(Pos.CENTER_RIGHT);
         topBar.setPadding(new Insets(6, 12, 6, 12));
-        topBar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent " +
-            "#d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
+        topBar.setStyle("-fx-background-color: -c-card; -fx-border-color: transparent transparent " +
+            "-c-line transparent; -fx-border-width: 0 0 1 0;");
         HBox.setHgrow(topBar, Priority.ALWAYS);
 
         aiBtn = new Button("✦  AI Assistant");
@@ -115,7 +115,7 @@ public class MainLayout {
 
         // Dark mode toggle button
         Button themeBtn = new Button(ThemeManager.getInstance().isDark() ? "☀" : "🌙");
-        themeBtn.setStyle("-fx-background-color:transparent;-fx-text-fill:#5b6f8f;" +
+        themeBtn.setStyle("-fx-background-color:transparent;-fx-text-fill:-c-faint;" +
             "-fx-cursor:hand;-fx-font-size:18px;-fx-border-color:transparent;" +
             "-fx-padding:0 8;");
         themeBtn.setTooltip(new javafx.scene.control.Tooltip("Toggle dark / light mode"));
@@ -124,7 +124,7 @@ public class MainLayout {
             themeBtn.setText(ThemeManager.getInstance().isDark() ? "☀" : "🌙");
             // Update topBar inline style to match theme
             String bg = ThemeManager.getInstance().isDark() ? "#1e2535" : "white";
-            String border = ThemeManager.getInstance().isDark() ? "#2d3748" : "#d3e3f5";
+            String border = ThemeManager.getInstance().isDark() ? "#2d3748" : "-c-line";
             topBar.setStyle("-fx-background-color:" + bg +
                 ";-fx-border-color:transparent transparent " + border + " transparent;" +
                 "-fx-border-width:0 0 1 0;");
@@ -162,10 +162,10 @@ public class MainLayout {
             int days = license.trialDaysRemaining();
             message = "⏱ Trial Mode — " + days + " day" + (days == 1 ? "" : "s") +
                 " remaining. All features unlocked.";
-            bg = "#fef3c7"; fg = "#92400e";
+            bg = "-c-warn-soft"; fg = "-c-warn-ink";
         } else {
             message = "⚠ Trial period has ended. Your data remains safe — activate to remove this notice.";
-            bg = "#fee2e2"; fg = "#991b1b";
+            bg = "-c-bad-soft"; fg = "-c-bad-ink";
         }
 
         Label msgLabel = new Label(message);
@@ -174,7 +174,7 @@ public class MainLayout {
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         Button activateBtn = new Button("Activate Now →");
-        activateBtn.setStyle("-fx-background-color: " + fg + "; -fx-text-fill: white; " +
+        activateBtn.setStyle("-fx-background-color: " + (fg.equals("-c-bad-ink") ? "#c42b3c" : "#9a5b00") + "; -fx-text-fill: white; " +   // fixed: white text in both themes
             "-fx-background-radius: 6; -fx-font-size: 11px; -fx-font-weight: bold; " +
             "-fx-cursor: hand; -fx-padding: 4 12;");
         activateBtn.setOnAction(e -> {
@@ -255,7 +255,7 @@ public class MainLayout {
         ScrollPane navScroll = new ScrollPane(navItems);
         navScroll.setFitToWidth(true);
         navScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        navScroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
+        navScroll.getStyleClass().add("nav-scroll");
         navScroll.setMinHeight(0);
         VBox.setVgrow(navScroll, Priority.ALWAYS);
         sb.getChildren().addAll(brand, brandDivider, navScroll, bottomNav, userFooter);

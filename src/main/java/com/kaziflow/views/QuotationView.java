@@ -32,7 +32,7 @@ public class QuotationView {
 
     private void buildUI() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color: #f0f8ff;");
+        root.setStyle("-fx-background-color: -c-page;");
         root.setTop(buildHeader());
         root.setCenter(buildTable());
     }
@@ -43,20 +43,20 @@ public class QuotationView {
         HBox header = new HBox(12);
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(16, 24, 16, 24));
-        header.setStyle("-fx-background-color: #fbfdff; " +
-            "-fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
+        header.setStyle("-fx-background-color: -c-card; " +
+            "-fx-border-color: transparent transparent -c-line transparent; -fx-border-width: 0 0 1 0;");
 
         VBox titleBlock = new VBox(2);
         Label title = new Label("📋  Quotations & Proforma Invoices");
-        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         Label sub = new Label("Create price quotes, send to customers, convert to sales");
-        sub.setStyle("-fx-font-size: 12px; -fx-text-fill: #4a5d7c;");
+        sub.setStyle("-fx-font-size: 12px; -fx-text-fill: -c-muted;");
         titleBlock.getChildren().addAll(title, sub);
 
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
 
         Label countLbl = new Label(dao.getTotalCount() + " quotations");
-        countLbl.setStyle("-fx-text-fill: #4a5d7c; -fx-font-size: 13px;");
+        countLbl.setStyle("-fx-text-fill: -c-muted; -fx-font-size: 13px;");
 
         Button newBtn = new Button("+ New Quotation");
         newBtn.setStyle("-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold;" +
@@ -72,7 +72,7 @@ public class QuotationView {
     private TableView<String[]> buildTable() {
         TableView<String[]> tv = new TableView<>(tableData);
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setStyle("-fx-background-color: #fbfdff;");
+        tv.setStyle("-fx-background-color: -c-card;");
 
         // Quote number
         TableColumn<String[], String> numCol = col("Quote #", 1, 100);
@@ -89,9 +89,9 @@ public class QuotationView {
                 String[] row = getTableView().getItems().get(getIndex());
                 VBox cell = new VBox(2);
                 Label name = new Label(row[2]);
-                name.setStyle("-fx-font-weight: bold; -fx-text-fill: #102a4c;");
+                name.setStyle("-fx-font-weight: bold; -fx-text-fill: -c-text;");
                 Label phone = new Label(row[3]);
-                phone.setStyle("-fx-font-size: 11px; -fx-text-fill: #5b6f8f;");
+                phone.setStyle("-fx-font-size: 11px; -fx-text-fill: -c-faint;");
                 cell.getChildren().addAll(name, phone);
                 setGraphic(cell);
             }
@@ -106,7 +106,7 @@ public class QuotationView {
                 super.updateItem(v, empty);
                 if (empty || v == null) { setText(null); return; }
                 setText("KES " + KESFormatter.format(Double.parseDouble(v)));
-                setStyle("-fx-font-weight: bold; -fx-text-fill: #102a4c;");
+                setStyle("-fx-font-weight: bold; -fx-text-fill: -c-text;");
             }
         });
 
@@ -121,11 +121,11 @@ public class QuotationView {
                 if (empty || v == null) { setGraphic(null); return; }
                 Label badge = new Label(v.toUpperCase());
                 String color = switch (v) {
-                    case "converted" -> "-fx-background-color:#dcfce7;-fx-text-fill:#0b7a53;";
-                    case "accepted"  -> "-fx-background-color:#dbeafe;-fx-text-fill:#1b5fd1;";
-                    case "sent"      -> "-fx-background-color:#fef3c7;-fx-text-fill:#9a5b00;";
-                    case "declined"  -> "-fx-background-color:#fee2e2;-fx-text-fill:#c42b3c;";
-                    default          -> "-fx-background-color:#e4f0fc;-fx-text-fill:#4a5d7c;";
+                    case "converted" -> "-fx-background-color:-c-ok-soft;-fx-text-fill:-c-ok-ink;";
+                    case "accepted"  -> "-fx-background-color:-c-primary-soft;-fx-text-fill:-c-primary-ink;";
+                    case "sent"      -> "-fx-background-color:-c-warn-soft;-fx-text-fill:-c-warn-ink;";
+                    case "declined"  -> "-fx-background-color:-c-bad-soft;-fx-text-fill:-c-bad-ink;";
+                    default          -> "-fx-background-color:-c-hover;-fx-text-fill:-c-muted;";
                 };
                 badge.setStyle(color + "-fx-font-size:10px;-fx-font-weight:bold;" +
                     "-fx-background-radius:20;-fx-padding:3 10;");
@@ -140,10 +140,10 @@ public class QuotationView {
         TableColumn<String[], Void> actCol = new TableColumn<>("Actions");
         actCol.setPrefWidth(240);
         actCol.setCellFactory(c -> new TableCell<>() {
-            private final Button viewBtn    = btn("👁 View",    "#1b5fd1");
-            private final Button printBtn   = btn("🖨 Print",   "#35496a");
-            private final Button convertBtn = btn("→ Convert", "#0b7a53");
-            private final Button delBtn     = btn("🗑",         "#c42b3c");
+            private final Button viewBtn    = btn("👁 View",    "-c-primary-ink");
+            private final Button printBtn   = btn("🖨 Print",   "-c-text2");
+            private final Button convertBtn = btn("→ Convert", "-c-ok-ink");
+            private final Button delBtn     = btn("🗑",         "-c-bad-ink");
             private final HBox box = new HBox(5, viewBtn, printBtn, convertBtn, delBtn);
 
             {
@@ -187,7 +187,7 @@ public class QuotationView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle(existing == null ? "New Quotation" : "Quotation " + existing[1]);
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color: #fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color: -c-card;");
         dialog.getDialogPane().setPrefWidth(680);
         dialog.getDialogPane().setPrefHeight(640);
 
@@ -197,7 +197,7 @@ public class QuotationView {
         GridPane custForm = new GridPane();
         custForm.setHgap(12); custForm.setVgap(10);
         custForm.setPadding(new Insets(16, 20, 12, 20));
-        custForm.setStyle("-fx-background-color: #fbfdff;-fx-border-color: transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        custForm.setStyle("-fx-background-color: -c-card;-fx-border-color: transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
 
         TextField nameF  = field("Customer Name *",  existing != null ? existing[2] : "");
         TextField phoneF = field("Phone",             existing != null ? existing[3] : "");
@@ -213,7 +213,7 @@ public class QuotationView {
 
         // Line items section
         Label itemsLbl = new Label("Line Items");
-        itemsLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c; -fx-padding: 12 20 6 20;");
+        itemsLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: -c-text; -fx-padding: 12 20 6 20;");
 
         // Item entry row
         HBox itemEntry = new HBox(8);
@@ -254,7 +254,7 @@ public class QuotationView {
         TableView<String[]> itemTable = new TableView<>(itemData);
         itemTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         itemTable.setPrefHeight(200);
-        itemTable.setStyle("-fx-background-color: #fbfdff;");
+        itemTable.setStyle("-fx-background-color: -c-card;");
 
         TableColumn<String[], String> iDesc  = icol("Description", 0, 200);
         TableColumn<String[], String> iQty   = icol("Qty",         1, 60);
@@ -265,7 +265,7 @@ public class QuotationView {
         iDel.setPrefWidth(50);
         iDel.setCellFactory(cc -> new TableCell<>() {
             private final Button del = new Button("✕");
-            { del.setStyle("-fx-background-color: transparent; -fx-text-fill: #c42b3c; -fx-cursor: hand;");
+            { del.setStyle("-fx-background-color: transparent; -fx-text-fill: -c-bad-ink; -fx-cursor: hand;");
               del.setOnAction(ev -> itemData.remove(getIndex())); }
             @Override protected void updateItem(Void v, boolean empty) {
                 super.updateItem(v, empty); setGraphic(empty ? null : del);
@@ -277,7 +277,7 @@ public class QuotationView {
         Label subtotalLbl = new Label("Subtotal: KES 0.00");
         Label taxLbl      = new Label("VAT (16%): KES 0.00");
         Label totalLbl    = new Label("TOTAL: KES 0.00");
-        totalLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #102a4c;");
+        totalLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: -c-text;");
         VBox totals = new VBox(4, subtotalLbl, taxLbl, totalLbl);
         totals.setPadding(new Insets(10, 20, 10, 20));
         totals.setAlignment(Pos.CENTER_RIGHT);
@@ -518,20 +518,20 @@ public class QuotationView {
         TextField tf = new TextField(val);
         tf.setPromptText(prompt);
         tf.setPrefWidth(220);
-        tf.setStyle("-fx-pref-height:32px;-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;" +
+        tf.setStyle("-fx-pref-height:32px;-fx-background-color:-c-card;-fx-border-color:-c-line;" +
             "-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
         return tf;
     }
 
     private Label lbl(String t) {
         Label l = new Label(t);
-        l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#35496a;");
+        l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:-c-text2;");
         return l;
     }
 
     private Button btn(String label, String color) {
         Button b = new Button(label);
-        b.setStyle("-fx-background-color:#fbfdff;-fx-border-color:" + color +
+        b.setStyle("-fx-background-color:-c-card;-fx-border-color:" + color +
             ";-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:11px;" +
             "-fx-text-fill:" + color + ";-fx-cursor:hand;-fx-padding:3 7;");
         return b;

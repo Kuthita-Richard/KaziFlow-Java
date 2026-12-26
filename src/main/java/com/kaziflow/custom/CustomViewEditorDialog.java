@@ -29,8 +29,8 @@ final class CustomViewEditorDialog {
 
     interface Listener { void apply(ViewDef def, SavedView savedOrNull); }
 
-    private static final String FIELD = "-fx-pref-height: 32px; -fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
-    private static final String BTN_PLAIN = "-fx-background-color: white; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 30px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
+    private static final String FIELD = "-fx-pref-height: 32px; -fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
+    private static final String BTN_PLAIN = "-fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 30px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
 
     /** Relative-date choices, so a saved "this month" view stays correct next month. */
     private static final LinkedHashMap<String, String> RELATIVE = new LinkedHashMap<>();
@@ -77,7 +77,7 @@ final class CustomViewEditorDialog {
         com.kaziflow.utils.DialogUtils.makeResizable(d);
         d.setTitle("Customize view — " + entity.label());
         d.setHeaderText(null);
-        d.getDialogPane().setStyle("-fx-background-color: white;");
+        d.getDialogPane().setStyle("-fx-background-color: -c-card;");
         d.getDialogPane().setPrefWidth(660);
 
         // 1. conditions
@@ -131,7 +131,7 @@ final class CustomViewEditorDialog {
         ScrollPane sp = new ScrollPane(body);
         sp.setFitToWidth(true);
         sp.setPrefViewportHeight(520);
-        sp.setStyle("-fx-background-color: white;");
+        sp.setStyle("-fx-background-color: -c-card;");
         d.getDialogPane().setContent(sp);
 
         ButtonType applyBt = new ButtonType("Apply", ButtonBar.ButtonData.OK_DONE);

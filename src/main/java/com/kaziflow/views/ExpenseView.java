@@ -36,7 +36,7 @@ public class ExpenseView {
 
     private void buildUI() {
         root = new VBox(0);
-        root.setStyle("-fx-background-color: #f0f8ff;");
+        root.setStyle("-fx-background-color: -c-page;");
         root.getChildren().addAll(buildTopBar(), buildContent());
         loadData();
     }
@@ -44,11 +44,11 @@ public class ExpenseView {
     private HBox buildTopBar() {
         HBox bar = new HBox(); bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(16, 24, 16, 24));
-        bar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
+        bar.setStyle("-fx-background-color: -c-card; -fx-border-color: transparent transparent -c-line transparent; -fx-border-width: 0 0 1 0;");
 
         VBox titleBox = new VBox(2);
-        Label title = new Label("Expense Management"); title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
-        Label bc = new Label("Finance › Expenses"); bc.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
+        Label title = new Label("Expense Management"); title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
+        Label bc = new Label("Finance › Expenses"); bc.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
         titleBox.getChildren().addAll(title, bc);
 
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
@@ -71,10 +71,10 @@ public class ExpenseView {
         totalLabel      = new Label("KES 0");
 
         statsRow.getChildren().addAll(
-            statCard("This Month", monthTotalLabel, "Current month expenses", "#c42b3c"),
-            statCard("Total Expenses", totalLabel, "All time", "#102a4c"),
-            statCard("Top Category", topCatLabel = new Label("—"), "Highest spend", "#9a5b00"),
-            statCard("Avg per Month", avgLabel = new Label("—"), "Last 12 months", "#6a45cf")
+            statCard("This Month", monthTotalLabel, "Current month expenses", "-c-bad-ink"),
+            statCard("Total Expenses", totalLabel, "All time", "-c-text"),
+            statCard("Top Category", topCatLabel = new Label("—"), "Highest spend", "-c-warn-ink"),
+            statCard("Avg per Month", avgLabel = new Label("—"), "Last 12 months", "-c-violet-ink")
         );
         for (var c : statsRow.getChildren()) HBox.setHgrow((Region)c, Priority.ALWAYS);
 
@@ -110,14 +110,14 @@ public class ExpenseView {
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
 
         Button exportBtn = new Button("⬇ Export");
-        exportBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;");
+        exportBtn.setStyle("-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 36px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;");
         exportBtn.setOnAction(e -> new com.kaziflow.services.ReportExportService().exportCSV(com.kaziflow.services.ReportExportService.ReportType.EXPENSES));
 
         filterBar.getChildren().addAll(search, catFilter, monthFilter, sp, exportBtn);
 
         // Table
         VBox tableCard = new VBox(0);
-        tableCard.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1;");
+        tableCard.setStyle("-fx-background-color: -c-card; -fx-background-radius: 12; -fx-border-color: -c-line; -fx-border-radius: 12; -fx-border-width: 1;");
         table = buildTable();
         tableCard.getChildren().add(table);
 
@@ -137,7 +137,7 @@ public class ExpenseView {
         TableView<Expense> tv = new TableView<>();
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         tv.setPrefHeight(460);
-        tv.setStyle("-fx-background-color: #fbfdff;");
+        tv.setStyle("-fx-background-color: -c-card;");
 
         TableColumn<Expense,String> descCol = new TableColumn<>("DESCRIPTION");
         descCol.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getDescription()));
@@ -150,7 +150,7 @@ public class ExpenseView {
                 super.updateItem(cat, empty);
                 if (empty || cat == null) { setGraphic(null); return; }
                 Label badge = new Label(cat);
-                badge.setStyle("-fx-background-color: #e4f0fc; -fx-text-fill: #35496a; -fx-font-size: 11px; -fx-background-radius: 20; -fx-padding: 3 10;");
+                badge.setStyle("-fx-background-color: -c-hover; -fx-text-fill: -c-text2; -fx-font-size: 11px; -fx-background-radius: 20; -fx-padding: 3 10;");
                 setGraphic(badge); setText(null);
             }
         }); catCol.setPrefWidth(170);
@@ -161,7 +161,7 @@ public class ExpenseView {
             @Override protected void updateItem(String v, boolean empty) {
                 super.updateItem(v, empty);
                 if (empty || v == null) { setText(null); return; }
-                Label l = new Label(v); l.setStyle("-fx-font-weight: bold; -fx-text-fill: #c42b3c;");
+                Label l = new Label(v); l.setStyle("-fx-font-weight: bold; -fx-text-fill: -c-bad-ink;");
                 setGraphic(l); setText(null);
             }
         }); amtCol.setPrefWidth(130);
@@ -185,7 +185,7 @@ public class ExpenseView {
         filesCol.setCellFactory(c -> new TableCell<>() {
             private final Button b = new Button();
             {
-                b.setStyle("-fx-background-color: transparent; -fx-text-fill: #1b5fd1; -fx-cursor: hand; -fx-border-color: transparent;");
+                b.setStyle("-fx-background-color: transparent; -fx-text-fill: -c-primary-ink; -fx-cursor: hand; -fx-border-color: transparent;");
                 b.setOnAction(e -> {
                     Expense exp = getTableView().getItems().get(getIndex());
                     com.kaziflow.views.AttachmentsPanel.show(com.kaziflow.services.Attachments.Target.EXPENSE, exp.getId(), exp.getDescription(), () -> loadData());
@@ -204,7 +204,7 @@ public class ExpenseView {
         actCol.setCellFactory(c -> new TableCell<>() {
             private final Button delBtn = new Button("🗑");
             {
-                delBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #c42b3c; -fx-cursor: hand; -fx-border-color: transparent; -fx-font-size: 13px;");
+                delBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: -c-bad-ink; -fx-cursor: hand; -fx-border-color: transparent; -fx-font-size: 13px;");
                 delBtn.setOnAction(e -> {
                     Expense exp = getTableView().getItems().get(getIndex());
                     Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Delete this expense?", ButtonType.YES, ButtonType.NO);
@@ -225,9 +225,9 @@ public class ExpenseView {
         VBox panel = new VBox(16);
 
         VBox card = new VBox(12);
-        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
-        Label title = new Label("By Category"); title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
-        Label subtitle = new Label("This month's breakdown"); subtitle.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
+        card.setStyle("-fx-background-color: -c-card; -fx-background-radius: 12; -fx-border-color: -c-line; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        Label title = new Label("By Category"); title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
+        Label subtitle = new Label("This month's breakdown"); subtitle.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
         card.getChildren().addAll(title, subtitle);
 
         breakdownCard = card;
@@ -239,10 +239,10 @@ public class ExpenseView {
 
     private VBox statCard(String label, Label valueLabel, String note, String color) {
         VBox card = new VBox(6);
-        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
-        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px; -fx-font-weight: bold;");
+        card.setStyle("-fx-background-color: -c-card; -fx-background-radius: 12; -fx-border-color: -c-line; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px; -fx-font-weight: bold;");
         valueLabel.setStyle("-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: " + color + ";");
-        Label noteL = new Label(note); noteL.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
+        Label noteL = new Label(note); noteL.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
         card.getChildren().addAll(lbl, valueLabel, noteL);
         return card;
     }
@@ -255,21 +255,21 @@ public class ExpenseView {
         double total = cats.values().stream().mapToDouble(Double::doubleValue).sum();
         if (cats.isEmpty() || total <= 0) {
             Label none = new Label("No expenses recorded this month");
-            none.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
+            none.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
             breakdownCard.getChildren().add(none);
             return;
         }
-        String[] palette = {"#1b5fd1", "#0b7a53", "#9a5b00", "#6a45cf", "#c42b3c", "#5b6f8f"};
+        String[] palette = {"-c-primary-ink", "-c-ok-ink", "-c-warn-ink", "-c-violet-ink", "-c-bad-ink", "-c-faint"};
         int i = 0;
         for (var e : cats.entrySet()) {
             double share = e.getValue() / total;
             VBox row = new VBox(4);
             row.setPadding(new Insets(4, 0, 4, 0));
             HBox topRow = new HBox();
-            Label name = new Label(e.getKey()); name.setStyle("-fx-font-size: 13px; -fx-text-fill: #102a4c;");
+            Label name = new Label(e.getKey()); name.setStyle("-fx-font-size: 13px; -fx-text-fill: -c-text;");
             Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
-            Label amount = new Label(KESFormatter.format(e.getValue())); amount.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
-            Label pct = new Label(String.format(java.util.Locale.ROOT, "%.0f%%", share * 100)); pct.setStyle("-fx-font-size: 11px; -fx-text-fill: #5b6f8f;");
+            Label amount = new Label(KESFormatter.format(e.getValue())); amount.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
+            Label pct = new Label(String.format(java.util.Locale.ROOT, "%.0f%%", share * 100)); pct.setStyle("-fx-font-size: 11px; -fx-text-fill: -c-faint;");
             topRow.getChildren().addAll(name, sp, amount, new Label(" "), pct);
             ProgressBar pb = new ProgressBar(share);
             pb.setMaxWidth(Double.MAX_VALUE);
@@ -296,7 +296,7 @@ public class ExpenseView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Record New Expense");
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color: #fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color: -c-card;");
         dialog.getDialogPane().setPrefWidth(460);
 
         VBox form = new VBox(14); form.setPadding(new Insets(20));
@@ -355,11 +355,11 @@ public class ExpenseView {
         TextArea notesArea = new TextArea();
         notesArea.setPromptText("Additional notes...");
         notesArea.setPrefRowCount(2);
-        notesArea.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 8;");
+        notesArea.setStyle("-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 8;");
         form.getChildren().add(notesArea);
 
         // Validation label
-        Label validation = new Label(); validation.setStyle("-fx-text-fill: #c42b3c; -fx-font-size: 12px;");
+        Label validation = new Label(); validation.setStyle("-fx-text-fill: -c-bad-ink; -fx-font-size: 12px;");
         form.getChildren().add(validation);
 
         dialog.getDialogPane().setContent(form);
@@ -393,11 +393,11 @@ public class ExpenseView {
 
     private TextField field(String prompt, String val) {
         TextField tf = new TextField(val); tf.setPromptText(prompt);
-        tf.setStyle("-fx-pref-height: 36px; -fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 10;");
+        tf.setStyle("-fx-pref-height: 36px; -fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 10;");
         tf.setMaxWidth(Double.MAX_VALUE); return tf;
     }
 
     private Label lbl(String text) {
-        Label l = new Label(text); l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #35496a;"); return l;
+        Label l = new Label(text); l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -c-text2;"); return l;
     }
 }

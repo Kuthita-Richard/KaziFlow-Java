@@ -42,21 +42,21 @@ public class AttendanceView {
     private String dept;   // null = all
 
     public AttendanceView() {
-        root.setStyle("-fx-background-color:#f0f8ff;");
-        Label title = new Label("Attendance"); title.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
-        Label crumb = new Label("Employees › Attendance"); crumb.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:12px;");
+        root.setStyle("-fx-background-color:-c-page;");
+        Label title = new Label("Attendance"); title.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
+        Label crumb = new Label("Employees › Attendance"); crumb.setStyle("-fx-text-fill:-c-faint;-fx-font-size:12px;");
         datePicker = new DatePicker(date); datePicker.setId("at-date"); com.kaziflow.utils.DateRangePicker.dayFirst(datePicker);
         datePicker.setDayCellFactory(p -> new DateCell() { @Override public void updateItem(LocalDate d, boolean empty) { super.updateItem(d, empty); setDisable(empty || d.isAfter(LocalDate.now())); } });
         datePicker.valueProperty().addListener((o, a, b) -> { if (b != null && !b.equals(date)) selectDate(b); });
         Button mark = new Button("✓ Mark Everyone Present"); mark.setId("at-markall"); mark.setOnAction(e -> markAll());
-        mark.setStyle("-fx-background-color:#fbfdff;-fx-text-fill:#0f766e;-fx-font-weight:bold;-fx-background-radius:8;-fx-border-color:#0f766e;-fx-border-radius:8;-fx-pref-height:38px;-fx-padding:0 14;-fx-cursor:hand;");
+        mark.setStyle("-fx-background-color:-c-card;-fx-text-fill:-c-ok-ink;-fx-font-weight:bold;-fx-background-radius:8;-fx-border-color:#0f766e;-fx-border-radius:8;-fx-pref-height:38px;-fx-padding:0 14;-fx-cursor:hand;");
         Button rec = new Button("+ Record Attendance"); rec.setId("at-record"); rec.setOnAction(e -> recordDialog(null).showAndWait());
         rec.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;");
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         HBox top = new HBox(12, new VBox(2, title, crumb), sp, new Label("Day"), datePicker, mark, rec); top.setAlignment(Pos.CENTER_LEFT); top.setPadding(new Insets(20, 24, 8, 24));
         stats.setPadding(new Insets(4, 24, 0, 24));
-        message.setId("at-error"); message.setWrapText(true); message.setStyle("-fx-text-fill:#b91c1c;-fx-font-weight:bold;"); message.setManaged(false); message.setVisible(false);
-        info.setId("at-info"); info.setWrapText(true); info.setStyle("-fx-text-fill:#0f766e;-fx-font-weight:bold;"); info.setManaged(false); info.setVisible(false);
+        message.setId("at-error"); message.setWrapText(true); message.setStyle("-fx-text-fill:-c-bad-ink;-fx-font-weight:bold;"); message.setManaged(false); message.setVisible(false);
+        info.setId("at-info"); info.setWrapText(true); info.setStyle("-fx-text-fill:-c-ok-ink;-fx-font-weight:bold;"); info.setManaged(false); info.setVisible(false);
         content.setPadding(new Insets(8, 24, 24, 24));
         root.getChildren().addAll(top, stats, content);
         redraw();
@@ -99,11 +99,11 @@ public class AttendanceView {
     private void redraw() {
         List<Row> all = AttendanceService.dayReport(date);
         java.util.Map<String, Integer> c = AttendanceService.counts(date);
-        stats.getChildren().setAll(stat("at-stat-present", "Present", c.get("present"), "recorded present", "#0b7a53"),
-                stat("at-stat-late", "Late", c.get("late"), "checked in after " + AttendanceService.lateAfter().format(HHMM), "#9a5b00"),
-                stat("at-stat-absent", "Absent", c.get("absent"), "recorded absent", "#c42b3c"),
-                stat("at-stat-leave", "On leave", c.get("on-leave"), "from approved leave", "#6a45cf"),
-                stat("at-stat-unrecorded", "Not recorded", c.get("not-recorded"), "nothing entered for this day", "#4a5d7c"));
+        stats.getChildren().setAll(stat("at-stat-present", "Present", c.get("present"), "recorded present", "-c-ok-ink"),
+                stat("at-stat-late", "Late", c.get("late"), "checked in after " + AttendanceService.lateAfter().format(HHMM), "-c-warn-ink"),
+                stat("at-stat-absent", "Absent", c.get("absent"), "recorded absent", "-c-bad-ink"),
+                stat("at-stat-leave", "On leave", c.get("on-leave"), "from approved leave", "-c-violet-ink"),
+                stat("at-stat-unrecorded", "Not recorded", c.get("not-recorded"), "nothing entered for this day", "-c-muted"));
         content.getChildren().clear();
         content.getChildren().addAll(message, info);
         List<String> depts = all.stream().map(Row::department).filter(d -> d != null && !d.isBlank()).distinct().sorted().toList();
@@ -114,32 +114,32 @@ public class AttendanceView {
         if (!depts.isEmpty()) content.getChildren().add(new HBox(10, deptFilter, clear));
         List<Row> rows = all.stream().filter(r -> dept == null || dept.equals(r.department())).toList();
         if (rows.isEmpty()) {
-            Label l = new Label(all.isEmpty() ? "There are no active employees." : "Nobody in that department."); l.setId("at-empty"); l.setStyle("-fx-text-fill:#5b6f8f;"); content.getChildren().add(l); return;
+            Label l = new Label(all.isEmpty() ? "There are no active employees." : "Nobody in that department."); l.setId("at-empty"); l.setStyle("-fx-text-fill:-c-faint;"); content.getChildren().add(l); return;
         }
         for (Row r : rows) content.getChildren().add(row(r));
     }
 
     private static VBox stat(String id, String caption, int value, String note, String colour) {
-        Label c = new Label(caption); c.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:12px;");
+        Label c = new Label(caption); c.setStyle("-fx-text-fill:-c-muted;-fx-font-size:12px;");
         Label v = new Label(String.valueOf(value)); v.setId(id); v.setStyle("-fx-font-size:24px;-fx-font-weight:bold;-fx-text-fill:" + colour + ";");
-        Label n = new Label(note); n.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;");
+        Label n = new Label(note); n.setStyle("-fx-text-fill:-c-faint;-fx-font-size:11px;");
         VBox b = new VBox(2, c, v, n); b.setPadding(new Insets(12, 16, 12, 16)); b.setPrefWidth(190);
-        b.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:12;-fx-border-color:#d3e3f5;-fx-border-radius:12;");
+        b.setStyle("-fx-background-color:-c-card;-fx-background-radius:12;-fx-border-color:-c-line;-fx-border-radius:12;");
         return b;
     }
 
     private HBox row(Row r) {
-        Label name = new Label(r.employeeName()); name.setStyle("-fx-font-weight:bold;-fx-text-fill:#102a4c;");
-        Label dep = new Label(r.department() == null ? "" : r.department()); dep.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;");
+        Label name = new Label(r.employeeName()); name.setStyle("-fx-font-weight:bold;-fx-text-fill:-c-text;");
+        Label dep = new Label(r.department() == null ? "" : r.department()); dep.setStyle("-fx-text-fill:-c-faint;-fx-font-size:11px;");
         VBox who = new VBox(2, name, dep); who.setPrefWidth(220); who.setMinWidth(160);
         String eff = r.effective();
         Label st = new Label(label(r)); st.setId("at-status-" + r.employeeId()); st.setMinWidth(170); st.setPrefWidth(170);   // fixed, so in/out line up whatever the status says st.setStyle("-fx-font-weight:bold;-fx-text-fill:" + colour(eff) + ";");
         Label in = new Label(r.checkIn() == null ? "—" : r.checkIn().format(HHMM)), out = new Label(r.checkOut() == null ? "—" : r.checkOut().format(HHMM));
         in.setId("at-in-" + r.employeeId()); out.setId("at-out-" + r.employeeId()); in.setMinWidth(50); out.setMinWidth(50);
-        Label hrs = new Label(hours(r)); hrs.setId("at-hours-" + r.employeeId()); hrs.setMinWidth(70); hrs.setStyle("-fx-text-fill:#4a5d7c;");
-        Label note = new Label(r.notes() == null ? "" : r.notes()); note.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:11px;"); HBox.setHgrow(note, Priority.ALWAYS); note.setMaxWidth(Double.MAX_VALUE);
+        Label hrs = new Label(hours(r)); hrs.setId("at-hours-" + r.employeeId()); hrs.setMinWidth(70); hrs.setStyle("-fx-text-fill:-c-muted;");
+        Label note = new Label(r.notes() == null ? "" : r.notes()); note.setStyle("-fx-text-fill:-c-muted;-fx-font-size:11px;"); HBox.setHgrow(note, Priority.ALWAYS); note.setMaxWidth(Double.MAX_VALUE);
         HBox box = new HBox(12, who, st, new Label("in"), in, new Label("out"), out, hrs, note); box.setAlignment(Pos.CENTER_LEFT); box.setId("at-row-" + r.employeeId());
-        box.setStyle("-fx-background-color:#fbfdff;-fx-background-radius:8;-fx-padding:8 14;-fx-border-color:#d3e3f5;-fx-border-radius:8;");
+        box.setStyle("-fx-background-color:-c-card;-fx-background-radius:8;-fx-padding:8 14;-fx-border-color:-c-line;-fx-border-radius:8;");
         Button edit = new Button(r.recorded() ? "Edit" : "Record"); edit.setId("at-edit-" + r.employeeId()); edit.setOnAction(e -> recordDialog(r).showAndWait());
         box.getChildren().add(edit);
         if (r.recorded() && r.checkIn() != null && r.checkOut() == null && ("present".equals(r.status()) || "late".equals(r.status()))) {
@@ -156,7 +156,7 @@ public class AttendanceView {
         if (e == null) return "Not recorded";
         switch (e) { case "present": return "Present"; case "late": return "Late"; case "absent": return "Absent"; default: return r.recorded() ? "On leave" : "On leave (approved)"; }
     }
-    private static String colour(String e) { return e == null ? "#5b6f8f" : e.equals("present") ? "#0b7a53" : e.equals("late") ? "#9a5b00" : e.equals("absent") ? "#c42b3c" : "#6a45cf"; }
+    private static String colour(String e) { return e == null ? "-c-faint" : e.equals("present") ? "-c-ok-ink" : e.equals("late") ? "-c-warn-ink" : e.equals("absent") ? "-c-bad-ink" : "-c-violet-ink"; }
 
     /** Hours between check-in and check-out, only when BOTH were entered. */
     static String hours(Row r) {
@@ -193,7 +193,7 @@ public class AttendanceView {
             status.setId("at-fstatus"); status.setPromptText("Choose a status");
             in.setId("at-in"); in.setPromptText("Check-in, e.g. 08:05 (leave empty if not known)"); out.setId("at-out"); out.setPromptText("Check-out, e.g. 17:30 (leave empty if not known)");
             notes.setId("at-notes"); notes.setPromptText("Notes"); notes.setPrefRowCount(2);
-            error.setId("at-form-error"); error.setWrapText(true); error.setStyle("-fx-text-fill:#b91c1c;"); error.setManaged(false); error.setVisible(false);
+            error.setId("at-form-error"); error.setWrapText(true); error.setStyle("-fx-text-fill:-c-bad-ink;"); error.setManaged(false); error.setVisible(false);
             save.setId("at-save"); save.setOnAction(e -> save());
             in.textProperty().addListener((o, a, b) -> suggest());
             getChildren().addAll(new Label("Employee"), emp, new Label("Day"), date, new Label("Status"), status, new Label("Check-in"), in, new Label("Check-out"), out, new Label("Notes"), notes, error, save);

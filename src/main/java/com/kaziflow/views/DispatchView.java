@@ -27,7 +27,7 @@ import java.util.function.Predicate;
  * {@link DispatchService}; this screen asks and reports. Controls have ids and actions are public so checks drive them.
  */
 public class DispatchView {
-    private static final String CARD = "-fx-background-color:#fbfdff;-fx-background-radius:12;-fx-border-color:#d3e3f5;-fx-border-radius:12;-fx-padding:12 16;";
+    private static final String CARD = "-fx-background-color:-c-card;-fx-background-radius:12;-fx-border-color:-c-line;-fx-border-radius:12;-fx-padding:12 16;";
     private static final String PRIMARY = "-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-padding:8 16;-fx-cursor:hand;";
 
     /** Asks for the reason of a cancellation; null = keep the task. Replaced by the checks. */
@@ -51,14 +51,14 @@ public class DispatchView {
     public DispatchView() {
         DispatchService.ensureTables();
         root.setPadding(new Insets(16));
-        root.setStyle("-fx-background-color:#f0f8ff;");
+        root.setStyle("-fx-background-color:-c-page;");
         message.setId("dp-message");
         message.setWrapText(true);
         HBox nav = new HBox(8, button("dp-tab-board", "Tasks", e -> showBoard()), button("dp-tab-types", "Task types", e -> showTypes()),
                 button("dp-tab-phones", "Worker phones", e -> showPhones()));
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
-        scroll.setStyle("-fx-background:#f0f8ff;-fx-background-color:transparent;");
+        scroll.setStyle("-fx-background:-c-page;-fx-background-color:transparent;");
         VBox.setVgrow(scroll, Priority.ALWAYS);
         root.getChildren().addAll(nav, message, scroll);
         showBoard();
@@ -79,19 +79,19 @@ public class DispatchView {
     private static Label muted(String text) {
         Label l = new Label(text);
         l.setWrapText(true);
-        l.setStyle("-fx-text-fill:#4a5d7c;-fx-font-size:12px;");
+        l.setStyle("-fx-text-fill:-c-muted;-fx-font-size:12px;");
         return l;
     }
 
     private void select(String id) {
         for (javafx.scene.Node n : ((HBox) root.getChildren().get(0)).getChildren())
-            n.setStyle(n.getId().equals(id) ? "-fx-background-color:#e3f0ff;-fx-text-fill:#1b5fd1;-fx-font-weight:bold;" : "");
+            n.setStyle(n.getId().equals(id) ? "-fx-background-color:-c-primary-soft;-fx-text-fill:-c-primary-ink;-fx-font-weight:bold;" : "");
     }
 
     private void say(String error, String success) {
         String text = error != null ? error : success;
         message.setText(text == null ? "" : text);
-        message.setStyle("-fx-font-weight:bold;-fx-text-fill:" + (error != null ? "#c42b3c" : "#0b7a53") + ";");
+        message.setStyle("-fx-font-weight:bold;-fx-text-fill:" + (error != null ? "-c-bad-ink" : "-c-ok-ink") + ";");
         message.setVisible(text != null);
         message.setManaged(text != null);
     }
@@ -140,7 +140,7 @@ public class DispatchView {
 
     private HBox taskRow(Task t) {
         Label head = new Label(t.number() + "  ·  " + t.title() + (t.priority().equals("urgent") ? "  ·  URGENT" : ""));
-        head.setStyle("-fx-font-weight:bold;-fx-font-size:14px;-fx-text-fill:" + (t.priority().equals("urgent") ? "#c42b3c" : "#102a4c") + ";");
+        head.setStyle("-fx-font-weight:bold;-fx-font-size:14px;-fx-text-fill:" + (t.priority().equals("urgent") ? "-c-bad-ink" : "-c-text") + ";");
         head.setWrapText(true);
         String where = java.util.stream.Stream.of(t.customerName(), t.customerPhone(), t.address())
                 .filter(v -> v != null && !v.isBlank()).collect(java.util.stream.Collectors.joining(", "));
@@ -185,7 +185,7 @@ public class DispatchView {
         Label error = new Label();
         error.setId("dp-form-error");
         error.setWrapText(true);
-        error.setStyle("-fx-text-fill:#c42b3c;-fx-font-weight:bold;");
+        error.setStyle("-fx-text-fill:-c-bad-ink;-fx-font-weight:bold;");
         VBox box = new VBox(10, body, error);
         box.setPrefWidth(460);
         d.getDialogPane().setContent(box);
@@ -322,7 +322,7 @@ public class DispatchView {
         ComboBox<Employee> worker = workerBox("dp-pair-worker");
         Label code = new Label();
         code.setId("dp-code");
-        code.setStyle("-fx-font-size:28px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        code.setStyle("-fx-font-size:28px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         Button make = button("dp-pair", "Make pairing code", e -> {
             if (worker.getValue() == null) { say("Choose a worker.", null); return; }
             String[] error = new String[1];

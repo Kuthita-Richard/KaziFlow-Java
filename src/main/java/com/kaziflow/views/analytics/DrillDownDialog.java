@@ -54,10 +54,10 @@ public class DrillDownDialog {
 
     /** The dialog's body (also what the tests read). */
     public VBox content() {
-        Label title = new Label(drill.title()); title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        Label title = new Label(drill.title()); title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         String count = shown.truncated() ? "Showing the first " + MetricFormat.value(com.kaziflow.analytics.Metric.Unit.COUNT, (double) shown.size()) + " rows. Export CSV has all of them."
                                          : shown.size() + (shown.size() == 1 ? " row" : " rows");
-        Label n = new Label(count); n.setStyle("-fx-text-fill: " + (shown.truncated() ? "#9a5b00" : "#4a5d7c") + "; -fx-font-size: 12px;");
+        Label n = new Label(count); n.setStyle("-fx-text-fill: " + (shown.truncated() ? "-c-warn-ink" : "-c-muted") + "; -fx-font-size: 12px;");
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         Button export = new Button("Export CSV");
         export.setOnAction(e -> exportClicked());

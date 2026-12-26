@@ -25,10 +25,10 @@ import javafx.util.Duration;
 public class Toast {
 
     public enum Type {
-        SUCCESS("#0b7a53", "#dcfce7", "✓"),
-        ERROR  ("#c42b3c", "#fee2e2", "✗"),
-        WARNING("#9a5b00", "#fef3c7", "⚠"),
-        INFO   ("#1b5fd1", "#e3f0ff", "ℹ");
+        SUCCESS("-c-ok-ink", "-c-ok-soft", "✓"),
+        ERROR  ("-c-bad-ink", "-c-bad-soft", "✗"),
+        WARNING("-c-warn-ink", "-c-warn-soft", "⚠"),
+        INFO   ("-c-primary-ink", "-c-primary-soft", "ℹ");
 
         final String accent, bg, icon;
         Type(String accent, String bg, String icon) {
@@ -72,13 +72,13 @@ public class Toast {
             // Text
             VBox textBox = new VBox(2);
             Label titleLbl = new Label(title);
-            titleLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
+            titleLbl.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: -c-text;");
 
             card.getChildren().add(iconBox);
 
             if (message != null && !message.isBlank()) {
                 Label msgLbl = new Label(message);
-                msgLbl.setStyle("-fx-font-size: 12px; -fx-text-fill: #35496a;");
+                msgLbl.setStyle("-fx-font-size: 12px; -fx-text-fill: -c-text2;");
                 msgLbl.setWrapText(true);
                 msgLbl.setMaxWidth(280);
                 textBox.getChildren().addAll(titleLbl, msgLbl);
@@ -90,7 +90,7 @@ public class Toast {
             // Close button
             Label closeBtn = new Label("×");
             closeBtn.setStyle(
-                "-fx-font-size: 16px; -fx-text-fill: #5b6f8f; -fx-cursor: hand; -fx-padding: 0 0 0 8;"
+                "-fx-font-size: 16px; -fx-text-fill: -c-faint; -fx-cursor: hand; -fx-padding: 0 0 0 8;"
             );
             closeBtn.setOnMouseClicked(e -> popup.hide());
 

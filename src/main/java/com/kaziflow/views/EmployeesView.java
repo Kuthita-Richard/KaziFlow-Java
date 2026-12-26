@@ -30,22 +30,22 @@ public class EmployeesView {
     private ObservableList<Employee> employeeData = FXCollections.observableArrayList();
     private final AttachmentsPanel.Counts employeeFiles = AttachmentsPanel.track(employeeData, com.kaziflow.services.Attachments.Target.EMPLOYEE, Employee::getId);
     private final EmployeeDAO employeeDAO = new EmployeeDAO();
-    private static final String CARD = "-fx-background-color:#fbfdff;-fx-background-radius:12;-fx-border-color:#d3e3f5;-fx-border-radius:12;-fx-border-width:1;";
+    private static final String CARD = "-fx-background-color:-c-card;-fx-background-radius:12;-fx-border-color:-c-line;-fx-border-radius:12;-fx-border-width:1;";
 
     public EmployeesView() { buildUI(); }
     public VBox getRoot() { return root; }
 
     private void buildUI() {
-        root = new VBox(0); root.setStyle("-fx-background-color:#f0f8ff;");
+        root = new VBox(0); root.setStyle("-fx-background-color:-c-page;");
 
         HBox tabBar = new HBox(0);
-        tabBar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;-fx-padding:0 24;");
+        tabBar.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;-fx-padding:0 24;");
 
         Button empTab   = tabBtn("Employee List",  true);
         Button attnTab  = tabBtn("Attendance",     false);
         Button leaveTab = tabBtn("Leave Requests", false);
 
-        StackPane area = new StackPane(); area.setStyle("-fx-background-color:#f0f8ff;"); VBox.setVgrow(area, Priority.ALWAYS);
+        StackPane area = new StackPane(); area.setStyle("-fx-background-color:-c-page;"); VBox.setVgrow(area, Priority.ALWAYS);
 
         VBox empView   = buildEmployeeList();
         VBox attnView  = buildAttendance();
@@ -65,14 +65,14 @@ public class EmployeesView {
     private void setActive(Button a, Button... rest) { applyTab(a,true); for(Button b:rest) applyTab(b,false); }
     private Button tabBtn(String label, boolean active) { Button b=new Button(label); applyTab(b,active); return b; }
     private void applyTab(Button b, boolean active) {
-        if(active) b.setStyle("-fx-background-color:transparent;-fx-text-fill:#1b5fd1;-fx-font-size:13px;-fx-font-weight:bold;-fx-padding:14 16;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;-fx-cursor:hand;");
-        else       b.setStyle("-fx-background-color:transparent;-fx-text-fill:#5b6f8f;-fx-font-size:13px;-fx-padding:14 16;-fx-border-color:transparent;-fx-cursor:hand;");
+        if(active) b.setStyle("-fx-background-color:transparent;-fx-text-fill:-c-primary-ink;-fx-font-size:13px;-fx-font-weight:bold;-fx-padding:14 16;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;-fx-cursor:hand;");
+        else       b.setStyle("-fx-background-color:transparent;-fx-text-fill:-c-faint;-fx-font-size:13px;-fx-padding:14 16;-fx-border-color:transparent;-fx-cursor:hand;");
     }
 
     // ═══ TAB 1 · EMPLOYEE LIST ════════════════════════════════════════════════
 
     private VBox buildEmployeeList() {
-        VBox view = new VBox(0); view.setStyle("-fx-background-color:#f0f8ff;");
+        VBox view = new VBox(0); view.setStyle("-fx-background-color:-c-page;");
         Button addBtn = new Button("+ Add Employee");
         addBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;");
         addBtn.setOnAction(e -> showAddEditDialog(null));
@@ -88,10 +88,10 @@ public class EmployeesView {
         int checkedIn = com.kaziflow.services.PeopleStats.attendanceCount(java.time.LocalDate.now(), "present") + com.kaziflow.services.PeopleStats.attendanceCount(java.time.LocalDate.now(), "late");
 
         com.kaziflow.utils.WrapRow stats = statsRow(
-            statCard("Total Employees",  String.valueOf(total),                    employeeDAO.getDepartmentsInUse() + (employeeDAO.getDepartmentsInUse() == 1 ? " department" : " departments"), "#102a4c"),
-            statCard("Checked In Today", markedToday == 0 ? "—" : String.valueOf(checkedIn), markedToday == 0 ? "No attendance recorded today" : (total > 0 ? Math.round(checkedIn * 100.0 / total) + "% of active staff" : "—"), "#0b7a53"),
-            statCard("Pending Actions",  String.valueOf(com.kaziflow.services.PeopleStats.leaveCount("pending")), "Leave requests awaiting approval", "#9a5b00"),
-            statCard("Monthly Payroll",  KESFormatter.formatShort(payroll),        "Active staff, per month", "#6a45cf")
+            statCard("Total Employees",  String.valueOf(total),                    employeeDAO.getDepartmentsInUse() + (employeeDAO.getDepartmentsInUse() == 1 ? " department" : " departments"), "-c-text"),
+            statCard("Checked In Today", markedToday == 0 ? "—" : String.valueOf(checkedIn), markedToday == 0 ? "No attendance recorded today" : (total > 0 ? Math.round(checkedIn * 100.0 / total) + "% of active staff" : "—"), "-c-ok-ink"),
+            statCard("Pending Actions",  String.valueOf(com.kaziflow.services.PeopleStats.leaveCount("pending")), "Leave requests awaiting approval", "-c-warn-ink"),
+            statCard("Monthly Payroll",  KESFormatter.formatShort(payroll),        "Active staff, per month", "-c-violet-ink")
         );
 
         com.kaziflow.utils.WrapRow filterBar = new com.kaziflow.utils.WrapRow(10); filterBar.setAlignment(Pos.CENTER_LEFT);
@@ -103,7 +103,7 @@ public class EmployeesView {
         statusCombo.getItems().addAll("All Status","Active","On Leave","Inactive"); statusCombo.setValue("All Status"); statusCombo.setPrefHeight(36);
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         Button exportBtn = new Button("⬇ Export Report");
-        exportBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-pref-height:36px;-fx-padding:0 14;-fx-cursor:hand;-fx-font-size:13px;");
+        exportBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-pref-height:36px;-fx-padding:0 14;-fx-cursor:hand;-fx-font-size:13px;");
         exportBtn.setOnAction(e -> new com.kaziflow.services.ReportExportService().exportCSV(com.kaziflow.services.ReportExportService.ReportType.EMPLOYEES));
         filterBar.getChildren().addAll(search, deptCombo, statusCombo, sp, exportBtn);
 
@@ -119,7 +119,7 @@ public class EmployeesView {
     private TableView<Employee> buildEmployeeTable() {
         TableView<Employee> tv = new TableView<>();
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setPrefHeight(440); tv.setStyle("-fx-background-color:#fbfdff;"); tv.setItems(employeeData);
+        tv.setPrefHeight(440); tv.setStyle("-fx-background-color:-c-card;"); tv.setItems(employeeData);
 
         TableColumn<Employee,String> nameCol = new TableColumn<>("EMPLOYEE");
         nameCol.setCellValueFactory(d->new javafx.beans.property.SimpleStringProperty(d.getValue().getName()));
@@ -130,8 +130,8 @@ public class EmployeesView {
                 StackPane avatar=new StackPane(); Circle circle=new Circle(18); circle.setFill(Color.web("#1b5fd1"));
                 Label init=new Label(e.getName().isEmpty()?"?":String.valueOf(e.getName().charAt(0)).toUpperCase()); init.setStyle("-fx-text-fill:white;-fx-font-size:12px;-fx-font-weight:bold;");
                 avatar.getChildren().addAll(circle,init);
-                VBox info=new VBox(1); Label name=new Label(e.getName()); name.setStyle("-fx-font-weight:bold;-fx-font-size:13px;-fx-text-fill:#102a4c;");
-                Label num=new Label(e.getEmployeeNumber()!=null?e.getEmployeeNumber():"—"); num.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:11px;");
+                VBox info=new VBox(1); Label name=new Label(e.getName()); name.setStyle("-fx-font-weight:bold;-fx-font-size:13px;-fx-text-fill:-c-text;");
+                Label num=new Label(e.getEmployeeNumber()!=null?e.getEmployeeNumber():"—"); num.setStyle("-fx-text-fill:-c-faint;-fx-font-size:11px;");
                 info.getChildren().addAll(name,num); row.getChildren().addAll(avatar,info); setGraphic(row); setText(null);
             }
         }); nameCol.setPrefWidth(200);
@@ -142,7 +142,7 @@ public class EmployeesView {
             @Override protected void updateItem(String dept, boolean empty){
                 super.updateItem(dept,empty); if(empty||dept==null){setGraphic(null);return;}
                 String[] clrs={"Management:#6a45cf:#ede9fe","Sales:#1b5fd1:#e3f0ff","Workshop:#9a5b00:#fef3c7","Operations:#0b7a53:#dcfce7","Finance:#0891b2:#e0f2fe"};
-                String fg="#35496a", bg="#e4f0fc";
+                String fg="-c-text2", bg="-c-hover";
                 for(String cc:clrs){String[]p=cc.split(":");if(dept.equals(p[0])){fg=p[1];bg=p[2];break;}}
                 Label badge=new Label(dept); badge.setStyle("-fx-background-color:"+bg+";-fx-text-fill:"+fg+";-fx-font-size:11px;-fx-background-radius:20;-fx-padding:3 10;-fx-font-weight:bold;");
                 setGraphic(badge); setText(null);
@@ -158,8 +158,8 @@ public class EmployeesView {
             @Override protected void updateItem(String s, boolean empty){
                 super.updateItem(s,empty); if(empty){setGraphic(null);return;}
                 Employee e=getTableView().getItems().get(getIndex()); VBox box=new VBox(1);
-                Label phone=new Label(e.getPhone()!=null?e.getPhone():"—"); phone.setStyle("-fx-font-size:12px;-fx-text-fill:#102a4c;");
-                Label email=new Label(e.getEmail()!=null?e.getEmail():"—"); email.setStyle("-fx-font-size:11px;-fx-text-fill:#5b6f8f;");
+                Label phone=new Label(e.getPhone()!=null?e.getPhone():"—"); phone.setStyle("-fx-font-size:12px;-fx-text-fill:-c-text;");
+                Label email=new Label(e.getEmail()!=null?e.getEmail():"—"); email.setStyle("-fx-font-size:11px;-fx-text-fill:-c-faint;");
                 box.getChildren().addAll(phone,email); setGraphic(box); setText(null);
             }
         }); contactCol.setPrefWidth(190);
@@ -169,7 +169,7 @@ public class EmployeesView {
         salaryCol.setCellFactory(c->new TableCell<>(){
             @Override protected void updateItem(String s, boolean empty){
                 super.updateItem(s,empty); if(empty||s==null){setText(null);return;}
-                Label l=new Label(s); l.setStyle("-fx-font-weight:bold;-fx-font-size:12px;-fx-text-fill:#102a4c;"); setGraphic(l); setText(null);
+                Label l=new Label(s); l.setStyle("-fx-font-weight:bold;-fx-font-size:12px;-fx-text-fill:-c-text;"); setGraphic(l); setText(null);
             }
         }); salaryCol.setPrefWidth(120);
 
@@ -178,7 +178,7 @@ public class EmployeesView {
         statusCol.setCellFactory(c->new TableCell<>(){
             @Override protected void updateItem(String s, boolean empty){
                 super.updateItem(s,empty); if(empty||s==null){setGraphic(null);return;}
-                String color=s.equals("active")?"#0b7a53":"#5b6f8f";
+                String color=s.equals("active")?"-c-ok-ink":"-c-faint";
                 Label l=new Label("● "+s.substring(0,1).toUpperCase()+s.substring(1)); l.setStyle("-fx-text-fill:"+color+";-fx-font-size:12px;-fx-font-weight:bold;");
                 setGraphic(l); setText(null);
             }
@@ -189,10 +189,10 @@ public class EmployeesView {
             private final Button editBtn=new Button("✎ Edit");
             private final Button filesBtn=new Button("📎");
             private final HBox box = new HBox(6, editBtn, filesBtn);
-            {filesBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:#1b5fd1;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
+            {filesBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:-c-primary-ink;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
              filesBtn.setOnAction(e->{ Employee fe = getTableView().getItems().get(getIndex());
                  AttachmentsPanel.show(com.kaziflow.services.Attachments.Target.EMPLOYEE, fe.getId(), fe.getName(), () -> { employeeFiles.refill(); getTableView().refresh(); }); });
-             editBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:#35496a;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
+             editBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:-c-text2;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
              editBtn.setOnAction(e->showAddEditDialog(getTableView().getItems().get(getIndex())));
             }
             @Override protected void updateItem(Void v,boolean empty){super.updateItem(v,empty);
@@ -220,7 +220,7 @@ public class EmployeesView {
         Dialog<ButtonType> dialog = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle(existing==null?"Add Employee":"Edit Employee"); dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;"); dialog.getDialogPane().setPrefWidth(480);
+        dialog.getDialogPane().setStyle("-fx-background-color:-c-card;"); dialog.getDialogPane().setPrefWidth(480);
 
         GridPane form = new GridPane(); form.setHgap(12); form.setVgap(12); form.setPadding(new Insets(20));
         TextField nameField   = fld("Full Name", existing!=null?existing.getName():"");
@@ -239,7 +239,7 @@ public class EmployeesView {
         typeCombo.getItems().addAll("full-time","part-time","contract");
         typeCombo.setValue(existing!=null&&existing.getEmploymentType()!=null?existing.getEmploymentType():"full-time");
 
-        Label validMsg = new Label(""); validMsg.setStyle("-fx-text-fill:#c42b3c;-fx-font-size:12px;");
+        Label validMsg = new Label(""); validMsg.setStyle("-fx-text-fill:-c-bad-ink;-fx-font-size:12px;");
 
         form.addRow(0, lbl("Full Name *"), nameField,   lbl("Phone"),      phoneField);
         form.addRow(1, lbl("Email"),       emailField,  lbl("Position"),   posField);
@@ -283,10 +283,10 @@ public class EmployeesView {
     private HBox pageHeader(String title, String breadcrumb, Button action) {
         HBox bar = new HBox(); bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(16,24,16,24));
-        bar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        bar.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
         VBox tb = new VBox(2);
-        Label h = new Label(title); h.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
-        Label bc = new Label(breadcrumb); bc.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:12px;");
+        Label h = new Label(title); h.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
+        Label bc = new Label(breadcrumb); bc.setStyle("-fx-text-fill:-c-faint;-fx-font-size:12px;");
         tb.getChildren().addAll(h,bc);
         Region sp = new Region(); HBox.setHgrow(sp,Priority.ALWAYS);
         bar.getChildren().addAll(tb,sp);
@@ -302,19 +302,19 @@ public class EmployeesView {
 
     private VBox statCard(String label, String value, String note, String color) {
         VBox card = new VBox(6); card.setStyle(CARD+"-fx-padding:20;");
-        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:12px;-fx-font-weight:bold;");
+        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill:-c-faint;-fx-font-size:12px;-fx-font-weight:bold;");
         Label val = new Label(value); val.setStyle("-fx-font-size:26px;-fx-font-weight:bold;-fx-text-fill:"+color+";");
-        Label nt  = new Label(note);  nt .setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:12px;");
+        Label nt  = new Label(note);  nt .setStyle("-fx-text-fill:-c-faint;-fx-font-size:12px;");
         card.getChildren().addAll(lbl,val,nt); return card;
     }
 
     private TextField fld(String prompt, String val) {
         TextField tf = new TextField(val); tf.setPromptText(prompt); tf.setPrefWidth(200);
-        tf.setStyle("-fx-pref-height:34px;-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
+        tf.setStyle("-fx-pref-height:34px;-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
         return tf;
     }
 
     private Label lbl(String text) {
-        Label l = new Label(text); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#35496a;"); return l;
+        Label l = new Label(text); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:-c-text2;"); return l;
     }
 }

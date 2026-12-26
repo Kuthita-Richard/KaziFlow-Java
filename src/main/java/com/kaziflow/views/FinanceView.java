@@ -31,17 +31,17 @@ public class FinanceView {
 
     private void buildUI() {
         root = new VBox(0);
-        root.setStyle("-fx-background-color: #f0f8ff;");
+        root.setStyle("-fx-background-color: -c-page;");
 
         HBox tabBar = new HBox(0);
-        tabBar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;-fx-padding:0 24;");
+        tabBar.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;-fx-padding:0 24;");
 
         Button ledgerTab = tabBtn("Ledger Overview", true);
         Button expTab    = tabBtn("Expenses",         false);
         Button vatTab    = tabBtn("VAT Summary",      false);
 
         StackPane area = new StackPane();
-        area.setStyle("-fx-background-color:#f0f8ff;");
+        area.setStyle("-fx-background-color:-c-page;");
         VBox.setVgrow(area, Priority.ALWAYS);
 
         VBox ledger   = buildLedger();
@@ -61,14 +61,14 @@ public class FinanceView {
     private void setActive(Button a, Button... rest) { applyTab(a,true); for (Button b:rest) applyTab(b,false); }
     private Button tabBtn(String label, boolean active) { Button b = new Button(label); applyTab(b,active); return b; }
     private void applyTab(Button b, boolean active) {
-        if (active) b.setStyle("-fx-background-color:transparent;-fx-text-fill:#1b5fd1;-fx-font-size:13px;-fx-font-weight:bold;-fx-padding:14 16;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;-fx-cursor:hand;");
-        else        b.setStyle("-fx-background-color:transparent;-fx-text-fill:#5b6f8f;-fx-font-size:13px;-fx-padding:14 16;-fx-border-color:transparent;-fx-cursor:hand;");
+        if (active) b.setStyle("-fx-background-color:transparent;-fx-text-fill:-c-primary-ink;-fx-font-size:13px;-fx-font-weight:bold;-fx-padding:14 16;-fx-border-color:transparent transparent #1b5fd1 transparent;-fx-border-width:0 0 2 0;-fx-cursor:hand;");
+        else        b.setStyle("-fx-background-color:transparent;-fx-text-fill:-c-faint;-fx-font-size:13px;-fx-padding:14 16;-fx-border-color:transparent;-fx-cursor:hand;");
     }
 
     // ═══ TAB 1 · LEDGER ═══════════════════════════════════════════════════════
 
     private VBox buildLedger() {
-        VBox view = new VBox(0); view.setStyle("-fx-background-color:#f0f8ff;");
+        VBox view = new VBox(0); view.setStyle("-fx-background-color:-c-page;");
         view.getChildren().addAll(pageHeader("Ledger Overview","Finance › Ledger",null), buildLedgerBody());
         return view;
     }
@@ -94,10 +94,10 @@ public class FinanceView {
         }
 
         com.kaziflow.utils.WrapRow stats = statsRow(
-            statCard("Total Revenue",  KESFormatter.formatShort(rev),      revChangeText,        "#102a4c"),
-            statCard("Total Expenses", KESFormatter.formatShort(exp),      "Operating costs",    "#c42b3c"),
-            statCard("Net Cash Flow",  KESFormatter.formatShort(net),      "Revenue minus expenses", net >= 0 ? "#0b7a53" : "#c42b3c"),
-            statCard("VAT Liability",  KESFormatter.formatShort(vatPayable), "Net payable to KRA", "#9a5b00")
+            statCard("Total Revenue",  KESFormatter.formatShort(rev),      revChangeText,        "-c-text"),
+            statCard("Total Expenses", KESFormatter.formatShort(exp),      "Operating costs",    "-c-bad-ink"),
+            statCard("Net Cash Flow",  KESFormatter.formatShort(net),      "Revenue minus expenses", net >= 0 ? "-c-ok-ink" : "-c-bad-ink"),
+            statCard("VAT Liability",  KESFormatter.formatShort(vatPayable), "Net payable to KRA", "-c-warn-ink")
         );
 
         HBox mainRow = new HBox(20);
@@ -106,7 +106,7 @@ public class FinanceView {
         VBox acctCard = new VBox(0);
         acctCard.setStyle(CARD);
         HBox.setHgrow(acctCard, Priority.ALWAYS);
-        Label acctTitle = new Label("Chart of Accounts"); acctTitle.setStyle("-fx-font-size:16px;-fx-font-weight:bold;-fx-text-fill:#102a4c;-fx-padding:0 0 12 0;");
+        Label acctTitle = new Label("Chart of Accounts"); acctTitle.setStyle("-fx-font-size:16px;-fx-font-weight:bold;-fx-text-fill:-c-text;-fx-padding:0 0 12 0;");
         acctCard.setPadding(new Insets(20));
         acctCard.getChildren().add(acctTitle);
 
@@ -136,14 +136,14 @@ public class FinanceView {
             HBox acctRow = new HBox(); acctRow.setAlignment(Pos.CENTER_LEFT);
             acctRow.setPadding(new Insets(8,0,8,0));
             boolean isSection = "section".equals(a[2]);
-            acctRow.setStyle("-fx-border-color:transparent transparent " + (isSection?"#d3e3f5":"#e4f0fc") + " transparent;-fx-border-width:0 0 1 0;");
+            acctRow.setStyle("-fx-border-color:transparent transparent " + (isSection?"-c-line":"-c-hover") + " transparent;-fx-border-width:0 0 1 0;");
             String style = switch ((String)a[2]) {
-                case "section" -> "-fx-text-fill:#102a4c;-fx-font-weight:bold;-fx-font-size:13px;";
-                case "income"  -> "-fx-text-fill:#0b7a53;-fx-font-size:13px;";
-                case "expense" -> "-fx-text-fill:#c42b3c;-fx-font-size:13px;";
-                case "liab"    -> "-fx-text-fill:#9a5b00;-fx-font-size:13px;";
-                case "net"     -> "-fx-text-fill:" + (net>=0?"#0b7a53":"#c42b3c") + ";-fx-font-size:14px;-fx-font-weight:bold;";
-                default        -> "-fx-text-fill:#35496a;-fx-font-size:13px;";
+                case "section" -> "-fx-text-fill:-c-text;-fx-font-weight:bold;-fx-font-size:13px;";
+                case "income"  -> "-fx-text-fill:-c-ok-ink;-fx-font-size:13px;";
+                case "expense" -> "-fx-text-fill:-c-bad-ink;-fx-font-size:13px;";
+                case "liab"    -> "-fx-text-fill:-c-warn-ink;-fx-font-size:13px;";
+                case "net"     -> "-fx-text-fill:" + (net>=0?"-c-ok-ink":"-c-bad-ink") + ";-fx-font-size:14px;-fx-font-weight:bold;";
+                default        -> "-fx-text-fill:-c-text2;-fx-font-size:13px;";
             };
             Label name = new Label((String)a[0]); name.setStyle(style);
             Region sp2 = new Region(); HBox.setHgrow(sp2, Priority.ALWAYS);
@@ -157,7 +157,7 @@ public class FinanceView {
 
         // Cash flow mini chart — real monthly revenue from DB
         VBox chartCard = new VBox(12); chartCard.setStyle(CARD); chartCard.setPadding(new Insets(20));
-        Label cTitle = new Label("Cash Flow Trend (6 months)"); cTitle.setStyle("-fx-font-size:14px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
+        Label cTitle = new Label("Cash Flow Trend (6 months)"); cTitle.setStyle("-fx-font-size:14px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
         NumberAxis xa = new NumberAxis(1,6,1); NumberAxis ya = new NumberAxis();
         ya.setTickLabelFormatter(new javafx.util.StringConverter<>() { public String toString(Number n){return KESFormatter.formatShort(n.doubleValue());} public Number fromString(String s){return 0;} });
         LineChart<Number,Number> chart = new LineChart<>(xa,ya);
@@ -182,7 +182,7 @@ public class FinanceView {
 
         // Recent transactions — real from DB
         VBox txCard = new VBox(0); txCard.setStyle(CARD); txCard.setPadding(new Insets(20));
-        Label txTitle = new Label("Recent Transactions"); txTitle.setStyle("-fx-font-size:14px;-fx-font-weight:bold;-fx-text-fill:#102a4c;-fx-padding:0 0 8 0;");
+        Label txTitle = new Label("Recent Transactions"); txTitle.setStyle("-fx-font-size:14px;-fx-font-weight:bold;-fx-text-fill:-c-text;-fx-padding:0 0 8 0;");
         txCard.getChildren().add(txTitle);
         java.util.List<com.kaziflow.models.Transaction> recentTxns = transDAO.findAll();
         int txLimit = Math.min(4, recentTxns.size());
@@ -194,12 +194,12 @@ public class FinanceView {
                 boolean isIncome = "income".equals(tx.getTransactionType());
                 HBox txRow = new HBox(10); txRow.setAlignment(Pos.CENTER_LEFT);
                 txRow.setPadding(new Insets(8,0,8,0));
-                txRow.setStyle("-fx-border-color:transparent transparent #e4f0fc transparent;-fx-border-width:0 0 1 0;");
+                txRow.setStyle("-fx-border-color:transparent transparent -c-hover transparent;-fx-border-width:0 0 1 0;");
                 Label arrow = new Label(isIncome ? "↑" : "↓");
-                arrow.setStyle("-fx-text-fill:"+(isIncome?"#0b7a53":"#c42b3c")+";-fx-font-size:14px;-fx-font-weight:bold;");
-                Label desc = new Label(tx.getDescription()); desc.setStyle("-fx-font-size:12px;-fx-text-fill:#102a4c;"); HBox.setHgrow(desc,Priority.ALWAYS);
+                arrow.setStyle("-fx-text-fill:"+(isIncome?"-c-ok-ink":"-c-bad-ink")+";-fx-font-size:14px;-fx-font-weight:bold;");
+                Label desc = new Label(tx.getDescription()); desc.setStyle("-fx-font-size:12px;-fx-text-fill:-c-text;"); HBox.setHgrow(desc,Priority.ALWAYS);
                 Label amt = new Label(KESFormatter.format(tx.getAmount()));
-                amt.setStyle("-fx-font-weight:bold;-fx-font-size:12px;-fx-text-fill:"+(isIncome?"#0b7a53":"#c42b3c")+";");
+                amt.setStyle("-fx-font-weight:bold;-fx-font-size:12px;-fx-text-fill:"+(isIncome?"-c-ok-ink":"-c-bad-ink")+";");
                 txRow.getChildren().addAll(arrow,desc,amt);
                 txCard.getChildren().add(txRow);
             }
@@ -213,7 +213,7 @@ public class FinanceView {
     // ═══ TAB 2 · EXPENSES ════════════════════════════════════════════════════
 
     private VBox buildExpensesView() {
-        VBox view = new VBox(0); view.setStyle("-fx-background-color:#f0f8ff;");
+        VBox view = new VBox(0); view.setStyle("-fx-background-color:-c-page;");
         Button addBtn = new Button("+ Add Expense");
         addBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;");
         addBtn.setOnAction(e -> showAddExpenseDialog());
@@ -226,10 +226,10 @@ public class FinanceView {
         double total = expenseDAO.getTotal(); double monthTotal = expenseDAO.getMonthTotal();
         com.kaziflow.services.ExpenseStats xs = com.kaziflow.services.ExpenseStats.of(expenseDAO.findAll(), java.time.LocalDate.now());
         com.kaziflow.utils.WrapRow stats = statsRow(
-            statCard("Total Expenses",  KESFormatter.formatShort(total),                      "All time",         "#102a4c"),
-            statCard("This Month",      KESFormatter.formatShort(monthTotal),                 com.kaziflow.utils.DateRange.monthLabel(java.time.YearMonth.now()), "#c42b3c"),
-            statCard("Avg Per Month",   xs.avgPerMonthLast12() == null ? "—" : KESFormatter.formatShort(xs.avgPerMonthLast12()), "Last 12 months", "#9a5b00"),
-            statCard("Top Category",    xs.topCategory() == null ? "—" : xs.topCategory().key(), xs.topCategory() == null ? "No expenses yet" : xs.topCategory().percentText() + " of total", "#6a45cf")
+            statCard("Total Expenses",  KESFormatter.formatShort(total),                      "All time",         "-c-text"),
+            statCard("This Month",      KESFormatter.formatShort(monthTotal),                 com.kaziflow.utils.DateRange.monthLabel(java.time.YearMonth.now()), "-c-bad-ink"),
+            statCard("Avg Per Month",   xs.avgPerMonthLast12() == null ? "—" : KESFormatter.formatShort(xs.avgPerMonthLast12()), "Last 12 months", "-c-warn-ink"),
+            statCard("Top Category",    xs.topCategory() == null ? "—" : xs.topCategory().key(), xs.topCategory() == null ? "No expenses yet" : xs.topCategory().percentText() + " of total", "-c-violet-ink")
         );
 
         HBox filterBar = new HBox(10); filterBar.setAlignment(Pos.CENTER_LEFT);
@@ -251,7 +251,7 @@ public class FinanceView {
         });
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         Button exportBtn = new Button("⬇ Export CSV");
-        exportBtn.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-pref-height:36px;-fx-padding:0 14;-fx-cursor:hand;-fx-font-size:13px;");
+        exportBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-pref-height:36px;-fx-padding:0 14;-fx-cursor:hand;-fx-font-size:13px;");
         exportBtn.setOnAction(e -> new com.kaziflow.services.ReportExportService().exportCSV(com.kaziflow.services.ReportExportService.ReportType.EXPENSES));
         filterBar.getChildren().addAll(search, catFilter, sp, exportBtn);
 
@@ -268,7 +268,7 @@ public class FinanceView {
     private TableView<Expense> buildExpenseTable() {
         TableView<Expense> tv = new TableView<>();
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
-        tv.setPrefHeight(440); tv.setStyle("-fx-background-color:#fbfdff;"); tv.setItems(expenseData);
+        tv.setPrefHeight(440); tv.setStyle("-fx-background-color:-c-card;"); tv.setItems(expenseData);
 
         TableColumn<Expense,String> descCol = new TableColumn<>("DESCRIPTION");
         descCol.setCellValueFactory(d->new javafx.beans.property.SimpleStringProperty(d.getValue().getDescription())); descCol.setPrefWidth(240);
@@ -279,7 +279,7 @@ public class FinanceView {
             @Override protected void updateItem(String cat, boolean empty) {
                 super.updateItem(cat,empty); if(empty||cat==null){setGraphic(null);return;}
                 String fg,bg;
-                switch(cat) { case "Payroll"->{fg="#6a45cf";bg="#ede9fe";} case "Rent"->{fg="#1b5fd1";bg="#e3f0ff";} case "Utilities"->{fg="#9a5b00";bg="#fef3c7";} case "Supplies"->{fg="#0b7a53";bg="#dcfce7";} default->{fg="#35496a";bg="#e4f0fc";} }
+                switch(cat) { case "Payroll"->{fg="-c-violet-ink";bg="-c-violet-soft";} case "Rent"->{fg="-c-primary-ink";bg="-c-primary-soft";} case "Utilities"->{fg="-c-warn-ink";bg="-c-warn-soft";} case "Supplies"->{fg="-c-ok-ink";bg="-c-ok-soft";} default->{fg="-c-text2";bg="-c-hover";} }
                 Label badge=new Label(cat); badge.setStyle("-fx-background-color:"+bg+";-fx-text-fill:"+fg+";-fx-font-size:11px;-fx-background-radius:20;-fx-padding:3 10;-fx-font-weight:bold;");
                 setGraphic(badge); setText(null);
             }
@@ -290,7 +290,7 @@ public class FinanceView {
         amtCol.setCellFactory(c->new TableCell<>(){
             @Override protected void updateItem(String a, boolean empty) {
                 super.updateItem(a,empty); if(empty||a==null){setText(null);return;}
-                Label l=new Label(a); l.setStyle("-fx-font-weight:bold;-fx-font-size:13px;-fx-text-fill:#c42b3c;"); setGraphic(l); setText(null);
+                Label l=new Label(a); l.setStyle("-fx-font-weight:bold;-fx-font-size:13px;-fx-text-fill:-c-bad-ink;"); setGraphic(l); setText(null);
             }
         }); amtCol.setPrefWidth(130);
 
@@ -306,7 +306,7 @@ public class FinanceView {
         TableColumn<Expense,Void> actCol = new TableColumn<>(""); actCol.setPrefWidth(50);
         actCol.setCellFactory(c->new TableCell<>(){
             private final Button del=new Button("✕");
-            {del.setStyle("-fx-background-color:transparent;-fx-text-fill:#c42b3c;-fx-cursor:hand;-fx-font-size:13px;-fx-border-color:transparent;");
+            {del.setStyle("-fx-background-color:transparent;-fx-text-fill:-c-bad-ink;-fx-cursor:hand;-fx-font-size:13px;-fx-border-color:transparent;");
              del.setOnAction(e->{Expense ex=getTableView().getItems().get(getIndex());
                 Alert confirm=new Alert(Alert.AlertType.CONFIRMATION,"Delete this expense?",ButtonType.YES,ButtonType.NO);confirm.setHeaderText(null);
                 confirm.showAndWait().ifPresent(r->{if(r==ButtonType.YES){
@@ -328,14 +328,14 @@ public class FinanceView {
         Dialog<ButtonType> dialog = new Dialog<>();
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Add Expense"); dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color:#fbfdff;"); dialog.getDialogPane().setPrefWidth(480);
+        dialog.getDialogPane().setStyle("-fx-background-color:-c-card;"); dialog.getDialogPane().setPrefWidth(480);
 
         GridPane form = new GridPane(); form.setHgap(12); form.setVgap(12); form.setPadding(new Insets(20));
         TextField descField   = fld("e.g. Monthly Rent - CBD Office","");
         TextField amountField = fld("e.g. 45000","");
         TextField rcptField   = fld("e.g. RCP-001 (optional)","");
         TextArea  notes       = new TextArea(); notes.setPromptText("Additional notes..."); notes.setPrefRowCount(2); notes.setPrefWidth(200);
-        notes.setStyle("-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;");
+        notes.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;");
 
         ComboBox<String> catCombo = new ComboBox<>();
         catCombo.getItems().addAll("Payroll","Rent","Utilities","Supplies","Transport","Maintenance","Marketing","Office Expenses","Insurance","Other");
@@ -346,7 +346,7 @@ public class FinanceView {
         DatePicker datePicker = new DatePicker(LocalDate.now()); datePicker.setPrefWidth(200);
 
         // Validation highlight
-        Label validationMsg = new Label(""); validationMsg.setStyle("-fx-text-fill:#c42b3c;-fx-font-size:12px;");
+        Label validationMsg = new Label(""); validationMsg.setStyle("-fx-text-fill:-c-bad-ink;-fx-font-size:12px;");
 
         form.addRow(0, lbl("Description *"), descField,   lbl("Amount (KES) *"), amountField);
         form.addRow(1, lbl("Category"),      catCombo,    lbl("Payment Method"), pmtCombo);
@@ -393,7 +393,7 @@ public class FinanceView {
     // ═══ TAB 3 · VAT SUMMARY ═════════════════════════════════════════════════
 
     private VBox buildVatSummary() {
-        VBox view = new VBox(0); view.setStyle("-fx-background-color:#f0f8ff;");
+        VBox view = new VBox(0); view.setStyle("-fx-background-color:-c-page;");
         Button exportBtn = new Button("⬇ Export VAT Report");
         exportBtn.setStyle("-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;-fx-pref-height:38px;-fx-padding:0 18;-fx-cursor:hand;-fx-font-size:13px;");
         exportBtn.setOnAction(e -> new com.kaziflow.services.ReportExportService().exportCSV(com.kaziflow.services.ReportExportService.ReportType.FINANCE_SUMMARY));
@@ -412,19 +412,19 @@ public class FinanceView {
         double net    = transDAO.getNetVATPayable();
 
         com.kaziflow.utils.WrapRow stats = statsRow(
-            statCard("Output VAT (Sales)",    KESFormatter.formatShort(vatOut), "Actual VAT charged",     "#102a4c"),
-            statCard("Input VAT (Purchases)", KESFormatter.formatShort(vatIn),  "Actual VAT paid, reclaimable", "#102a4c"),
-            statCard("Net VAT Payable",       KESFormatter.formatShort(net),    "Payable to KRA",   "#c42b3c"),
-            statCard("VAT Rate",              com.kaziflow.services.VATConfig.getInstance().isEnabled() ? java.math.BigDecimal.valueOf(com.kaziflow.services.VATConfig.getInstance().getRatePercent()).stripTrailingZeros().toPlainString() + "%" : "Off", com.kaziflow.services.VATConfig.getInstance().isEnabled() ? "Set in Settings" : "VAT is switched off in Settings", "#1b5fd1")
+            statCard("Output VAT (Sales)",    KESFormatter.formatShort(vatOut), "Actual VAT charged",     "-c-text"),
+            statCard("Input VAT (Purchases)", KESFormatter.formatShort(vatIn),  "Actual VAT paid, reclaimable", "-c-text"),
+            statCard("Net VAT Payable",       KESFormatter.formatShort(net),    "Payable to KRA",   "-c-bad-ink"),
+            statCard("VAT Rate",              com.kaziflow.services.VATConfig.getInstance().isEnabled() ? java.math.BigDecimal.valueOf(com.kaziflow.services.VATConfig.getInstance().getRatePercent()).stripTrailingZeros().toPlainString() + "%" : "Off", com.kaziflow.services.VATConfig.getInstance().isEnabled() ? "Set in Settings" : "VAT is switched off in Settings", "-c-primary-ink")
         );
 
         // Monthly breakdown table
         VBox vatCard = new VBox(0); vatCard.setStyle(CARD); vatCard.setPadding(new Insets(20));
-        Label vatTitle = new Label("Monthly VAT Breakdown"); vatTitle.setStyle("-fx-font-size:16px;-fx-font-weight:bold;-fx-text-fill:#102a4c;-fx-padding:0 0 12 0;");
+        Label vatTitle = new Label("Monthly VAT Breakdown"); vatTitle.setStyle("-fx-font-size:16px;-fx-font-weight:bold;-fx-text-fill:-c-text;-fx-padding:0 0 12 0;");
 
-        HBox hdr = new HBox(); hdr.setStyle("-fx-background-color:#f0f8ff;-fx-padding:10 0;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        HBox hdr = new HBox(); hdr.setStyle("-fx-background-color:-c-page;-fx-padding:10 0;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
         for (String col : new String[]{"PERIOD","TAXABLE SALES","OUTPUT VAT","PURCHASES","INPUT VAT","NET PAYABLE","STATUS"}) {
-            Label cl = new Label(col); cl.setStyle("-fx-font-size:11px;-fx-font-weight:bold;-fx-text-fill:#5b6f8f;");
+            Label cl = new Label(col); cl.setStyle("-fx-font-size:11px;-fx-font-weight:bold;-fx-text-fill:-c-faint;");
             HBox.setHgrow(cl, Priority.ALWAYS); hdr.getChildren().add(cl);
         }
         vatCard.getChildren().addAll(vatTitle, hdr);
@@ -446,23 +446,23 @@ public class FinanceView {
             boolean isFiled = i >= 2;
             HBox row = new HBox(); row.setAlignment(Pos.CENTER_LEFT);
             row.setPadding(new Insets(10,0,10,0));
-            row.setStyle("-fx-border-color:transparent transparent #e4f0fc transparent;-fx-border-width:0 0 1 0;");
+            row.setStyle("-fx-border-color:transparent transparent -c-hover transparent;-fx-border-width:0 0 1 0;");
             String[] values = {label, KESFormatter.format(mRev), KESFormatter.format(mOut), KESFormatter.format(mExp), KESFormatter.format(mIn), KESFormatter.format(mNet)};
             for (String v : values) {
-                Label vl = new Label(v); vl.setStyle("-fx-font-size:12px;-fx-text-fill:#102a4c;"); HBox.setHgrow(vl,Priority.ALWAYS); row.getChildren().add(vl);
+                Label vl = new Label(v); vl.setStyle("-fx-font-size:12px;-fx-text-fill:-c-text;"); HBox.setHgrow(vl,Priority.ALWAYS); row.getChildren().add(vl);
             }
-            String filedBg = isFiled?"#dcfce7":"#fef3c7"; String filedFg = isFiled?"#0b7a53":"#9a5b00"; String filedTxt = isFiled?"Filed":"Pending";
+            String filedBg = isFiled?"-c-ok-soft":"-c-warn-soft"; String filedFg = isFiled?"-c-ok-ink":"-c-warn-ink"; String filedTxt = isFiled?"Filed":"Pending";
             Label status = new Label(filedTxt); status.setStyle("-fx-background-color:"+filedBg+";-fx-text-fill:"+filedFg+";-fx-font-size:11px;-fx-background-radius:20;-fx-padding:3 10;-fx-font-weight:bold;");
             HBox.setHgrow(status, Priority.ALWAYS); row.getChildren().add(status);
             vatCard.getChildren().add(row);
         }
 
         VBox reminder = new VBox(6);
-        reminder.setStyle("-fx-background-color:#e3f0ff;-fx-background-radius:10;-fx-padding:16;-fx-border-color:#bfdbfe;-fx-border-radius:10;-fx-border-width:1;");
+        reminder.setStyle("-fx-background-color:-c-primary-soft;-fx-background-radius:10;-fx-padding:16;-fx-border-color:#bfdbfe;-fx-border-radius:10;-fx-border-width:1;");
         Label ri = new Label("ℹ VAT Filing Reminder — Due 20th of each month");
-        ri.setStyle("-fx-font-size:13px;-fx-font-weight:bold;-fx-text-fill:#1b5fd1;");
+        ri.setStyle("-fx-font-size:13px;-fx-font-weight:bold;-fx-text-fill:-c-primary-ink;");
         Label rd = new Label("File via KRA iTax portal (www.kra.go.ke/itax). Ensure all sales invoices are eTIMS-compliant. " + com.kaziflow.brand.Brand.productName() + " does not yet transmit invoices to KRA, so keep issuing them through KRA's eTIMS system. Consult your tax advisor for specific situations.");
-        rd.setStyle("-fx-text-fill:#1e40af;-fx-font-size:12px;-fx-wrap-text:true;"); rd.setWrapText(true);
+        rd.setStyle("-fx-text-fill:-c-primary-ink;-fx-font-size:12px;-fx-wrap-text:true;"); rd.setWrapText(true);
         reminder.getChildren().addAll(ri, rd);
 
         content.getChildren().addAll(stats, vatCard, reminder);
@@ -471,15 +471,15 @@ public class FinanceView {
 
     // ═══ SHARED HELPERS ═══════════════════════════════════════════════════════
 
-    private static final String CARD = "-fx-background-color:#fbfdff;-fx-background-radius:12;-fx-border-color:#d3e3f5;-fx-border-radius:12;-fx-border-width:1;";
+    private static final String CARD = "-fx-background-color:-c-card;-fx-background-radius:12;-fx-border-color:-c-line;-fx-border-radius:12;-fx-border-width:1;";
 
     private HBox pageHeader(String title, String breadcrumb, Button action) {
         HBox bar = new HBox(); bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(16,24,16,24));
-        bar.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");
+        bar.setStyle("-fx-background-color:-c-card;-fx-border-color:transparent transparent -c-line transparent;-fx-border-width:0 0 1 0;");
         VBox tb = new VBox(2);
-        Label h = new Label(title); h.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:#102a4c;");
-        Label bc = new Label(breadcrumb); bc.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:12px;");
+        Label h = new Label(title); h.setStyle("-fx-font-size:22px;-fx-font-weight:bold;-fx-text-fill:-c-text;");
+        Label bc = new Label(breadcrumb); bc.setStyle("-fx-text-fill:-c-faint;-fx-font-size:12px;");
         tb.getChildren().addAll(h, bc);
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
         bar.getChildren().addAll(tb, sp);
@@ -495,19 +495,19 @@ public class FinanceView {
 
     private VBox statCard(String label, String value, String note, String color) {
         VBox card = new VBox(6); card.setStyle(CARD + "-fx-padding:20;");
-        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:12px;-fx-font-weight:bold;");
+        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill:-c-faint;-fx-font-size:12px;-fx-font-weight:bold;");
         Label val = new Label(value); val.setStyle("-fx-font-size:26px;-fx-font-weight:bold;-fx-text-fill:"+color+";");
-        Label nt  = new Label(note);  nt .setStyle("-fx-text-fill:#5b6f8f;-fx-font-size:12px;");
+        Label nt  = new Label(note);  nt .setStyle("-fx-text-fill:-c-faint;-fx-font-size:12px;");
         card.getChildren().addAll(lbl, val, nt); return card;
     }
 
     private TextField fld(String prompt, String val) {
         TextField tf = new TextField(val); tf.setPromptText(prompt); tf.setPrefWidth(200);
-        tf.setStyle("-fx-pref-height:34px;-fx-background-color:#fbfdff;-fx-border-color:#d3e3f5;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
+        tf.setStyle("-fx-pref-height:34px;-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:6;-fx-background-radius:6;-fx-font-size:13px;-fx-padding:0 8;");
         return tf;
     }
 
     private Label lbl(String text) {
-        Label l = new Label(text); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:#35496a;"); return l;
+        Label l = new Label(text); l.setStyle("-fx-font-size:12px;-fx-font-weight:bold;-fx-text-fill:-c-text2;"); return l;
     }
 }

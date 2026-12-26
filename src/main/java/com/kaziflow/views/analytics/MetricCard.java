@@ -15,7 +15,7 @@ import java.util.function.Consumer;
  * grey when neutral or undefined), the definition on hover, and a click that opens the rows behind it.
  */
 public class MetricCard extends VBox {
-    private static final String BASE = "-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 16 18;";
+    private static final String BASE = "-fx-background-color: -c-card; -fx-background-radius: 12; -fx-border-color: -c-line; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 16 18;";
     private final Metric metric;
     private final Label title, value, note;
     private final Drill drill;
@@ -28,12 +28,12 @@ public class MetricCard extends VBox {
         setStyle(BASE);
         setMinWidth(200); setPrefWidth(224);
         title = new Label(metric.label.toUpperCase());
-        title.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px; -fx-font-weight: bold;");
+        title.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px; -fx-font-weight: bold;");
         title.setWrapText(true);
         value = new Label(valueText);
-        value.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        value.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         note = new Label(noteText);
-        note.setStyle("-fx-font-size: 12px; -fx-text-fill: " + switch (tone) { case GOOD -> "#0b7a53"; case BAD -> "#c42b3c"; default -> "#4a5d7c"; } + ";");
+        note.setStyle("-fx-font-size: 12px; -fx-text-fill: " + switch (tone) { case GOOD -> "-c-ok-ink"; case BAD -> "-c-bad-ink"; default -> "-c-muted"; } + ";");
         note.setWrapText(true);
         getChildren().addAll(title, value, note);
         Tooltip tip = new Tooltip(metric.definition);
@@ -42,7 +42,7 @@ public class MetricCard extends VBox {
         if (drill != null && opener != null) {
             setCursor(Cursor.HAND);
             setOnMouseClicked(e -> click());
-            setOnMouseEntered(e -> setStyle(BASE.replace("#d3e3f5", "#1b5fd1")));
+            setOnMouseEntered(e -> setStyle(BASE.replace("-c-line", "-c-primary-ink")));
             setOnMouseExited(e -> setStyle(BASE));
         }
     }

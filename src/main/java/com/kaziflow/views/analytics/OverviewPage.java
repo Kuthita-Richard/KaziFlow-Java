@@ -68,7 +68,7 @@ public class OverviewPage extends AnalyticsPage {
 
         if (compare.getValue() != Overview.CompareMode.NONE && ov.compareRange() == null) {
             compareNote = "There is nothing to compare \"" + range.label() + "\" with, so no comparison is shown.";
-            Label n = new Label(compareNote); n.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
+            Label n = new Label(compareNote); n.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
             content.getChildren().add(n);
         }
         // alerts
@@ -76,28 +76,28 @@ public class OverviewPage extends AnalyticsPage {
             VBox box = new VBox(6);
             for (Overview.Alert a : ov.alerts()) {
                 alertTexts.add(a.text());
-                Label t = new Label("⚠  " + a.text()); t.setStyle("-fx-text-fill: #92400e; -fx-font-size: 13px;");
+                Label t = new Label("⚠  " + a.text()); t.setStyle("-fx-text-fill: -c-warn-ink; -fx-font-size: 13px;");
                 Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
-                Label go = new Label("See the rows →"); go.setStyle("-fx-text-fill: #b45309; -fx-font-size: 12px;");
+                Label go = new Label("See the rows →"); go.setStyle("-fx-text-fill: -c-warn-ink; -fx-font-size: 12px;");
                 HBox row = new HBox(10, t, sp, go); row.setAlignment(Pos.CENTER_LEFT); row.setCursor(Cursor.HAND);
-                row.setStyle("-fx-background-color: #fffbeb; -fx-background-radius: 8; -fx-border-color: #fde68a; -fx-border-radius: 8; -fx-padding: 8 12;");
+                row.setStyle("-fx-background-color: -c-warn-soft; -fx-background-radius: 8; -fx-border-color: #fde68a; -fx-border-radius: 8; -fx-padding: 8 12;");
                 row.setOnMouseClicked(e -> openDrill(a.drill()));
                 box.getChildren().add(row);
             }
             content.getChildren().add(box);
         } else {
             Label ok = new Label("Nothing to flag on stock levels, supplier payments or credit balances.");
-            ok.setStyle("-fx-text-fill: #4a5d7c; -fx-font-size: 12px;");
+            ok.setStyle("-fx-text-fill: -c-muted; -fx-font-size: 12px;");
             content.getChildren().add(ok);
         }
         // data-quality notices: the numbers below are only as good as the cost prices and item lines behind them
         for (Overview.Alert n : ov.notices()) {
             noticeTexts.add(n.text());
-            Label t = new Label("ⓘ  " + n.text()); t.setWrapText(true); t.setStyle("-fx-text-fill: #1e40af; -fx-font-size: 13px;");
+            Label t = new Label("ⓘ  " + n.text()); t.setWrapText(true); t.setStyle("-fx-text-fill: -c-primary-ink; -fx-font-size: 13px;");
             Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
-            Label go = new Label("See the rows →"); go.setStyle("-fx-text-fill: #1b5fd1; -fx-font-size: 12px;");
+            Label go = new Label("See the rows →"); go.setStyle("-fx-text-fill: -c-primary-ink; -fx-font-size: 12px;");
             HBox row = new HBox(10, t, sp, go); row.setAlignment(Pos.CENTER_LEFT); row.setCursor(Cursor.HAND);
-            row.setStyle("-fx-background-color: #e3f0ff; -fx-background-radius: 8; -fx-border-color: #bfdbfe; -fx-border-radius: 8; -fx-padding: 8 12;");
+            row.setStyle("-fx-background-color: -c-primary-soft; -fx-background-radius: 8; -fx-border-color: #bfdbfe; -fx-border-radius: 8; -fx-padding: 8 12;");
             row.setOnMouseClicked(e -> openDrill(n.drill()));
             content.getChildren().add(row);
         }
@@ -170,12 +170,12 @@ public class OverviewPage extends AnalyticsPage {
         if (ov.topProducts().isEmpty()) return emptyState("No products were sold in this period.");
         GridPane g = new GridPane(); g.setHgap(14); g.setVgap(6);
         String[] heads = {"#", "PRODUCT", "QTY", "SALES", "PROFIT", "MARGIN"};
-        for (int i = 0; i < heads.length; i++) { Label h = new Label(heads[i]); h.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px; -fx-font-weight: bold;"); g.add(h, i, 0); }
+        for (int i = 0; i < heads.length; i++) { Label h = new Label(heads[i]); h.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px; -fx-font-weight: bold;"); g.add(h, i, 0); }
         int r = 1;
         for (ProductRow p : ov.topProducts()) {
             String margin = p.marginPct() == null ? "—" : MetricFormat.value(Metric.Unit.PERCENT, p.marginPct());
             topRows.add(p.name() + " | " + MetricFormat.qty(p.qty()) + " | " + KESFormatter.formatShort(p.revenue()) + " | " + KESFormatter.formatShort(p.profit()) + " | " + margin);
-            g.add(new Label(String.valueOf(r)), 0, r); Label nm = new Label(p.name()); nm.setStyle("-fx-font-weight: bold; -fx-text-fill: #102a4c;"); g.add(nm, 1, r);
+            g.add(new Label(String.valueOf(r)), 0, r); Label nm = new Label(p.name()); nm.setStyle("-fx-font-weight: bold; -fx-text-fill: -c-text;"); g.add(nm, 1, r);
             g.add(new Label(MetricFormat.qty(p.qty())), 2, r); g.add(new Label(KESFormatter.formatShort(p.revenue())), 3, r);
             g.add(new Label(KESFormatter.formatShort(p.profit())), 4, r); g.add(new Label(margin), 5, r);
             r++;
@@ -192,10 +192,10 @@ public class OverviewPage extends AnalyticsPage {
         VBox box = new VBox(10);
         for (TenderRow t : ov.paymentMix()) {
             mixRows.add(t.label() + " | " + t.orders() + " | " + KESFormatter.formatShort(t.total()) + " | " + Math.round(t.sharePct()) + "%");
-            Label name = new Label(t.label()); name.setStyle("-fx-font-weight: bold; -fx-text-fill: #102a4c;");
+            Label name = new Label(t.label()); name.setStyle("-fx-font-weight: bold; -fx-text-fill: -c-text;");
             Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
             Label amt = new Label(KESFormatter.formatShort(t.total()) + "  ·  " + Math.round(t.sharePct()) + "%  ·  " + t.orders() + (t.orders() == 1 ? " sale" : " sales"));
-            amt.setStyle("-fx-text-fill: #4a5d7c; -fx-font-size: 12px;");
+            amt.setStyle("-fx-text-fill: -c-muted; -fx-font-size: 12px;");
             ProgressBar bar = new ProgressBar(t.sharePct() / 100.0); bar.setMaxWidth(Double.MAX_VALUE);
             box.getChildren().add(new VBox(4, new HBox(8, name, sp, amt), bar));
         }

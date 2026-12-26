@@ -32,8 +32,8 @@ public class UserManagementView {
 
     /** Badge palette {text, background}; a position's colour is derived from its name, so new positions just work. */
     private static final String[][] PALETTE = {
-        {"#6a45cf", "#ede9fe"}, {"#1b5fd1", "#e3f0ff"}, {"#0b7a53", "#dcfce7"},
-        {"#9a5b00", "#fef3c7"}, {"#0891b2", "#e0f2fe"}, {"#db2777", "#fce7f3"}, {"#35496a", "#e4f0fc"}
+        {"-c-violet-ink", "-c-violet-soft"}, {"-c-primary-ink", "-c-primary-soft"}, {"-c-ok-ink", "-c-ok-soft"},
+        {"-c-warn-ink", "-c-warn-soft"}, {"#0891b2", "#e0f2fe"}, {"#db2777", "#fce7f3"}, {"-c-text2", "-c-hover"}
     };
     /** Audit actions that belong on an "access & security" feed. */
     private static final Set<String> ACTIVITY_ACTIONS = Set.of(
@@ -64,7 +64,7 @@ public class UserManagementView {
 
     private void buildUI() {
         root = new VBox(0);
-        root.setStyle("-fx-background-color: #f0f8ff;");
+        root.setStyle("-fx-background-color: -c-page;");
 
         HBox topbar = buildTopBar();
         VBox content = new VBox(20);
@@ -77,11 +77,11 @@ public class UserManagementView {
     private HBox buildTopBar() {
         HBox bar = new HBox(); bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(16, 24, 16, 24));
-        bar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
+        bar.setStyle("-fx-background-color: -c-card; -fx-border-color: transparent transparent -c-line transparent; -fx-border-width: 0 0 1 0;");
 
         VBox titleBox = new VBox(2);
-        Label title = new Label("User Management"); title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
-        Label bc = new Label("Dashboard › Settings › Users & Access"); bc.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
+        Label title = new Label("User Management"); title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
+        Label bc = new Label("Dashboard › Settings › Users & Access"); bc.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
         titleBox.getChildren().addAll(title, bc);
 
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
@@ -125,7 +125,7 @@ public class UserManagementView {
         filterBar.getChildren().addAll(search, positionBox, statusBox);
 
         VBox tableCard = new VBox(0);
-        tableCard.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1;");
+        tableCard.setStyle("-fx-background-color: -c-card; -fx-background-radius: 12; -fx-border-color: -c-line; -fx-border-radius: 12; -fx-border-width: 1;");
         table = buildTable();
         tableCard.getChildren().add(table);
 
@@ -165,20 +165,20 @@ public class UserManagementView {
         int admins = access.countActiveAdmins();
         int positions = access.listPositions().size();
         statsRow.getChildren().setAll(
-            statCard("Total Users", String.valueOf(allUsers.size()), active + " active", "#102a4c"),
-            statCard("Administrators", String.valueOf(admins), "active admin accounts", "#6a45cf"),
-            statCard("Inactive / Suspended", String.valueOf(blocked), "can't sign in", blocked > 0 ? "#9a5b00" : "#0b7a53"),
-            statCard("Positions", String.valueOf(positions), "access bundles defined", "#1b5fd1")
+            statCard("Total Users", String.valueOf(allUsers.size()), active + " active", "-c-text"),
+            statCard("Administrators", String.valueOf(admins), "active admin accounts", "-c-violet-ink"),
+            statCard("Inactive / Suspended", String.valueOf(blocked), "can't sign in", blocked > 0 ? "-c-warn-ink" : "-c-ok-ink"),
+            statCard("Positions", String.valueOf(positions), "access bundles defined", "-c-primary-ink")
         );
         for (var c : statsRow.getChildren()) HBox.setHgrow((Region) c, Priority.ALWAYS);
     }
 
     private VBox statCard(String label, String value, String note, String color) {
         VBox card = new VBox(6);
-        card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 16;");
-        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px; -fx-font-weight: bold;");
+        card.setStyle("-fx-background-color: -c-card; -fx-background-radius: 12; -fx-border-color: -c-line; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 16;");
+        Label lbl = new Label(label); lbl.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px; -fx-font-weight: bold;");
         Label val = new Label(value); val.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: " + color + ";");
-        Label noteL = new Label(note); noteL.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
+        Label noteL = new Label(note); noteL.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
         card.getChildren().addAll(lbl, val, noteL);
         return card;
     }
@@ -190,7 +190,7 @@ public class UserManagementView {
         TableView<User> tv = new TableView<>();
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         tv.setPrefHeight(420);
-        tv.setStyle("-fx-background-color: #fbfdff;");
+        tv.setStyle("-fx-background-color: -c-card;");
         tv.setPlaceholder(new Label("No users match."));
 
         TableColumn<User, String> userCol = new TableColumn<>("USER DETAILS");
@@ -204,13 +204,13 @@ public class UserManagementView {
                 HBox row = new HBox(10); row.setAlignment(Pos.CENTER_LEFT);
                 StackPane avatar = new StackPane();
                 Circle circle = new Circle(18);
-                circle.setFill(Color.web(colorsFor(pos.isEmpty() ? "" : pos.get(0))[0]));
+                circle.setStyle("-fx-fill: " + colorsFor(pos.isEmpty() ? "" : pos.get(0))[0] + ";");   // a style, so named colours resolve
                 Label init = new Label(u.getName().isEmpty() ? "?" : String.valueOf(u.getName().charAt(0)).toUpperCase());
                 init.setStyle("-fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold;");
                 avatar.getChildren().addAll(circle, init);
                 VBox info = new VBox(1);
-                Label name = new Label(u.getName()); name.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: #102a4c;");
-                Label email = new Label("@" + u.getEmail().split("@")[0]); email.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
+                Label name = new Label(u.getName()); name.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: -c-text;");
+                Label email = new Label("@" + u.getEmail().split("@")[0]); email.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
                 info.getChildren().addAll(name, email);
                 row.getChildren().addAll(avatar, info);
                 setGraphic(row); setText(null);
@@ -230,7 +230,7 @@ public class UserManagementView {
                 FlowPane badges = new FlowPane(4, 4);
                 if (pos.isEmpty()) {
                     Label none = new Label("No access");
-                    none.setStyle("-fx-text-fill: #c42b3c; -fx-font-size: 11px; -fx-font-weight: bold;");
+                    none.setStyle("-fx-text-fill: -c-bad-ink; -fx-font-size: 11px; -fx-font-weight: bold;");
                     badges.getChildren().add(none);
                 }
                 for (String p : pos) {
@@ -255,9 +255,9 @@ public class UserManagementView {
                 super.updateItem(s, empty);
                 if (empty || s == null) { setGraphic(null); return; }
                 String color = switch (s) {
-                    case "active"    -> "#0b7a53";
-                    case "suspended" -> "#c42b3c";
-                    default          -> "#5b6f8f";
+                    case "active"    -> "-c-ok-ink";
+                    case "suspended" -> "-c-bad-ink";
+                    default          -> "-c-faint";
                 };
                 Label lbl = new Label("● " + s.substring(0, 1).toUpperCase() + s.substring(1));
                 lbl.setStyle("-fx-text-fill: " + color + "; -fx-font-size: 12px; -fx-font-weight: bold;");
@@ -278,7 +278,7 @@ public class UserManagementView {
             private final HBox box = new HBox(6, editBtn, pwBtn);
             {
                 for (Button b : new Button[]{editBtn, pwBtn}) {
-                    b.setStyle("-fx-background-color: transparent; -fx-text-fill: #5b6f8f; -fx-cursor: hand; -fx-font-size: 13px; -fx-border-color: transparent; -fx-padding: 2;");
+                    b.setStyle("-fx-background-color: transparent; -fx-text-fill: -c-faint; -fx-cursor: hand; -fx-font-size: 13px; -fx-border-color: transparent; -fx-padding: 2;");
                     b.setDisable(!editable);
                 }
                 editBtn.setOnAction(e -> showAddEditDialog(getTableView().getItems().get(getIndex())));
@@ -298,23 +298,23 @@ public class UserManagementView {
         VBox panel = new VBox(16);
 
         VBox posCard = new VBox(12);
-        posCard.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
-        Label posTitle = new Label("Position Distribution"); posTitle.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        posCard.setStyle("-fx-background-color: -c-card; -fx-background-radius: 12; -fx-border-color: -c-line; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        Label posTitle = new Label("Position Distribution"); posTitle.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         posCard.getChildren().add(posTitle);
 
         List<Position> positions = access.listPositions();
         int totalUsers = Math.max(1, allUsers.size());
         if (positions.isEmpty()) {
             Label none = new Label("No positions defined yet.");
-            none.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
+            none.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
             posCard.getChildren().add(none);
         }
         for (Position p : positions) {
             VBox rRow = new VBox(4);
             HBox top = new HBox();
-            Label name = new Label(p.name()); name.setStyle("-fx-font-size: 13px; -fx-text-fill: #102a4c;");
+            Label name = new Label(p.name()); name.setStyle("-fx-font-size: 13px; -fx-text-fill: -c-text;");
             Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
-            Label count = new Label(p.memberCount() + (p.memberCount() == 1 ? " user" : " users")); count.setStyle("-fx-font-size: 12px; -fx-text-fill: #5b6f8f;");
+            Label count = new Label(p.memberCount() + (p.memberCount() == 1 ? " user" : " users")); count.setStyle("-fx-font-size: 12px; -fx-text-fill: -c-faint;");
             top.getChildren().addAll(name, sp, count);
             ProgressBar pb = new ProgressBar((double) p.memberCount() / totalUsers);
             pb.setMaxWidth(Double.MAX_VALUE);
@@ -324,7 +324,7 @@ public class UserManagementView {
         }
 
         Button manageBtn = new Button("Manage Positions & Access");
-        manageBtn.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 34px; -fx-cursor: hand; -fx-font-size: 12px;");
+        manageBtn.setStyle("-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-pref-height: 34px; -fx-cursor: hand; -fx-font-size: 12px;");
         manageBtn.setMaxWidth(Double.MAX_VALUE);
         manageBtn.setOnAction(e -> {
             PositionsAccessView.showDialog(root.getScene() != null ? root.getScene().getWindow() : null);
@@ -333,8 +333,8 @@ public class UserManagementView {
         posCard.getChildren().add(manageBtn);
 
         VBox actCard = new VBox(12);
-        actCard.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
-        Label actTitle = new Label("Recent Access Activity"); actTitle.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
+        actCard.setStyle("-fx-background-color: -c-card; -fx-background-radius: 12; -fx-border-color: -c-line; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
+        Label actTitle = new Label("Recent Access Activity"); actTitle.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         actCard.getChildren().add(actTitle);
 
         List<String[]> events = new ArrayList<>();
@@ -345,26 +345,26 @@ public class UserManagementView {
         if (events.isEmpty()) {
             Label none = new Label("Nothing recorded yet. Sign-ins, failed sign-ins and access changes appear here.");
             none.setWrapText(true);
-            none.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
+            none.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
             actCard.getChildren().add(none);
         }
         for (String[] ev : events) {
             boolean bad = ev[1].equals("LOGIN_FAILED") || ev[1].equals("ACCESS_DENIED");
             boolean accessEv = ev[1].startsWith("POSITION_") || ev[1].equals("USER_ACCESS_CHANGED");
-            String bg = bad ? "#fee2e2" : accessEv ? "#ede9fe" : "#e3f0ff";
+            String bg = bad ? "-c-bad-soft" : accessEv ? "-c-violet-soft" : "-c-primary-soft";
             String icon = bad ? "⚠" : accessEv ? "🔒" : "👤";
 
             HBox actRow = new HBox(10); actRow.setAlignment(Pos.TOP_LEFT);
             actRow.setPadding(new Insets(6, 0, 6, 0));
-            actRow.setStyle("-fx-border-color: transparent transparent #e4f0fc transparent; -fx-border-width: 0 0 1 0;");
+            actRow.setStyle("-fx-border-color: transparent transparent -c-hover transparent; -fx-border-width: 0 0 1 0;");
             StackPane iconBox = new StackPane();
             iconBox.setStyle("-fx-background-color: " + bg + "; -fx-background-radius: 8; -fx-min-width: 32; -fx-min-height: 32;");
             iconBox.getChildren().add(new Label(icon));
             VBox info = new VBox(1);
-            Label evtTitle = new Label(humanize(ev[1])); evtTitle.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #102a4c;");
-            Label desc = new Label(ev[2]); desc.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;"); desc.setWrapText(true);
+            Label evtTitle = new Label(humanize(ev[1])); evtTitle.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: -c-text;");
+            Label desc = new Label(ev[2]); desc.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;"); desc.setWrapText(true);
             desc.setMaxWidth(200); desc.setMinHeight(Region.USE_PREF_SIZE); // wrap, don't clip with "..."
-            Label time = new Label(timeAgo(ev[4]) + (ev[0] == null || ev[0].equals("system") ? "" : "  ·  " + ev[0])); time.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 10px;");
+            Label time = new Label(timeAgo(ev[4]) + (ev[0] == null || ev[0].equals("system") ? "" : "  ·  " + ev[0])); time.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 10px;");
             info.getChildren().addAll(evtTitle, desc, time);
             actRow.getChildren().addAll(iconBox, info);
             actCard.getChildren().add(actRow);
@@ -397,7 +397,7 @@ public class UserManagementView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle(existing == null ? "Add New User" : "Edit User");
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color: #fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color: -c-card;");
         dialog.getDialogPane().setPrefWidth(480);
 
         GridPane form = new GridPane();
@@ -407,7 +407,7 @@ public class UserManagementView {
         TextField emailField = field("Email Address", existing != null ? existing.getEmail() : "");
         PasswordField pwField = new PasswordField();
         pwField.setPromptText(existing != null ? "Leave blank to keep current" : "At least 6 characters");
-        pwField.setStyle("-fx-pref-height: 34px; -fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
+        pwField.setStyle("-fx-pref-height: 34px; -fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
 
         ComboBox<String> statusCombo = new ComboBox<>();
         statusCombo.getItems().addAll("active", "inactive", "suspended");
@@ -426,14 +426,14 @@ public class UserManagementView {
         ScrollPane posScroll = new ScrollPane(posList);
         posScroll.setFitToWidth(true);
         posScroll.setPrefHeight(150);
-        posScroll.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6;");
+        posScroll.setStyle("-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6;");
         Label posNote = new Label();
         posNote.setWrapText(true);
         Runnable updateNote = () -> {
             boolean any = posBoxes.values().stream().anyMatch(CheckBox::isSelected);
             posNote.setText(any ? "Access is the combination of everything these positions grant."
                                 : "No position selected: this person can sign in but won't be able to open anything.");
-            posNote.setStyle("-fx-font-size: 11px; -fx-text-fill: " + (any ? "#5b6f8f" : "#9a5b00") + ";");
+            posNote.setStyle("-fx-font-size: 11px; -fx-text-fill: " + (any ? "-c-faint" : "-c-warn-ink") + ";");
         };
         posBoxes.values().forEach(cb -> cb.selectedProperty().addListener((o, a, b) -> updateNote.run()));
         updateNote.run();
@@ -511,12 +511,12 @@ public class UserManagementView {
         com.kaziflow.utils.DialogUtils.makeResizable(dialog);
         dialog.setTitle("Change Password — " + user.getName());
         dialog.setHeaderText(null);
-        dialog.getDialogPane().setStyle("-fx-background-color: #fbfdff;");
+        dialog.getDialogPane().setStyle("-fx-background-color: -c-card;");
         dialog.getDialogPane().setPrefWidth(360);
 
         VBox form = new VBox(12); form.setPadding(new Insets(20));
         PasswordField newPw = new PasswordField(); newPw.setPromptText("New password");
-        newPw.setStyle("-fx-pref-height: 36px; -fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
+        newPw.setStyle("-fx-pref-height: 36px; -fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
         PasswordField confirmPw = new PasswordField(); confirmPw.setPromptText("Confirm new password");
         confirmPw.setStyle(newPw.getStyle());
         form.getChildren().addAll(lbl("New Password"), com.kaziflow.utils.PasswordFieldUtils.withToggle(newPw), lbl("Confirm Password"), com.kaziflow.utils.PasswordFieldUtils.withToggle(confirmPw));
@@ -554,11 +554,11 @@ public class UserManagementView {
 
     private TextField field(String prompt, String val) {
         TextField tf = new TextField(val); tf.setPromptText(prompt); tf.setPrefWidth(280);
-        tf.setStyle("-fx-pref-height: 34px; -fx-background-color: #fbfdff; -fx-border-color: #d3e3f5; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
+        tf.setStyle("-fx-pref-height: 34px; -fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;");
         return tf;
     }
 
     private Label lbl(String text) {
-        Label l = new Label(text); l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #35496a;"); return l;
+        Label l = new Label(text); l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -c-text2;"); return l;
     }
 }
