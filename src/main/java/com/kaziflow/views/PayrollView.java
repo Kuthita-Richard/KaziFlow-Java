@@ -36,8 +36,8 @@ public class PayrollView {
 
     // ── Header ─────────────────────────────────────────────────────────────
 
-    private HBox buildHeader() {
-        HBox header = new HBox(12);
+    private com.kaziflow.utils.WrapRow buildHeader() {
+        com.kaziflow.utils.WrapRow header = new com.kaziflow.utils.WrapRow(12);
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(16, 24, 16, 24));
         header.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent " +
@@ -176,6 +176,7 @@ public class PayrollView {
         reminder.setStyle("-fx-background-color:#fef3c7;-fx-text-fill:#92400e;-fx-font-size:12px;" +
             "-fx-padding:10 24;-fx-font-weight:bold;");
         reminder.setMaxWidth(Double.MAX_VALUE);
+        reminder.setWrapText(true);
 
         content.getChildren().addAll(tv, reminder);
         return content;

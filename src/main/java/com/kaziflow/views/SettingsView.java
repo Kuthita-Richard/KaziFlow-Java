@@ -73,7 +73,7 @@ public class SettingsView {
         VBox card = new VBox(0);
         card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1;");
 
-        HBox inner = new HBox(16);
+        com.kaziflow.utils.WrapRow inner = new com.kaziflow.utils.WrapRow(16);
         inner.setAlignment(Pos.CENTER_LEFT);
         inner.setPadding(new Insets(24));
 
@@ -1479,19 +1479,18 @@ public class SettingsView {
         Label version = new Label("● System Version: v" + com.kaziflow.brand.Brand.version());
         version.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
 
-        Label serverStatus = new Label("● Server Status: Operational");
+        Label serverStatus = new Label("● Network mode: " + com.kaziflow.network.NetworkConfig.getInstance().getMode().name().toLowerCase(java.util.Locale.ROOT));
         serverStatus.setStyle("-fx-text-fill: #0b7a53; -fx-font-size: 12px; -fx-font-weight: bold;");
 
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
 
-        Label dbUsage = new Label("Database Usage:  4.5GB / 10GB");
+        java.io.File dbFile = new java.io.File(com.kaziflow.utils.AppPaths.dbFile());
+        boolean remote = com.kaziflow.network.NetworkConfig.getInstance().getMode() == com.kaziflow.network.NetworkConfig.Mode.CLIENT;
+        Label dbUsage = new Label("Database size:  " + (remote || !dbFile.exists() ? "—"
+                : String.format(java.util.Locale.ROOT, "%.1f MB", dbFile.length() / 1048576.0)));
         dbUsage.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;");
 
-        ProgressBar dbProgress = new ProgressBar(0.45);
-        dbProgress.setPrefWidth(100);
-        dbProgress.setPrefHeight(8);
-
-        bar.getChildren().addAll(version, serverStatus, sp, dbUsage, dbProgress);
+        bar.getChildren().addAll(version, serverStatus, sp, dbUsage);
         return bar;
     }
 

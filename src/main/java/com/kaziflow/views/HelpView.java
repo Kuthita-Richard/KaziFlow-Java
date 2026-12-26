@@ -62,7 +62,7 @@ public class HelpView {
         header.getChildren().addAll(title, subtitle);
 
         // ── Quick Links ───────────────────────────────────────────────
-        HBox quickLinks = new HBox(12);
+        com.kaziflow.utils.WrapRow quickLinks = new com.kaziflow.utils.WrapRow(12);
         quickLinks.getChildren().addAll(
             quickLinkCard("📖", "User Guide",      "Step-by-step guides for every module", "https://docs." + com.kaziflow.brand.Brand.website()),
             quickLinkCard("💬", "Community Forum", "Ask questions, share tips with others", "https://community." + com.kaziflow.brand.Brand.website()),
@@ -203,7 +203,7 @@ public class HelpView {
         for (int i = 0; i < sysInfo.length; i++) {
             Label key = new Label(sysInfo[i][0]);
             key.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #4a5d7c; -fx-min-width: 160;");
-            Label val = new Label(sysInfo[i][1]);
+            Label val = new Label(sysInfo[i][1]); val.setWrapText(true); val.setMinWidth(javafx.scene.layout.Region.USE_PREF_SIZE);
             val.setStyle("-fx-font-size: 13px; -fx-text-fill: #102a4c;");
             sysGrid.add(key, (i < 6 ? 0 : 2), (i < 6 ? i : i - 6));
             sysGrid.add(val, (i < 6 ? 1 : 3), (i < 6 ? i : i - 6));

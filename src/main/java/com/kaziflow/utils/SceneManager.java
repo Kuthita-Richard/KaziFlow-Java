@@ -58,6 +58,8 @@ public class SceneManager {
         if (cssUrl != null) scene.getStylesheets().add(cssUrl.toExternalForm());
         ThemeManager.getInstance().registerScene(scene);
         primaryStage.setScene(scene);
+        primaryStage.setMinWidth(900);
+        primaryStage.setMinHeight(600);
         primaryStage.setMaximized(true);
         wireKeyboardShortcuts(scene);
         // Land on the dashboard if this user may open it, otherwise the first module they can.

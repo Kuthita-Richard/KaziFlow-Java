@@ -82,8 +82,8 @@ public class ReportsView {
                          : "-fx-text-fill: #4a5d7c; -fx-border-color: transparent; -fx-border-width: 0 0 2 0;");
     }
 
-    private HBox buildTopBar() {
-        HBox bar = new HBox(); bar.setAlignment(Pos.CENTER_LEFT);
+    private com.kaziflow.utils.WrapRow buildTopBar() {
+        com.kaziflow.utils.WrapRow bar = new com.kaziflow.utils.WrapRow(0); bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(16, 24, 16, 24));
         bar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
         VBox titleBox = new VBox(2);
@@ -102,7 +102,7 @@ public class ReportsView {
         Label sub = new Label("Plain CSV files for Excel. Each one asks which period to cover; totals in the file are added up from the rows in the file.");
         sub.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;"); sub.setWrapText(true);
 
-        HBox reportCards = new HBox(16);
+        com.kaziflow.utils.WrapRow reportCards = new com.kaziflow.utils.WrapRow(16);
         String[][] reports = {
             {"⊙", "Sales & POS",             "Daily sales, shift reports, payment methods",   "#e3f0ff", "#1b5fd1", "SALES"},
             {"◈", "Inventory",               "Stock levels, valuation, low stock alerts",      "#ede9fe", "#6a45cf", "INVENTORY"},

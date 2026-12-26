@@ -37,6 +37,7 @@ public class MainLayout {
     public void setContent(Region content) {
         contentHolder.getChildren().setAll(content);
         StackPane.setAlignment(content, Pos.TOP_LEFT);
+        com.kaziflow.utils.Responsive.adapt(content);
     }
 
     public void setActiveNav(String module) {
@@ -74,7 +75,7 @@ public class MainLayout {
         scrollPane.setFitToWidth(true);
         scrollPane.setFitToHeight(true);
         scrollPane.setStyle("-fx-background-color: #f0f8ff; -fx-background: #f0f8ff;");
-        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);   // last resort: nothing is ever unreachable
 
         // Top bar with AI toggle button
         HBox topBar = new HBox();
@@ -251,12 +252,18 @@ public class MainLayout {
         // ── User Footer ──
         HBox userFooter = buildUserFooter();
 
-        sb.getChildren().addAll(brand, brandDivider, navItems, spacer, bottomNav, userFooter);
+        ScrollPane navScroll = new ScrollPane(navItems);
+        navScroll.setFitToWidth(true);
+        navScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        navScroll.setStyle("-fx-background:transparent;-fx-background-color:transparent;");
+        navScroll.setMinHeight(0);
+        VBox.setVgrow(navScroll, Priority.ALWAYS);
+        sb.getChildren().addAll(brand, brandDivider, navScroll, bottomNav, userFooter);
         return sb;
     }
 
     private static final String STYLE_INACTIVE =
-        "-fx-background-color: transparent; -fx-text-fill: #5b6f8f; -fx-font-size: 13px;" +
+        "-fx-background-color: transparent; -fx-text-fill: #a8bbd6; -fx-font-size: 13px;" +
         "-fx-alignment: center-left; -fx-padding: 0 16; -fx-pref-height: 42px;" +
         "-fx-cursor: hand; -fx-border-color: transparent; -fx-background-radius: 6;";
 
@@ -318,7 +325,7 @@ public class MainLayout {
         Label nameLabel = new Label(userName);
         nameLabel.setStyle("-fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold;");
         Label roleLabel = new Label(userRole);
-        roleLabel.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 11px;");
+        roleLabel.setStyle("-fx-text-fill: #a8bbd6; -fx-font-size: 11px;");
         userInfo.getChildren().addAll(nameLabel, roleLabel);
 
         Region spacer = new Region();
@@ -326,7 +333,7 @@ public class MainLayout {
 
         // Logout button
         Button logoutBtn = new Button("↩");
-        logoutBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #5b6f8f; -fx-cursor: hand; -fx-font-size: 16px; -fx-border-color: transparent; -fx-padding: 0;");
+        logoutBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #a8bbd6; -fx-cursor: hand; -fx-font-size: 16px; -fx-border-color: transparent; -fx-padding: 0;");
         logoutBtn.setOnAction(e -> {
             var user = SessionManager.getInstance().getCurrentUser();
             if (user != null) com.kaziflow.services.AuditLog.logLogout(user.getEmail());

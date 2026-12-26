@@ -93,7 +93,7 @@ public class FinanceView {
             revChangeText = thisMonthRev > 0 ? "No sales last month to compare" : "No sales yet this month";
         }
 
-        HBox stats = statsRow(
+        com.kaziflow.utils.WrapRow stats = statsRow(
             statCard("Total Revenue",  KESFormatter.formatShort(rev),      revChangeText,        "#102a4c"),
             statCard("Total Expenses", KESFormatter.formatShort(exp),      "Operating costs",    "#c42b3c"),
             statCard("Net Cash Flow",  KESFormatter.formatShort(net),      "Revenue minus expenses", net >= 0 ? "#0b7a53" : "#c42b3c"),
@@ -225,7 +225,7 @@ public class FinanceView {
         VBox content = new VBox(20); content.setPadding(new Insets(24));
         double total = expenseDAO.getTotal(); double monthTotal = expenseDAO.getMonthTotal();
         com.kaziflow.services.ExpenseStats xs = com.kaziflow.services.ExpenseStats.of(expenseDAO.findAll(), java.time.LocalDate.now());
-        HBox stats = statsRow(
+        com.kaziflow.utils.WrapRow stats = statsRow(
             statCard("Total Expenses",  KESFormatter.formatShort(total),                      "All time",         "#102a4c"),
             statCard("This Month",      KESFormatter.formatShort(monthTotal),                 com.kaziflow.utils.DateRange.monthLabel(java.time.YearMonth.now()), "#c42b3c"),
             statCard("Avg Per Month",   xs.avgPerMonthLast12() == null ? "—" : KESFormatter.formatShort(xs.avgPerMonthLast12()), "Last 12 months", "#9a5b00"),
@@ -411,7 +411,7 @@ public class FinanceView {
         double vatIn  = transDAO.getTotalInputVAT();
         double net    = transDAO.getNetVATPayable();
 
-        HBox stats = statsRow(
+        com.kaziflow.utils.WrapRow stats = statsRow(
             statCard("Output VAT (Sales)",    KESFormatter.formatShort(vatOut), "Actual VAT charged",     "#102a4c"),
             statCard("Input VAT (Purchases)", KESFormatter.formatShort(vatIn),  "Actual VAT paid, reclaimable", "#102a4c"),
             statCard("Net VAT Payable",       KESFormatter.formatShort(net),    "Payable to KRA",   "#c42b3c"),
@@ -487,8 +487,8 @@ public class FinanceView {
         return bar;
     }
 
-    private HBox statsRow(VBox... cards) {
-        HBox row = new HBox(16);
+    private com.kaziflow.utils.WrapRow statsRow(VBox... cards) {
+        com.kaziflow.utils.WrapRow row = new com.kaziflow.utils.WrapRow(16);
         for (VBox c : cards) { row.getChildren().add(c); HBox.setHgrow(c, Priority.ALWAYS); }
         return row;
     }

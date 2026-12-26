@@ -38,7 +38,7 @@ public class InventoryView {
         root.setStyle("-fx-background-color: #f0f8ff;");
 
         // ── Topbar ──
-        HBox topbar = buildTopBar();
+        com.kaziflow.utils.WrapRow topbar = buildTopBar();
 
         VBox content = new VBox(20);
         content.setPadding(new Insets(24));
@@ -52,10 +52,10 @@ public class InventoryView {
         pageHeader.getChildren().addAll(title, sub);
 
         // ── Stats ──
-        HBox statsRow = buildStatsRow();
+        com.kaziflow.utils.WrapRow statsRow = buildStatsRow();
 
         // ── Filter bar ──
-        HBox filterBar = buildFilterBar();
+        com.kaziflow.utils.WrapRow filterBar = buildFilterBar();
 
         // ── Table card ──
         VBox tableCard = new VBox(0);
@@ -69,11 +69,11 @@ public class InventoryView {
         loadData();
     }
 
-    private HBox buildTopBar() {
-        HBox bar = new HBox(12);
+    private com.kaziflow.utils.WrapRow buildTopBar() {
+        com.kaziflow.utils.WrapRow bar = new com.kaziflow.utils.WrapRow(12);
         bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setPadding(new Insets(0, 24, 0, 24));
-        bar.setPrefHeight(60);
+        bar.setPadding(new Insets(12, 24, 12, 24));
+        bar.setMinHeight(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
         bar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
 
         TextField search = new TextField();
@@ -96,8 +96,8 @@ public class InventoryView {
         return bar;
     }
 
-    private HBox buildStatsRow() {
-        HBox row = new HBox(16);
+    private com.kaziflow.utils.WrapRow buildStatsRow() {
+        com.kaziflow.utils.WrapRow row = new com.kaziflow.utils.WrapRow(16);
 
         int total = productDAO.getTotalCount();
         double stockValue = productDAO.getTotalStockValue();
@@ -125,8 +125,8 @@ public class InventoryView {
         return card;
     }
 
-    private HBox buildFilterBar() {
-        HBox bar = new HBox(10);
+    private com.kaziflow.utils.WrapRow buildFilterBar() {
+        com.kaziflow.utils.WrapRow bar = new com.kaziflow.utils.WrapRow(10);
         bar.setAlignment(Pos.CENTER_LEFT);
 
         TextField search = new TextField();

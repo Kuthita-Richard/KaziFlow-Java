@@ -59,6 +59,9 @@ public abstract class AnalyticsPage extends VBox {
         exportBtn.setOnAction(e -> exportClicked());
         printBtn.setOnAction(e -> print());
         VBox actions = new VBox(8, exportBtn, printBtn);
+        exportBtn.setMinWidth(Region.USE_PREF_SIZE);
+        printBtn.setMinWidth(Region.USE_PREF_SIZE);
+        actions.setMinWidth(Region.USE_PREF_SIZE);
         strip.getChildren().addAll(per, picker, cmp, compare, sp, actions);
 
         TitledPane defs = new TitledPane("How these numbers are calculated", definitionsBox);
@@ -165,7 +168,7 @@ public abstract class AnalyticsPage extends VBox {
         c.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-padding: 18;");
         Label t = new Label(title); t.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #102a4c;");
         c.getChildren().add(t);
-        if (subtitle != null) { Label s = new Label(subtitle); s.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;"); c.getChildren().add(s); }
+        if (subtitle != null) { Label s = new Label(subtitle); s.setStyle("-fx-text-fill: #5b6f8f; -fx-font-size: 12px;"); s.setWrapText(true); c.getChildren().add(s); }
         return c;
     }
 }

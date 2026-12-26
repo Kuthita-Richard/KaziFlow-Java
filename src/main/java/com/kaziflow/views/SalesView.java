@@ -445,7 +445,7 @@ public class SalesView {
         panel.setStyle("-fx-background-color: #fbfdff; -fx-border-color: #d3e3f5 transparent transparent transparent; -fx-border-width: 0 0 0 1;");
 
         // Cart header
-        HBox header = new HBox(10);
+        com.kaziflow.utils.WrapRow header = new com.kaziflow.utils.WrapRow(10);
         header.setAlignment(Pos.CENTER_LEFT);
         header.setPadding(new Insets(12, 16, 12, 16));
         header.setStyle("-fx-background-color: #f0f8ff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
@@ -1065,7 +1065,7 @@ public class SalesView {
         pane.getChildren().clear();
 
         // Header bar
-        HBox header = new HBox(12);
+        com.kaziflow.utils.WrapRow header = new com.kaziflow.utils.WrapRow(12);
         header.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
         header.setPadding(new Insets(14, 24, 14, 24));
         header.setStyle("-fx-background-color:#fbfdff;-fx-border-color:transparent transparent #d3e3f5 transparent;-fx-border-width:0 0 1 0;");

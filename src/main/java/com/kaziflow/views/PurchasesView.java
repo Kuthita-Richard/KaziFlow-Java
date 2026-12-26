@@ -95,7 +95,7 @@ public class PurchasesView {
         int active = supplierDAO.getActiveCount();
         Double avgTerms = supplierDAO.getAveragePaymentTerms();
 
-        HBox stats = statsRow(
+        com.kaziflow.utils.WrapRow stats = statsRow(
             statCard("Total Suppliers",      String.valueOf(total),             "Registered vendors",    "#102a4c"),
             statCard("Outstanding Balance",  KESFormatter.formatShort(outstanding), "Owed to suppliers",  "#c42b3c"),
             statCard("Active Suppliers",     String.valueOf(active),            total > 0 ? Math.round(active * 100.0 / total) + "% of suppliers" : "—", "#0b7a53"),
@@ -274,7 +274,7 @@ public class PurchasesView {
         VBox content = new VBox(20); content.setPadding(new Insets(24));
 
         double outstanding = purchaseDAO.getTotalOutstanding();
-        HBox stats = statsRow(
+        com.kaziflow.utils.WrapRow stats = statsRow(
             statCard("Total Orders",      String.valueOf(purchaseDAO.getOrderCount()),   "All time",         "#102a4c"),
             statCard("Outstanding",       KESFormatter.formatShort(outstanding),   "Awaiting payment", "#c42b3c"),
             statCard("This Month",        String.valueOf(purchaseDAO.getMonthOrderCount()), com.kaziflow.utils.DateRange.monthLabel(java.time.YearMonth.now()), "#9a5b00"),
@@ -615,8 +615,8 @@ public class PurchasesView {
         return bar;
     }
 
-    private HBox statsRow(VBox... cards) {
-        HBox row = new HBox(16);
+    private com.kaziflow.utils.WrapRow statsRow(VBox... cards) {
+        com.kaziflow.utils.WrapRow row = new com.kaziflow.utils.WrapRow(16);
         for (VBox c : cards) { row.getChildren().add(c); HBox.setHgrow(c, Priority.ALWAYS); }
         return row;
     }

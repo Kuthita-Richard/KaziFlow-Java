@@ -40,7 +40,7 @@ public class DashboardView {
         root.setStyle("-fx-background-color: #f0f8ff;");
 
         // ── Top bar ──
-        HBox topbar = buildTopBar();
+        com.kaziflow.utils.WrapRow topbar = buildTopBar();
 
         // ── Scrollable content ──
         VBox content = new VBox(20);
@@ -55,15 +55,16 @@ public class DashboardView {
         header.getChildren().addAll(title, subtitle);
 
         // ── Stat Cards Row ──
-        HBox statsRow = buildStatsRow();
+        com.kaziflow.utils.WrapRow statsRow = buildStatsRow();
 
         // ── Middle row: Chart + Payments ──
-        HBox middleRow = new HBox(20);
+        com.kaziflow.utils.WrapRow middleRow = new com.kaziflow.utils.WrapRow(20);
         VBox chartCard = buildSalesChart();
         HBox.setHgrow(chartCard, Priority.ALWAYS);
 
         VBox paymentsCard = buildOutstandingPayments();
         paymentsCard.setPrefWidth(300);
+        chartCard.setPrefWidth(560);
 
         middleRow.getChildren().addAll(chartCard, paymentsCard);
 
@@ -115,7 +116,7 @@ public class DashboardView {
             int orders = (int) c[1];
             double spend = (double) c[2];
 
-            HBox row = new HBox(12);
+            com.kaziflow.utils.WrapRow row = new com.kaziflow.utils.WrapRow(12);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setPadding(new Insets(6, 0, 6, 0));
             row.setStyle("-fx-border-color: transparent transparent #e4f0fc transparent; -fx-border-width: 0 0 1 0;");
@@ -177,11 +178,11 @@ public class DashboardView {
         return card;
     }
 
-    private HBox buildTopBar() {
-        HBox bar = new HBox(12);
+    private com.kaziflow.utils.WrapRow buildTopBar() {
+        com.kaziflow.utils.WrapRow bar = new com.kaziflow.utils.WrapRow(12);
         bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setPadding(new Insets(0, 24, 0, 24));
-        bar.setPrefHeight(60);
+        bar.setPadding(new Insets(12, 24, 12, 24));
+        bar.setMinHeight(javafx.scene.layout.Region.USE_COMPUTED_SIZE);
         bar.setStyle("-fx-background-color: #fbfdff; -fx-border-color: transparent transparent #d3e3f5 transparent; -fx-border-width: 0 0 1 0;");
 
         TextField search = new TextField();
@@ -224,8 +225,8 @@ public class DashboardView {
         return bar;
     }
 
-    private HBox buildStatsRow() {
-        HBox row = new HBox(16);
+    private com.kaziflow.utils.WrapRow buildStatsRow() {
+        com.kaziflow.utils.WrapRow row = new com.kaziflow.utils.WrapRow(16);
 
         double todayRevenue = saleDAO.getTodayRevenue();
         int todayCount      = saleDAO.getTodayCount();
@@ -292,7 +293,7 @@ public class DashboardView {
         VBox card = new VBox(12);
         card.setStyle("-fx-background-color: #fbfdff; -fx-background-radius: 12; -fx-border-color: #d3e3f5; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 20;");
 
-        HBox header = new HBox(10);
+        com.kaziflow.utils.WrapRow header = new com.kaziflow.utils.WrapRow(10);
         header.setAlignment(Pos.CENTER_LEFT);
         VBox titleBox = new VBox(2);
         Label title = new Label("Sales Analytics");
@@ -389,7 +390,7 @@ public class DashboardView {
             content.getChildren().add(new Label("No completed sales on this day."));
         } else {
             for (Sale s : daySales) {
-                HBox row = new HBox(10);
+                com.kaziflow.utils.WrapRow row = new com.kaziflow.utils.WrapRow(10);
                 row.setAlignment(Pos.CENTER_LEFT);
                 Label num = new Label(s.getSaleNumber());
                 num.setStyle("-fx-font-weight: bold; -fx-min-width: 90;");
@@ -497,7 +498,7 @@ public class DashboardView {
         card.getChildren().add(header);
         int limit = Math.min(4, lowStock.size());
         for (Product p : lowStock.subList(0, limit)) {
-            HBox row = new HBox(10);
+            com.kaziflow.utils.WrapRow row = new com.kaziflow.utils.WrapRow(10);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setPadding(new Insets(6, 0, 6, 0));
             row.setStyle("-fx-border-color: transparent transparent #e4f0fc transparent; -fx-border-width: 0 0 1 0;");
@@ -558,7 +559,7 @@ public class DashboardView {
             double qty = (double) p[1];
             double revenue = (double) p[2];
 
-            HBox row = new HBox(12);
+            com.kaziflow.utils.WrapRow row = new com.kaziflow.utils.WrapRow(12);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setPadding(new Insets(8, 0, 8, 0));
             row.setStyle("-fx-border-color: transparent transparent #e4f0fc transparent; -fx-border-width: 0 0 1 0;");
@@ -683,8 +684,8 @@ public class DashboardView {
         return insights;
     }
 
-    private HBox insightRow(String icon, String main, String sub) {
-        HBox row = new HBox(10);
+    private com.kaziflow.utils.WrapRow insightRow(String icon, String main, String sub) {
+        com.kaziflow.utils.WrapRow row = new com.kaziflow.utils.WrapRow(10);
         row.setAlignment(Pos.TOP_LEFT);
         row.setPadding(new Insets(6, 0, 6, 0));
         row.setStyle("-fx-border-color: transparent transparent #e4f0fc transparent; -fx-border-width: 0 0 1 0;");

@@ -87,14 +87,14 @@ public class EmployeesView {
         int markedToday = com.kaziflow.services.PeopleStats.attendanceMarked(java.time.LocalDate.now());
         int checkedIn = com.kaziflow.services.PeopleStats.attendanceCount(java.time.LocalDate.now(), "present") + com.kaziflow.services.PeopleStats.attendanceCount(java.time.LocalDate.now(), "late");
 
-        HBox stats = statsRow(
+        com.kaziflow.utils.WrapRow stats = statsRow(
             statCard("Total Employees",  String.valueOf(total),                    employeeDAO.getDepartmentsInUse() + (employeeDAO.getDepartmentsInUse() == 1 ? " department" : " departments"), "#102a4c"),
             statCard("Checked In Today", markedToday == 0 ? "—" : String.valueOf(checkedIn), markedToday == 0 ? "No attendance recorded today" : (total > 0 ? Math.round(checkedIn * 100.0 / total) + "% of active staff" : "—"), "#0b7a53"),
             statCard("Pending Actions",  String.valueOf(com.kaziflow.services.PeopleStats.leaveCount("pending")), "Leave requests awaiting approval", "#9a5b00"),
             statCard("Monthly Payroll",  KESFormatter.formatShort(payroll),        "Active staff, per month", "#6a45cf")
         );
 
-        HBox filterBar = new HBox(10); filterBar.setAlignment(Pos.CENTER_LEFT);
+        com.kaziflow.utils.WrapRow filterBar = new com.kaziflow.utils.WrapRow(10); filterBar.setAlignment(Pos.CENTER_LEFT);
         TextField search = new TextField(); search.setPromptText("Search employees..."); search.getStyleClass().add("search-box"); search.setPrefWidth(280);
         search.textProperty().addListener((obs,o,v)->employeeData.setAll(v.isBlank()?employeeDAO.findAll():employeeDAO.search(v)));
         ComboBox<String> deptCombo = new ComboBox<>();
@@ -294,8 +294,8 @@ public class EmployeesView {
         return bar;
     }
 
-    private HBox statsRow(VBox... cards) {
-        HBox row = new HBox(16);
+    private com.kaziflow.utils.WrapRow statsRow(VBox... cards) {
+        com.kaziflow.utils.WrapRow row = new com.kaziflow.utils.WrapRow(16);
         for (VBox c : cards) { row.getChildren().add(c); HBox.setHgrow(c, Priority.ALWAYS); }
         return row;
     }
