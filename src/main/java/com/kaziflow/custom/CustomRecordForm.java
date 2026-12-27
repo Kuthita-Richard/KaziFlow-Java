@@ -32,8 +32,8 @@ import java.util.function.Supplier;
  */
 public final class CustomRecordForm {
 
-    private static final String FIELD = "-fx-pref-height: 34px; -fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
-    private static final String BTN_PRIMARY = "-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 30px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 12px;";
+    private static final String FIELD = "-fx-pref-height: 34px; -fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
+    private static final String BTN_PRIMARY = "-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 30px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 12px;";
 
     private CustomRecordForm() {}
 
@@ -61,7 +61,7 @@ public final class CustomRecordForm {
         int row = 0;
         for (FieldDef f : fields) {
             Label lbl = new Label(f.label() + (f.required() ? " *" : "") + (f.unit() == null || f.unit().isBlank() ? "" : " (" + f.unit() + ")"));
-            lbl.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;");
+            lbl.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -c-text2;");
             Object current = existing != null ? existing.values().get(f.key()) : presets.get(f.key());
             boolean isLocked = locked.contains(f.key());
             Node control;
@@ -105,7 +105,7 @@ public final class CustomRecordForm {
                 }
                 case CALC -> {
                     Label val = new Label(existing == null ? "(worked out automatically)" : CustomFormat.display(f, current, Map.of()));
-                    val.setStyle("-fx-text-fill: #64748b; -fx-font-size: 13px;");
+                    val.setStyle("-fx-text-fill: -c-muted; -fx-font-size: 13px;");
                     control = val;
                 }
                 default -> {
@@ -131,7 +131,7 @@ public final class CustomRecordForm {
                     + " right here.");
             hint.setWrapText(true);
             hint.setPadding(new Insets(0, 20, 16, 20));
-            hint.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+            hint.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
             content.getChildren().add(hint);
         }
         ScrollPane sp = new ScrollPane(content);
@@ -199,9 +199,9 @@ public final class CustomRecordForm {
         List<FieldDef> fields = defs.listFields(rel.child.id(), false);
 
         Label title = new Label(rel.child.pluralLabel() == null || rel.child.pluralLabel().isBlank() ? rel.child.label() : rel.child.pluralLabel());
-        title.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         Label count = new Label();
-        count.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+        count.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
         Button add = new Button("+ Add " + rel.child.label().toLowerCase());
         add.setId("sub-add:" + rel.child.id());
         add.setStyle(BTN_PRIMARY);
@@ -243,7 +243,7 @@ public final class CustomRecordForm {
             private final Button del = new Button("🗑");
             private final HBox b = new HBox(6, edit, del);
             {
-                for (Button x : new Button[]{edit, del}) x.setStyle("-fx-background-color: transparent; -fx-text-fill: #94a3b8; -fx-cursor: hand; -fx-font-size: 13px; -fx-padding: 2;");
+                for (Button x : new Button[]{edit, del}) x.setStyle("-fx-background-color: transparent; -fx-text-fill: -c-faint; -fx-cursor: hand; -fx-font-size: 13px; -fx-padding: 2;");
                 edit.setDisable(!ps.can(moduleId, Action.WRITE));
                 del.setDisable(!ps.can(moduleId, Action.DELETE));
                 edit.setOnAction(e -> open(rel.child, getTableView().getItems().get(getIndex()), Map.of(), Set.of(rel.link.key()), changed));
@@ -264,7 +264,7 @@ public final class CustomRecordForm {
         reload[0].run();
 
         VBox section = new VBox(8, head, table);
-        section.setStyle("-fx-background-color: #f8fafc; -fx-background-radius: 10; -fx-border-color: #e2e8f0; -fx-border-radius: 10; -fx-padding: 12;");
+        section.setStyle("-fx-background-color: -c-page; -fx-background-radius: 10; -fx-border-color: -c-line; -fx-border-radius: 10; -fx-padding: 12;");
         return section;
     }
 

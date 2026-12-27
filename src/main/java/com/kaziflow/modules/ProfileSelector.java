@@ -65,15 +65,15 @@ public class ProfileSelector {
 
     private void buildUI() {
         root = new BorderPane();
-        root.setStyle("-fx-background-color: #f8fafc;");
+        root.setStyle("-fx-background-color: -c-page;");
 
         VBox header = new VBox(6);
         header.setAlignment(Pos.CENTER);
         header.setPadding(new Insets(28, 20, 16, 20));
         Label title = new Label("Welcome to "+com.kaziflow.brand.Brand.productFullName());
-        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         Label subtitle = new Label("Pick the business type that's closest to yours — you can change this later in Settings.");
-        subtitle.setStyle("-fx-font-size: 13px; -fx-text-fill: #64748b;");
+        subtitle.setStyle("-fx-font-size: 13px; -fx-text-fill: -c-muted;");
         header.getChildren().addAll(title, subtitle);
 
         VBox content = new VBox(22);
@@ -90,15 +90,15 @@ public class ProfileSelector {
         HBox footer = new HBox(16);
         footer.setAlignment(Pos.CENTER_RIGHT);
         footer.setPadding(new Insets(14, 28, 18, 28));
-        footer.setStyle("-fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-width: 1 0 0 0;");
+        footer.setStyle("-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-width: 1 0 0 0;");
 
         selectedLabel = new Label("Selected: " + selected.displayName);
-        selectedLabel.setStyle("-fx-text-fill: #64748b; -fx-font-size: 12px;");
+        selectedLabel.setStyle("-fx-text-fill: -c-muted; -fx-font-size: 12px;");
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
 
         Button continueBtn = new Button("Continue →");
-        continueBtn.setStyle("-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; " +
+        continueBtn.setStyle("-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold; " +
             "-fx-background-radius: 8; -fx-pref-height: 38px; -fx-padding: 0 22; -fx-cursor: hand; -fx-font-size: 13px;");
         continueBtn.setOnAction(e -> {
             ModuleRegistry.getInstance().setProfile(selected);
@@ -142,7 +142,7 @@ public class ProfileSelector {
     private VBox buildCategorySection(CategoryGroup group) {
         VBox section = new VBox(10);
         Label header = new Label(group.label());
-        header.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #94a3b8; -fx-padding: 0 0 2 2;");
+        header.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: -c-faint; -fx-padding: 0 0 2 2;");
 
         FlowPane flow = new FlowPane();
         flow.setHgap(12);
@@ -172,12 +172,12 @@ public class ProfileSelector {
         Label icon = new Label(profile.icon);
         icon.setStyle("-fx-font-size: 16px;");
         Label name = new Label(profile.displayName);
-        name.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #1e293b; -fx-wrap-text: true;");
+        name.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: -c-text; -fx-wrap-text: true;");
         name.setMaxWidth(130);
         titleRow.getChildren().addAll(icon, name);
 
         Label modules = new Label("Includes: " + includedModulesSummary(profile));
-        modules.setStyle("-fx-font-size: 9px; -fx-text-fill: #64748b; -fx-wrap-text: true;");
+        modules.setStyle("-fx-font-size: 9px; -fx-text-fill: -c-muted; -fx-wrap-text: true;");
         modules.setMaxWidth(148);
 
         card.getChildren().addAll(titleRow, modules);
@@ -191,7 +191,7 @@ public class ProfileSelector {
         if (!profile.terminology.isEmpty()) {
             String terms = String.join(", ", profile.terminology.values());
             Label terminology = new Label("Calls things: " + terms);
-            terminology.setStyle("-fx-font-size: 9px; -fx-text-fill: #94a3b8; -fx-font-style: italic; -fx-wrap-text: true;");
+            terminology.setStyle("-fx-font-size: 9px; -fx-text-fill: -c-faint; -fx-font-style: italic; -fx-wrap-text: true;");
             terminology.setMaxWidth(148);
             card.getChildren().add(terminology);
         }
@@ -217,8 +217,8 @@ public class ProfileSelector {
     private String cardStyle(boolean isSelected) {
         String base = "-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-width: 2;";
         return isSelected
-            ? base + " -fx-background-color: #eff6ff; -fx-border-color: #2563eb;"
-            : base + " -fx-background-color: -c-card; -fx-border-color: #e2e8f0;";
+            ? base + " -fx-background-color: -c-primary-soft; -fx-border-color: #1b5fd1;"
+            : base + " -fx-background-color: -c-card; -fx-border-color: -c-line;";
     }
 
     /** Builds the short "Includes: ..." text for a card, skipping universal modules, capped so cards stay small. */

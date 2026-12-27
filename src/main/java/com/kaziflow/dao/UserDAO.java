@@ -16,6 +16,8 @@ public class UserDAO {
     }
 
     public User authenticate(String email, String password) {
+        // Every sign-in passes here, so the lockout cannot be bypassed by another screen.
+        if (com.kaziflow.security.LoginSecurity.lockedMinutes(email, java.time.Instant.now()) > 0) return null;
         String sql = """
             SELECT u.*, r.name as role_name, r.permissions
             FROM users u
@@ -30,12 +32,15 @@ public class UserDAO {
                 if (BCrypt.checkpw(password, hash)) {
                     User user = mapRow(rs);
                     updateLastLogin(user.getId());
+                    com.kaziflow.security.LoginSecurity.succeeded(email);
                     return user;
                 }
             }
         } catch (SQLException e) {
             e.printStackTrace();
+            return null;   // a database fault is not a wrong password
         }
+        com.kaziflow.security.LoginSecurity.failed(email, java.time.Instant.now());
         return null;
     }
 

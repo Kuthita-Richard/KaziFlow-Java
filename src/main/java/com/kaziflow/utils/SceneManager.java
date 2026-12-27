@@ -50,6 +50,39 @@ public class SceneManager {
         primaryStage.setScene(scene);
     }
 
+    private javafx.animation.Timeline idleWatch;
+
+    /** Signs an unattended till out. Any key or mouse movement in any window counts as use. */
+    private void watchIdle(Scene scene) {
+        long[] last = {System.currentTimeMillis()};
+        java.util.function.Consumer<javafx.stage.Window> listen = w -> w.addEventFilter(javafx.event.Event.ANY, e -> {
+            if (e instanceof javafx.scene.input.InputEvent) last[0] = System.currentTimeMillis();
+        });
+        listen.accept(primaryStage);
+        javafx.collections.ListChangeListener<javafx.stage.Window> others = change -> {
+            while (change.next()) change.getAddedSubList().forEach(listen);
+        };
+        javafx.stage.Window.getWindows().addListener(others);
+        if (idleWatch != null) idleWatch.stop();
+        idleWatch = new javafx.animation.Timeline();
+        javafx.animation.Timeline watch = idleWatch;
+        watch.getKeyFrames().add(new javafx.animation.KeyFrame(javafx.util.Duration.seconds(20), e -> {
+            var user = SessionManager.getInstance().getCurrentUser();
+            boolean over = user == null || primaryStage.getScene() != scene;
+            if (!over && !com.kaziflow.security.LoginSecurity.idleExpired(last[0], System.currentTimeMillis(),
+                    com.kaziflow.security.LoginSecurity.setting(com.kaziflow.security.LoginSecurity.IDLE_MINUTES))) return;
+            watch.stop();
+            javafx.stage.Window.getWindows().removeListener(others);
+            if (over) return;
+            java.util.List.copyOf(javafx.stage.Window.getWindows()).stream().filter(w -> w != primaryStage).forEach(javafx.stage.Window::hide);
+            com.kaziflow.services.AuditLog.logLogout(user.getEmail());
+            SessionManager.getInstance().logout();
+            showLogin();
+        }));
+        watch.setCycleCount(javafx.animation.Animation.INDEFINITE);
+        watch.play();
+    }
+
     public void showMainApp() {
         viewCache.clear();
         mainLayout = new MainLayout();
@@ -62,6 +95,7 @@ public class SceneManager {
         primaryStage.setMinHeight(600);
         primaryStage.setMaximized(true);
         wireKeyboardShortcuts(scene);
+        watchIdle(scene);
         // Land on the dashboard if this user may open it, otherwise the first module they can.
         String landing = com.kaziflow.modules.ModuleRegistry.getInstance().getFirstAccessibleModuleId();
         if (landing != null) navigateTo(landing); else showNoAccess();

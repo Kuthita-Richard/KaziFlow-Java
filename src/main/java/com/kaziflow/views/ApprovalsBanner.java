@@ -16,7 +16,7 @@ public class ApprovalsBanner extends HBox {
     public ApprovalsBanner() {
         setId("approvals-banner");
         setAlignment(Pos.CENTER_LEFT); setSpacing(12);
-        setStyle("-fx-background-color:-c-warn-soft;-fx-border-color:#fcd34d;-fx-border-radius:10;-fx-background-radius:10;-fx-padding:10 14;");
+        setStyle("-fx-background-color:-c-warn-soft;-fx-border-color:-c-warn-soft;-fx-border-radius:10;-fx-background-radius:10;-fx-padding:10 14;");
         text.setStyle("-fx-text-fill:-c-warn-ink;-fx-font-weight:bold;");
         review.setId("approvals-banner-review");
         review.setStyle("-fx-background-color:#9a5b00;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:6;-fx-cursor:hand;");

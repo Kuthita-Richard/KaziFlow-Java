@@ -127,6 +127,12 @@ public class MpesaService {
             return;
         }
 
+        String callback = com.kaziflow.utils.BusinessInfo.get("mpesa_callback_url", "");
+        if (!callback.startsWith("https://")) {
+            onError.accept("Set the M-Pesa callback address (https://...) under Settings, M-Pesa Integration. Use an address you control.");
+            return;
+        }
+
         new Thread(() -> {
             try {
                 String token = getAccessToken();
@@ -146,7 +152,7 @@ public class MpesaService {
                 payload.addProperty("PartyA", formatPhone(phoneNumber));
                 payload.addProperty("PartyB", shortCode);
                 payload.addProperty("PhoneNumber", formatPhone(phoneNumber));
-                payload.addProperty("CallBackURL", "https://kaziflow.co.ke/mpesa/callback");
+                payload.addProperty("CallBackURL", callback);
                 payload.addProperty("AccountReference", reference);
                 payload.addProperty("TransactionDesc", "Payment for " + reference);
 

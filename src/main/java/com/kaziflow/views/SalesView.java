@@ -230,7 +230,7 @@ public class SalesView {
             private final HBox box = new HBox(6, printBtn, returnBtn);
             {
                 printBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:-c-text2;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
-                returnBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:#fca5a5;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:-c-bad-ink;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
+                returnBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-bad-soft;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:-c-bad-ink;-fx-cursor:hand;-fx-font-size:11px;-fx-padding:4 8;");
                 printBtn.setOnAction(e -> {
                     Sale sale = getTableView().getItems().get(getIndex());
                     new com.kaziflow.services.ReceiptPrinter().showPreview(sale);
@@ -1122,7 +1122,7 @@ public class SalesView {
             private final HBox box = new HBox(6, editBtn, delBtn);
             {
                 editBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-line;-fx-border-radius:5;-fx-background-radius:5;-fx-font-size:11px;-fx-cursor:hand;-fx-padding:3 8;");
-                delBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:#fca5a5;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:-c-bad-ink;-fx-font-size:11px;-fx-cursor:hand;-fx-padding:3 6;");
+                delBtn.setStyle("-fx-background-color:-c-card;-fx-border-color:-c-bad-soft;-fx-border-radius:5;-fx-background-radius:5;-fx-text-fill:-c-bad-ink;-fx-font-size:11px;-fx-cursor:hand;-fx-padding:3 6;");
                 editBtn.setOnAction(e -> showCustomerDialog(getTableView().getItems().get(getIndex()), tv, dao));
                 delBtn.setOnAction(e -> {
                     String[] row = getTableView().getItems().get(getIndex());

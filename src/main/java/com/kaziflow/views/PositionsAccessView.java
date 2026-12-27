@@ -41,7 +41,7 @@ public class PositionsAccessView {
     private static final String[] ACTION_LABELS = {"Read", "Create", "Write", "Delete"};
     private static final String BTN_PRIMARY = "-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 16; -fx-cursor: hand; -fx-font-size: 13px;";
     private static final String BTN_PLAIN = "-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;";
-    private static final String BTN_DANGER = "-fx-background-color: -c-card; -fx-border-color: #fecaca; -fx-text-fill: -c-bad-ink; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;";
+    private static final String BTN_DANGER = "-fx-background-color: -c-card; -fx-border-color: -c-bad-soft; -fx-text-fill: -c-bad-ink; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 14; -fx-cursor: hand; -fx-font-size: 13px;";
     private static final String FIELD = "-fx-pref-height: 34px; -fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
 
     private final PermissionAdminService svc = PermissionAdminService.getInstance();
@@ -228,7 +228,7 @@ public class PositionsAccessView {
             setBanner("You can view positions, but changing them needs permission to manage Settings.", "-c-warn-soft", "-c-warn-ink");
             header.getChildren().add(0, banner);
         } else if (isAdminPosition) {
-            setBanner("Administrator is built in: it always has full access to everything (including modules added in future) and can't be edited or deleted.", "-c-violet-soft", "#6d28d9");
+            setBanner("Administrator is built in: it always has full access to everything (including modules added in future) and can't be edited or deleted.", "-c-violet-soft", "-c-violet-ink");
             header.getChildren().add(0, banner);
         } else {
             banner.setVisible(false); banner.setManaged(false);

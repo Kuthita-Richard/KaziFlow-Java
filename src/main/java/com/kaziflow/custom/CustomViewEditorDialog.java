@@ -29,8 +29,8 @@ final class CustomViewEditorDialog {
 
     interface Listener { void apply(ViewDef def, SavedView savedOrNull); }
 
-    private static final String FIELD = "-fx-pref-height: 32px; -fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
-    private static final String BTN_PLAIN = "-fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 30px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
+    private static final String FIELD = "-fx-pref-height: 32px; -fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
+    private static final String BTN_PLAIN = "-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 30px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
 
     /** Relative-date choices, so a saved "this month" view stays correct next month. */
     private static final LinkedHashMap<String, String> RELATIVE = new LinkedHashMap<>();
@@ -107,7 +107,7 @@ final class CustomViewEditorDialog {
         Button addAgg = new Button("+ Add a total"); addAgg.setStyle(BTN_PLAIN); addAgg.setId("ve-add-agg");
         addAgg.setOnAction(e -> addAggRow(null));
         Label countNote = new Label("The number of records in each group is always shown.");
-        countNote.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+        countNote.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
         groupOptions.getChildren().addAll(new HBox(10, new Label("Split by"), bucket), aggBox, addAgg, countNote);
         Runnable syncGroup = () -> {
             FieldDef g = groupField.getValue();
@@ -355,11 +355,11 @@ final class CustomViewEditorDialog {
 
     private static VBox section(String title, Node... content) {
         Label l = new Label(title);
-        l.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        l.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         VBox v = new VBox(8);
         v.getChildren().add(l);
         v.getChildren().addAll(content);
-        v.setStyle("-fx-background-color: #f8fafc; -fx-background-radius: 10; -fx-border-color: #e2e8f0; -fx-border-radius: 10; -fx-padding: 12;");
+        v.setStyle("-fx-background-color: -c-page; -fx-background-radius: 10; -fx-border-color: -c-line; -fx-border-radius: 10; -fx-padding: 12;");
         return v;
     }
 

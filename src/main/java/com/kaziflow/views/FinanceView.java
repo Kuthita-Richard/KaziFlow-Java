@@ -458,7 +458,7 @@ public class FinanceView {
         }
 
         VBox reminder = new VBox(6);
-        reminder.setStyle("-fx-background-color:-c-primary-soft;-fx-background-radius:10;-fx-padding:16;-fx-border-color:#bfdbfe;-fx-border-radius:10;-fx-border-width:1;");
+        reminder.setStyle("-fx-background-color:-c-primary-soft;-fx-background-radius:10;-fx-padding:16;-fx-border-color:-c-primary-soft;-fx-border-radius:10;-fx-border-width:1;");
         Label ri = new Label("ℹ VAT Filing Reminder — Due 20th of each month");
         ri.setStyle("-fx-font-size:13px;-fx-font-weight:bold;-fx-text-fill:-c-primary-ink;");
         Label rd = new Label("File via KRA iTax portal (www.kra.go.ke/itax). Ensure all sales invoices are eTIMS-compliant. " + com.kaziflow.brand.Brand.productName() + " does not yet transmit invoices to KRA, so keep issuing them through KRA's eTIMS system. Consult your tax advisor for specific situations.");

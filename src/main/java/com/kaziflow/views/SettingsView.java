@@ -79,7 +79,7 @@ public class SettingsView {
 
         // Logo placeholder
         StackPane logoBox = new StackPane();
-        logoBox.setStyle("-fx-background-color: #102a4c; -fx-background-radius: 12; -fx-pref-width: 64; -fx-pref-height: 64;");
+        logoBox.setStyle("-fx-background-color: #102a4c; -fx-background-radius: 12; -fx-pref-width: 64; -fx-pref-height: 64;");   // fixed: the logo sits on navy in both themes
         Label logoInitials = new Label(settings.getOrDefault("business_name", "My Business").substring(0, Math.min(2, settings.getOrDefault("business_name","My").length())).toUpperCase());
         logoInitials.setStyle("-fx-text-fill: white; -fx-font-size: 22px; -fx-font-weight: bold;");
         logoBox.getChildren().add(logoInitials);
@@ -1361,6 +1361,7 @@ public class SettingsView {
         TextField tillField    = field("Till Number",     settings.getOrDefault("mpesa_till_number",""));
         TextField paybillField = field("Paybill Number",  settings.getOrDefault("mpesa_paybill",""));
         PasswordField passkeyField = secret("Passkey (leave blank for sandbox)", settings.getOrDefault("mpesa_passkey",""));
+        TextField callbackField = field("https:// address you control", settings.getOrDefault("mpesa_callback_url",""));
         ToggleButton sandboxToggle = new ToggleButton(!"false".equals(settings.getOrDefault("mpesa_sandbox","true"))?"Sandbox Mode":"Production Mode");
         sandboxToggle.setSelected(!"false".equals(settings.getOrDefault("mpesa_sandbox","true")));
         sandboxToggle.setStyle("-fx-background-color:-c-warn-soft;-fx-text-fill:-c-warn-ink;-fx-background-radius:6;-fx-border-color:transparent;");
@@ -1373,6 +1374,7 @@ public class SettingsView {
         form.addRow(0, lbl("Consumer Key"),    keyField,     lbl("Consumer Secret"), com.kaziflow.utils.PasswordFieldUtils.withToggle(secretField));
         form.addRow(1, lbl("Till Number"),     tillField,    lbl("Paybill Number"),  paybillField);
         form.addRow(2, lbl("Passkey"),         com.kaziflow.utils.PasswordFieldUtils.withToggle(passkeyField), lbl("Environment"),     sandboxToggle);
+        form.addRow(3, lbl("Callback address"), callbackField);
 
         VBox info = new VBox(4);
         Label hint = new Label("ℹ Get your credentials from Safaricom Developer Portal (developer.safaricom.co.ke)");
@@ -1390,6 +1392,7 @@ public class SettingsView {
                 saveSetting("mpesa_till_number",     tillField.getText().trim());
                 saveSetting("mpesa_paybill",         paybillField.getText().trim());
                 saveSetting("mpesa_passkey",         passkeyField.getText().trim());
+                saveSetting("mpesa_callback_url",    callbackField.getText().trim());
                 saveSetting("mpesa_sandbox",         String.valueOf(sandboxToggle.isSelected()));
                 // Reload credentials in service
                 com.kaziflow.services.MpesaService.getInstance().loadCredentials();

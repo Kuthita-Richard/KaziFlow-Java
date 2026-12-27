@@ -477,7 +477,7 @@ public class BatchView {
         VBox layout = new VBox(0);
 
         Label fefoNote = new Label("  ✓  Batches listed in FEFO order (earliest expiry will be dispensed first)");
-        fefoNote.setStyle("-fx-background-color: #f0f9ff; -fx-text-fill: #0369a1;" +
+        fefoNote.setStyle("-fx-background-color: -c-primary-soft; -fx-text-fill: -c-primary-ink;" +
             "-fx-font-size: 12px; -fx-padding: 8 16; -fx-font-weight: bold;");
         fefoNote.setMaxWidth(Double.MAX_VALUE);
 

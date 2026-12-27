@@ -274,7 +274,7 @@ public class LeaveRequestView {
         return new StringConverter<>() { @Override public String toString(LeaveType t) { return t == null ? "" : t.name() + (t.active() ? "" : " (off)"); } @Override public LeaveType fromString(String s) { return null; } };
     }
     private static void style(Button b, boolean active) {
-        b.setStyle(active ? "-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;" : "-fx-background-color:-c-line;-fx-text-fill:#334155;-fx-background-radius:8;");
+        b.setStyle(active ? "-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;" : "-fx-background-color:-c-line;-fx-text-fill:-c-text2;-fx-background-radius:8;");
     }
     private void hideMessage() { message.setManaged(false); message.setVisible(false); }
 }

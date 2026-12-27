@@ -33,7 +33,7 @@ public class UserManagementView {
     /** Badge palette {text, background}; a position's colour is derived from its name, so new positions just work. */
     private static final String[][] PALETTE = {
         {"-c-violet-ink", "-c-violet-soft"}, {"-c-primary-ink", "-c-primary-soft"}, {"-c-ok-ink", "-c-ok-soft"},
-        {"-c-warn-ink", "-c-warn-soft"}, {"#0891b2", "#e0f2fe"}, {"#db2777", "#fce7f3"}, {"-c-text2", "-c-hover"}
+        {"-c-warn-ink", "-c-warn-soft"}, {"#0891b2", "-c-primary-soft"}, {"#db2777", "-c-violet-soft"}, {"-c-text2", "-c-hover"}
     };
     /** Audit actions that belong on an "access & security" feed. */
     private static final Set<String> ACTIVITY_ACTIONS = Set.of(
@@ -86,12 +86,15 @@ public class UserManagementView {
 
         Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
 
+        Button securityBtn = new Button("Sign-in security");
+        securityBtn.setId("um-signin-security");
+        securityBtn.setOnAction(e -> signInSecurity());
         Button addBtn = new Button("+ Add New User");
         addBtn.setStyle("-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 38px; -fx-padding: 0 18; -fx-cursor: hand; -fx-font-size: 13px;");
         addBtn.setDisable(!editable);
         addBtn.setOnAction(e -> showAddEditDialog(null));
 
-        bar.getChildren().addAll(titleBox, sp, addBtn);
+        bar.getChildren().addAll(titleBox, sp, securityBtn, addBtn);
         return bar;
     }
 
@@ -186,6 +189,35 @@ public class UserManagementView {
     // ── table ─────────────────────────────────────────────────────────────
 
     @SuppressWarnings("unchecked")
+    private void signInSecurity() {
+        String[][] rows = {
+                {com.kaziflow.security.LoginSecurity.MAX_ATTEMPTS, "Wrong passwords before lockout"},
+                {com.kaziflow.security.LoginSecurity.LOCK_MINUTES, "Lockout length (minutes)"},
+                {com.kaziflow.security.LoginSecurity.MIN_LENGTH, "Shortest new password (8 or more)"},
+                {com.kaziflow.security.LoginSecurity.IDLE_MINUTES, "Sign out after idle minutes (0 = never)"}};
+        javafx.scene.layout.GridPane grid = new javafx.scene.layout.GridPane();
+        grid.setHgap(10);
+        grid.setVgap(8);
+        TextField[] fields = new TextField[rows.length];
+        for (int i = 0; i < rows.length; i++) {
+            fields[i] = new TextField(String.valueOf(com.kaziflow.security.LoginSecurity.setting(rows[i][0])));
+            grid.addRow(i, new Label(rows[i][1]), fields[i]);
+        }
+        Dialog<ButtonType> d = new Dialog<>();
+        d.setTitle("Sign-in security");
+        d.getDialogPane().setContent(grid);
+        d.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        if (d.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+        try {
+            for (int i = 0; i < rows.length; i++)
+                com.kaziflow.security.LoginSecurity.save(rows[i][0], Integer.parseInt(fields[i].getText().trim()));
+        } catch (NumberFormatException e) {
+            error("Enter whole numbers only.");
+        } catch (java.sql.SQLException e) {
+            error("Could not save: " + e.getMessage());
+        }
+    }
+
     private TableView<User> buildTable() {
         TableView<User> tv = new TableView<>();
         tv.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
@@ -466,8 +498,8 @@ public class UserManagementView {
     private String validate(User existing, String name, String email, String password, String status) {
         if (name == null || name.isBlank()) return "Please enter the person's name.";
         if (email == null || !email.trim().matches("[^@\\s]+@[^@\\s]+")) return "Please enter a valid email address.";
-        if (existing == null && (password == null || password.length() < 6)) return "Please set a password of at least 6 characters.";
-        if (existing != null && !password.isEmpty() && password.length() < 6) return "A new password must be at least 6 characters.";
+        if (existing == null && com.kaziflow.security.LoginSecurity.passwordProblem(password) != null) return com.kaziflow.security.LoginSecurity.passwordProblem(password);
+        if (existing != null && !password.isEmpty() && com.kaziflow.security.LoginSecurity.passwordProblem(password) != null) return com.kaziflow.security.LoginSecurity.passwordProblem(password);
         boolean selfDeactivate = existing != null && SessionManager.getInstance().getCurrentUser() != null
             && SessionManager.getInstance().getCurrentUser().getId() == existing.getId() && !"active".equals(status);
         if (selfDeactivate) return "You can't deactivate the account you're signed in with.";
@@ -526,7 +558,8 @@ public class UserManagementView {
         dialog.showAndWait().ifPresent(result -> {
             if (result == ButtonType.OK) {
                 if (!newPw.getText().equals(confirmPw.getText())) { error("Passwords do not match."); return; }
-                if (newPw.getText().length() < 6) { error("Password must be at least 6 characters."); return; }
+                String weak = com.kaziflow.security.LoginSecurity.passwordProblem(newPw.getText());
+                if (weak != null) { error(weak); return; }
                 if (userDAO.updatePassword(user.getId(), newPw.getText())) {
                     AuditLog.log("PASSWORD_CHANGED", "Password changed for " + user.getName(), "settings", user.getId());
                     Alert ok = new Alert(Alert.AlertType.INFORMATION, "Password changed successfully.", ButtonType.OK);

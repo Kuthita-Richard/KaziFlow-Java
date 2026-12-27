@@ -37,8 +37,8 @@ import java.util.*;
  */
 public class CustomModuleView {
 
-    private static final String BTN_PRIMARY = "-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 16; -fx-cursor: hand; -fx-font-size: 13px;";
-    private static final String BTN_PLAIN = "-fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
+    private static final String BTN_PRIMARY = "-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 16; -fx-cursor: hand; -fx-font-size: 13px;";
+    private static final String BTN_PLAIN = "-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
 
     private final VBox root = new VBox(0);
     private final CustomModuleService defs = CustomModuleService.getInstance();
@@ -65,7 +65,7 @@ public class CustomModuleView {
     public void selectTab(int index) { if (tabs != null) tabs.getSelectionModel().select(index); }
 
     private void build() {
-        root.setStyle("-fx-background-color: #f8fafc;");
+        root.setStyle("-fx-background-color: -c-page;");
         ModuleDef def = defs.getModule(moduleDbId);
         if (def == null) {
             root.getChildren().add(new Label("This module no longer exists."));
@@ -76,14 +76,14 @@ public class CustomModuleView {
         HBox bar = new HBox(12);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(16, 24, 16, 24));
-        bar.setStyle("-fx-background-color: -c-card; -fx-border-color: transparent transparent #e2e8f0 transparent; -fx-border-width: 0 0 1 0;");
+        bar.setStyle("-fx-background-color: -c-card; -fx-border-color: transparent transparent -c-line transparent; -fx-border-width: 0 0 1 0;");
         VBox titles = new VBox(2);
         Label title = new Label(def.icon() + "  " + def.label());
-        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         titles.getChildren().add(title);
         if (def.description() != null && !def.description().isBlank()) {
             Label sub = new Label(def.description());
-            sub.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+            sub.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
             titles.getChildren().add(sub);
         }
         bar.getChildren().add(titles);
@@ -92,7 +92,7 @@ public class CustomModuleView {
         List<EntityDef> entities = defs.listEntities(moduleDbId);
         if (entities.isEmpty()) {
             Label none = new Label("Nothing has been set up in this module yet.\nAn administrator can add record types and fields in Settings → Custom Modules.");
-            none.setStyle("-fx-text-fill: #64748b; -fx-font-size: 13px;");
+            none.setStyle("-fx-text-fill: -c-muted; -fx-font-size: 13px;");
             none.setPadding(new Insets(40));
             root.getChildren().add(none);
             return;
@@ -159,7 +159,7 @@ public class CustomModuleView {
             add.setDisable(!ps.can(moduleId, Action.CREATE));
             add.setOnAction(e -> CustomRecordForm.open(entity, null, Map.of(), Set.of(), this::refresh));
 
-            count.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+            count.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
             FlowPane toolbar = new FlowPane(10, 8, search, viewBox, customize, export, report, imp, add);
             toolbar.setAlignment(Pos.CENTER_LEFT);
 
@@ -170,7 +170,7 @@ public class CustomModuleView {
             groupTable.setVisible(false);
             tableHolder.getChildren().addAll(table, groupTable);
             VBox.setVgrow(tableHolder, Priority.ALWAYS);
-            totals.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;");
+            totals.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -c-text2;");
             totals.setWrapText(true);
 
             root.getChildren().addAll(toolbar, count, tableHolder, totals);
@@ -232,7 +232,7 @@ public class CustomModuleView {
                 private final HBox box = new HBox(6, edit, del);
                 {
                     for (Button b : new Button[]{edit, del})
-                        b.setStyle("-fx-background-color: transparent; -fx-text-fill: #94a3b8; -fx-cursor: hand; -fx-font-size: 13px; -fx-padding: 2;");
+                        b.setStyle("-fx-background-color: transparent; -fx-text-fill: -c-faint; -fx-cursor: hand; -fx-font-size: 13px; -fx-padding: 2;");
                     edit.setDisable(!ps.can(moduleId, Action.WRITE));
                     del.setDisable(!ps.can(moduleId, Action.DELETE));
                     edit.setOnAction(e -> CustomRecordForm.open(entity, getTableView().getItems().get(getIndex()), Map.of(), Set.of(), EntityPane.this::refresh));
@@ -443,14 +443,14 @@ public class CustomModuleView {
             VBox body = new VBox(10);
             body.setPadding(new Insets(16));
             Label summary = new Label(plan.validCount() + " row(s) are ready to import" + (plan.errorCount() > 0 ? ", " + plan.errorCount() + " have problems and will be skipped." : "."));
-            summary.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + (plan.errorCount() > 0 ? "-c-warn-ink" : "#16a34a") + ";");
+            summary.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: " + (plan.errorCount() > 0 ? "-c-warn-ink" : "-c-ok-ink") + ";");
             body.getChildren().add(summary);
             body.getChildren().add(grey("Columns used: " + (plan.mappedColumns().isEmpty() ? "none" : String.join(", ", plan.mappedColumns()))));
             if (!plan.ignoredColumns().isEmpty()) body.getChildren().add(grey("Columns ignored (no matching field): " + String.join(", ", plan.ignoredColumns())));
             for (String p : plan.problems()) {
                 Label l = new Label("⚠ " + p);
                 l.setWrapText(true);
-                l.setStyle("-fx-text-fill: #dc2626; -fx-font-size: 12px;");
+                l.setStyle("-fx-text-fill: -c-bad-ink; -fx-font-size: 12px;");
                 body.getChildren().add(l);
             }
             if (plan.errorCount() > 0) {
@@ -481,7 +481,7 @@ public class CustomModuleView {
     private static Label grey(String t) {
         Label l = new Label(t);
         l.setWrapText(true);
-        l.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+        l.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
         return l;
     }
 

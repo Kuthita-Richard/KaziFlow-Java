@@ -80,7 +80,7 @@ public class OverviewPage extends AnalyticsPage {
                 Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
                 Label go = new Label("See the rows →"); go.setStyle("-fx-text-fill: -c-warn-ink; -fx-font-size: 12px;");
                 HBox row = new HBox(10, t, sp, go); row.setAlignment(Pos.CENTER_LEFT); row.setCursor(Cursor.HAND);
-                row.setStyle("-fx-background-color: -c-warn-soft; -fx-background-radius: 8; -fx-border-color: #fde68a; -fx-border-radius: 8; -fx-padding: 8 12;");
+                row.setStyle("-fx-background-color: -c-warn-soft; -fx-background-radius: 8; -fx-border-color: -c-warn-soft; -fx-border-radius: 8; -fx-padding: 8 12;");
                 row.setOnMouseClicked(e -> openDrill(a.drill()));
                 box.getChildren().add(row);
             }
@@ -97,7 +97,7 @@ public class OverviewPage extends AnalyticsPage {
             Region sp = new Region(); HBox.setHgrow(sp, Priority.ALWAYS);
             Label go = new Label("See the rows →"); go.setStyle("-fx-text-fill: -c-primary-ink; -fx-font-size: 12px;");
             HBox row = new HBox(10, t, sp, go); row.setAlignment(Pos.CENTER_LEFT); row.setCursor(Cursor.HAND);
-            row.setStyle("-fx-background-color: -c-primary-soft; -fx-background-radius: 8; -fx-border-color: #bfdbfe; -fx-border-radius: 8; -fx-padding: 8 12;");
+            row.setStyle("-fx-background-color: -c-primary-soft; -fx-background-radius: 8; -fx-border-color: -c-primary-soft; -fx-border-radius: 8; -fx-padding: 8 12;");
             row.setOnMouseClicked(e -> openDrill(n.drill()));
             content.getChildren().add(row);
         }

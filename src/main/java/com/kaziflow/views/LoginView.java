@@ -243,6 +243,7 @@ public class LoginView {
         new Thread(() -> {
             UserDAO dao = new UserDAO();
             User user = dao.authenticate(email, password);
+            long locked = com.kaziflow.security.LoginSecurity.lockedMinutes(email, java.time.Instant.now());
             Platform.runLater(() -> {
                 signInBtn.setDisable(false);
                 signInBtn.setText("Sign In");
@@ -256,7 +257,8 @@ public class LoginView {
                         SceneManager.getInstance().showMainApp();
                     }
                 } else {
-                    showError("Invalid email or password. Please try again.");
+                    showError(locked > 0 ? "Too many wrong passwords. Try again in " + locked + " minute(s)."
+                            : "Invalid email or password. Please try again.");
                     com.kaziflow.services.AuditLog.log("LOGIN_FAILED", "Failed sign-in attempt for " + email, "auth", null);
                     passwordField.clear();
                     com.kaziflow.utils.PasswordFieldUtils.setRevealed(passwordField, false);

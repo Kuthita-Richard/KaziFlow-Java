@@ -25,10 +25,10 @@ import java.util.*;
  */
 public class CustomModuleBuilderView {
 
-    private static final String BTN_PRIMARY = "-fx-background-color: #2563eb; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 16; -fx-cursor: hand; -fx-font-size: 13px;";
-    private static final String BTN_PLAIN = "-fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 32px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
-    private static final String BTN_DANGER = "-fx-background-color: -c-card; -fx-border-color: #fecaca; -fx-text-fill: #dc2626; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 32px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
-    private static final String FIELD = "-fx-pref-height: 34px; -fx-background-color: -c-card; -fx-border-color: #e2e8f0; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
+    private static final String BTN_PRIMARY = "-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 34px; -fx-padding: 0 16; -fx-cursor: hand; -fx-font-size: 13px;";
+    private static final String BTN_PLAIN = "-fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 32px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
+    private static final String BTN_DANGER = "-fx-background-color: -c-card; -fx-border-color: -c-bad-soft; -fx-text-fill: -c-bad-ink; -fx-border-radius: 8; -fx-background-radius: 8; -fx-pref-height: 32px; -fx-padding: 0 12; -fx-cursor: hand; -fx-font-size: 12px;";
+    private static final String FIELD = "-fx-pref-height: 34px; -fx-background-color: -c-card; -fx-border-color: -c-line; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-size: 13px; -fx-padding: 0 8;";
 
     private final CustomModuleService defs = CustomModuleService.getInstance();
     private final HBox root = new HBox(0);
@@ -60,7 +60,7 @@ public class CustomModuleBuilderView {
         if (owner != null) d.initOwner(owner);
         d.setTitle("Custom Modules");
         d.setHeaderText(null);
-        d.getDialogPane().setStyle("-fx-background-color: #f8fafc;");
+        d.getDialogPane().setStyle("-fx-background-color: -c-page;");
         d.getDialogPane().setContent(view.getRoot());
         d.getDialogPane().setPrefSize(1060, 700);
         d.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
@@ -74,15 +74,15 @@ public class CustomModuleBuilderView {
     // ── layout ────────────────────────────────────────────────────────────
 
     private void build() {
-        root.setStyle("-fx-background-color: #f8fafc;");
+        root.setStyle("-fx-background-color: -c-page;");
         VBox left = new VBox(10);
         left.setPadding(new Insets(16));
         left.setPrefWidth(250);
         Label title = new Label("Your modules");
-        title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #1e293b;");
+        title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: -c-text;");
         Label hint = new Label("Departments you've added yourself, such as Ambulance Services or Staff Transport.");
         hint.setWrapText(true);
-        hint.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+        hint.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
         Button newBtn = new Button("+ New module");
         newBtn.setId("cmNew");
         newBtn.setStyle(BTN_PRIMARY);
@@ -94,9 +94,9 @@ public class CustomModuleBuilderView {
                 super.updateItem(m, empty);
                 if (empty || m == null) { setGraphic(null); setText(null); return; }
                 Label name = new Label(m.icon() + "  " + m.label());
-                name.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: " + (m.active() ? "#1e293b" : "#94a3b8") + ";");
+                name.setStyle("-fx-font-weight: bold; -fx-font-size: 13px; -fx-text-fill: " + (m.active() ? "-c-text" : "-c-faint") + ";");
                 Label sub = new Label(m.active() ? m.moduleId() : m.moduleId() + "  ·  inactive");
-                sub.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+                sub.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
                 setGraphic(new VBox(1, name, sub)); setText(null);
             }
         });
@@ -107,7 +107,7 @@ public class CustomModuleBuilderView {
         editor.setPadding(new Insets(20));
         ScrollPane scroll = new ScrollPane(editor);
         scroll.setFitToWidth(true);
-        scroll.setStyle("-fx-background-color: transparent; -fx-background: #f8fafc;");
+        scroll.setStyle("-fx-background-color: transparent; -fx-background: -c-page;");
         HBox.setHgrow(scroll, Priority.ALWAYS);
         root.getChildren().addAll(left, new Separator(javafx.geometry.Orientation.VERTICAL), scroll);
     }
@@ -179,13 +179,13 @@ public class CustomModuleBuilderView {
 
         if (def == null) {
             Label next = new Label("Create the module first, then add its record types and fields.");
-            next.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+            next.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
             editor.getChildren().add(next);
             return;
         }
         Label access = new Label("New modules start with no access for anyone except Administrators. Grant access to the people who need it in Positions & Access.");
         access.setWrapText(true);
-        access.setStyle("-fx-background-color: -c-violet-soft; -fx-text-fill: #6d28d9; -fx-background-radius: 8; -fx-padding: 10 12; -fx-font-size: 12px;");
+        access.setStyle("-fx-background-color: -c-violet-soft; -fx-text-fill: -c-violet-ink; -fx-background-radius: 8; -fx-padding: 10 12; -fx-font-size: 12px;");
         editor.getChildren().add(access);
 
         for (EntityDef e : defs.listEntities(def.id())) editor.getChildren().add(entityCard(def, e));
@@ -216,7 +216,7 @@ public class CustomModuleBuilderView {
         List<FieldDef> fields = defs.listFields(entity.id(), true);
         if (fields.isEmpty()) {
             Label none = new Label("No fields yet. Add the details you want to record, e.g. Registration, Capacity, Date.");
-            none.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 12px;");
+            none.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 12px;");
             card.getChildren().add(none);
         }
         for (FieldDef f : fields) card.getChildren().add(fieldRow(module, entity, f));
@@ -224,7 +224,7 @@ public class CustomModuleBuilderView {
     }
 
     private HBox fieldRow(ModuleDef module, EntityDef entity, FieldDef f) {
-        String col = f.archived() ? "#cbd5e1" : "#1e293b";
+        String col = f.archived() ? "-c-line2" : "-c-text";
         Label name = new Label(f.label() + (f.required() ? " *" : ""));
         name.setPrefWidth(190);
         name.setStyle("-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: " + col + ";");
@@ -245,7 +245,7 @@ public class CustomModuleBuilderView {
         if (f.archived()) detail.append("  · archived");
         Label info = new Label(detail.toString());
         info.setWrapText(true);
-        info.setStyle("-fx-font-size: 12px; -fx-text-fill: " + (f.archived() ? "#cbd5e1" : "#64748b") + ";");
+        info.setStyle("-fx-font-size: 12px; -fx-text-fill: " + (f.archived() ? "-c-line2" : "-c-muted") + ";");
         HBox.setHgrow(info, Priority.ALWAYS);
         Button edit = new Button("Edit"); edit.setStyle(BTN_PLAIN);
         edit.setOnAction(e -> fieldDialog(module, entity, f));
@@ -257,7 +257,7 @@ public class CustomModuleBuilderView {
         HBox row = new HBox(10, name, info, edit, arch);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setPadding(new Insets(6, 0, 6, 0));
-        row.setStyle("-fx-border-color: transparent transparent #f1f5f9 transparent; -fx-border-width: 0 0 1 0;");
+        row.setStyle("-fx-border-color: transparent transparent -c-hover transparent; -fx-border-width: 0 0 1 0;");
         return row;
     }
 
@@ -326,7 +326,7 @@ public class CustomModuleBuilderView {
                 + (numericNames.isEmpty() ? "" : "\nNumeric fields you can use: " + String.join("  ", numericNames))
                 + "\nTo add up records that link to this one: SUMOF(Record type, Field) or COUNTOF(Record type).");
         formulaHint.setWrapText(true);
-        formulaHint.setStyle("-fx-text-fill: #94a3b8; -fx-font-size: 11px;");
+        formulaHint.setStyle("-fx-text-fill: -c-faint; -fx-font-size: 11px;");
 
         // validation rule: numbers are bounded by value, text by length
         TextField minF = new TextField(existing == null || existing.minValue() == null ? "" : plain(existing.minValue())); minF.setStyle(FIELD); minF.setPrefWidth(110); minF.setId("cmFieldMin");
@@ -401,11 +401,11 @@ public class CustomModuleBuilderView {
 
     private VBox card() {
         VBox c = new VBox(10);
-        c.setStyle("-fx-background-color: -c-card; -fx-background-radius: 12; -fx-border-color: #e2e8f0; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 18;");
+        c.setStyle("-fx-background-color: -c-card; -fx-background-radius: 12; -fx-border-color: -c-line; -fx-border-radius: 12; -fx-border-width: 1; -fx-padding: 18;");
         return c;
     }
-    private Label sectionTitle(String t) { Label l = new Label(t); l.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #1e293b;"); return l; }
-    private Label lbl(String t) { Label l = new Label(t); l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #475569;"); return l; }
+    private Label sectionTitle(String t) { Label l = new Label(t); l.setStyle("-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: -c-text;"); return l; }
+    private Label lbl(String t) { Label l = new Label(t); l.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: -c-text2;"); return l; }
 
     private boolean confirm(String msg) {
         Alert a = new Alert(Alert.AlertType.CONFIRMATION, msg, ButtonType.OK, ButtonType.CANCEL);

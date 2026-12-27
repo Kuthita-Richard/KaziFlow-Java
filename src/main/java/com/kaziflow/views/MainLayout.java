@@ -51,7 +51,7 @@ public class MainLayout {
 
     /** Toggle AI assistant panel — called by Ctrl+A shortcut */
     public void toggleAI() {
-        if (aiView == null || aiBtn == null) return;
+        if (aiView == null || aiBtn == null || !aiBtn.isVisible()) return;
         aiBtn.fire();
     }
 
@@ -92,6 +92,8 @@ public class MainLayout {
             "-fx-background-radius: 20; -fx-padding: 6 16; -fx-cursor: hand;" +
             "-fx-border-color: #02a870; -fx-border-radius: 20; -fx-border-width: 1;"
         );
+        aiBtn.setVisible(com.kaziflow.services.AIService.allowed());
+        aiBtn.setManaged(aiBtn.isVisible());
         aiBtn.setOnAction(e -> {
             aiView.toggle();
             if (aiView.isVisible()) {

@@ -49,7 +49,18 @@ public class AIService {
      * @param apiKey       Claude API key from settings
      * @return Claude's response text, or an error message
      */
+    public static final String USE = "use_ai_assistant";
+
+
+    public static boolean allowed() {
+        try {
+            SpecialPermissions.register(USE, "Use the AI assistant", "Ask the assistant questions; business figures are sent to the AI provider.");
+        } catch (java.sql.SQLException e) { /* registered on the next start */ }
+        return PermissionService.getInstance().canPerform(USE);
+    }
+
     public String chat(String userMessage, String apiKey) {
+        if (!allowed()) return "You do not have permission to use the AI assistant.";
         if (apiKey == null || apiKey.isBlank()) {
             return "⚠️ No Claude API key set. Go to Settings → AI Assistant to add your key.";
         }
@@ -186,7 +197,6 @@ public class AIService {
         sb.append("Employees & HR, Payroll, Finance, Reports, Deni Book, ");
         sb.append("Quotations, Settings, Help\n\n");
 
-        sb.append("Default login: admin@kaziflow.co.ke / admin123\n");
         sb.append("Keyboard shortcuts: Ctrl+N=Sales, Ctrl+I=Inventory, Ctrl+P=Purchases, ");
         sb.append("Ctrl+E=Employees, Ctrl+F=Finance, Ctrl+R=Reports, Ctrl+B=Backup, F5=Refresh\n\n");
 

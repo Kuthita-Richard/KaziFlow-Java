@@ -125,7 +125,7 @@ public class ApprovalsPanel extends VBox {
     private static String colour(Status s) { return s == Status.APPROVED ? "-c-ok-ink" : s == Status.REJECTED ? "-c-bad-ink" : s == Status.PENDING ? "-c-warn-ink" : "-c-muted"; }
     private static void style(Button b, boolean active) {
         b.setStyle(active ? "-fx-background-color:#1b5fd1;-fx-text-fill:white;-fx-font-weight:bold;-fx-background-radius:8;"
-                          : "-fx-background-color:-c-line;-fx-text-fill:#334155;-fx-background-radius:8;");
+                          : "-fx-background-color:-c-line;-fx-text-fill:-c-text2;-fx-background-radius:8;");
     }
     private void hide() { message.setManaged(false); message.setVisible(false); }
 

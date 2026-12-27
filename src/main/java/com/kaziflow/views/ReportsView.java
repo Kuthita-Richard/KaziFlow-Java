@@ -109,7 +109,7 @@ public class ReportsView {
             {"▤", "Profit & Loss",           "Net income, gross margins, COGS analysis",       "-c-ok-soft", "-c-ok-ink", "FINANCE_SUMMARY"},
             {"⊞", "Expenses",               "Operational costs, payroll summaries, petty cash","-c-warn-soft", "-c-warn-ink", "EXPENSES"},
             {"◉", "Purchases & Suppliers",   "Purchase orders, supplier aging, AP",            "-c-warn-soft", "#ea580c", "PURCHASES"},
-            {"◎", "Human Resources",         "Attendance logs, payroll reports, performance",  "#fce7f3", "#db2777", "EMPLOYEES"}
+            {"◎", "Human Resources",         "Attendance logs, payroll reports, performance",  "-c-violet-soft", "#db2777", "EMPLOYEES"}
         };
         for (String[] r : reports) {
             VBox card = new VBox(10);
