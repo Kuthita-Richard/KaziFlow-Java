@@ -106,7 +106,7 @@ public final class Drills {
         return new Drill(title, limit -> run(title, List.of("Customer", "Phone", "For", "Amount", "Paid", "Balance", "Due date", "Status"),
             List.of(Fmt.TEXT, Fmt.TEXT, Fmt.TEXT, Fmt.MONEY, Fmt.MONEY, Fmt.MONEY, Fmt.DATE, Fmt.TEXT),
             "SELECT d.name, COALESCE(d.phone,''), COALESCE(d.description,''), d.amount, d.paid, d.amount - d.paid, COALESCE(d.due_date,''), d.status FROM deni_entries d "
-          + "WHERE d.status IN ('unpaid','partial')" + (overdueBefore == null ? "" : " AND d.due_date IS NOT NULL AND d.due_date < ?")
+          + "WHERE d.voided_at IS NULL AND d.status IN ('unpaid','partial')" + (overdueBefore == null ? "" : " AND d.due_date IS NOT NULL AND d.due_date < ?")
           + " ORDER BY d.amount - d.paid DESC, d.id",
             overdueBefore == null ? null : ps -> ps.setString(1, overdueBefore.toString()), limit));
     }

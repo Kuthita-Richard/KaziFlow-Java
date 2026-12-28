@@ -92,7 +92,7 @@ public record Overview(DateRange range, SalesSummary current, DateRange compareR
             out.add(new Alert(pos.lowStock() + (pos.lowStock() == 1 ? " product is" : " products are") + " at or below the minimum stock level", Drills.lowStock()));
         double[] pay = overdue(c, "SELECT COUNT(*), COALESCE(SUM(balance),0) FROM purchases WHERE payment_status != 'paid' AND balance > 0 AND due_date IS NOT NULL AND due_date < ?", today);
         if (pay[0] > 0) out.add(new Alert((int) pay[0] + (pay[0] == 1 ? " supplier payment is" : " supplier payments are") + " overdue: " + KESFormatter.formatShort(pay[1]), Drills.payables(today)));
-        double[] rec = overdue(c, "SELECT COUNT(*), COALESCE(SUM(amount - paid),0) FROM deni_entries WHERE status IN ('unpaid','partial') AND due_date IS NOT NULL AND due_date < ?", today);
+        double[] rec = overdue(c, "SELECT COUNT(*), COALESCE(SUM(amount - paid),0) FROM deni_entries WHERE voided_at IS NULL AND status IN ('unpaid','partial') AND due_date IS NOT NULL AND due_date < ?", today);
         if (rec[0] > 0) out.add(new Alert((int) rec[0] + (rec[0] == 1 ? " credit balance is" : " credit balances are") + " overdue: " + KESFormatter.formatShort(rec[1]), Drills.receivables(today)));
         return out;
     }

@@ -13,6 +13,7 @@ public final class SchemaMigrations {
 
     public static void runAll() {
         new DeniDAO().ensureTables();
+        com.kaziflow.services.Receivables.ensureTables();
         new QuotationDAO().ensureTables();
         new PurchaseReturnDAO().ensureTables();
         new PayrollDAO().ensureTables();

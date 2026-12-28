@@ -50,6 +50,12 @@ public class DeniDAO {
                     paid_at     DATETIME DEFAULT CURRENT_TIMESTAMP
                 )
             """);
+            // Added later: entries are voided, never deleted.
+            boolean voidable = false;
+            try (var info = c.createStatement(); var r = info.executeQuery("PRAGMA table_info(deni_entries)")) {
+                while (r.next()) voidable |= "voided_at".equalsIgnoreCase(r.getString("name"));
+            }
+            if (!voidable) try (var alter = c.createStatement()) { alter.execute("ALTER TABLE deni_entries ADD COLUMN voided_at TIMESTAMP"); }
         } catch (Exception e) { e.printStackTrace(); }
     }
 
@@ -111,7 +117,7 @@ public class DeniDAO {
 
     public boolean delete(int id) {
         try (Connection c = conn();
-             PreparedStatement ps = c.prepareStatement("DELETE FROM deni_entries WHERE id=?")) {
+             PreparedStatement ps = c.prepareStatement("UPDATE deni_entries SET voided_at=CURRENT_TIMESTAMP, updated_at=CURRENT_TIMESTAMP WHERE id=? AND voided_at IS NULL")) {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         } catch (Exception e) { e.printStackTrace(); return false; }
@@ -122,10 +128,10 @@ public class DeniDAO {
     /** All entries: id, name, phone, description, amount, paid, balance, status, due_date, days_ago */
     public List<String[]> findAll(String statusFilter) {
         List<String[]> list = new ArrayList<>();
-        String where = "unpaid_and_partial".equals(statusFilter)
-            ? "WHERE d.status IN ('unpaid','partial')"
-            : statusFilter != null ? "WHERE d.status = '" + statusFilter + "'"
-            : "";
+        String where = "WHERE d.voided_at IS NULL" + ("unpaid_and_partial".equals(statusFilter)
+            ? " AND d.status IN ('unpaid','partial')"
+            : statusFilter != null ? " AND d.status = '" + statusFilter + "'"
+            : "");
         String sql = """
             SELECT d.id, d.name, d.phone, d.description,
                    d.amount, d.paid, (d.amount - d.paid) AS balance,
@@ -163,7 +169,7 @@ public class DeniDAO {
                    CAST(julianday('now')-julianday(created_at) AS INTEGER) AS days_ago,
                    updated_at
             FROM deni_entries
-            WHERE name LIKE ? OR phone LIKE ? OR description LIKE ?
+            WHERE voided_at IS NULL AND (name LIKE ? OR phone LIKE ? OR description LIKE ?)
             ORDER BY balance DESC
         """;
         try (Connection c = conn(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -211,7 +217,7 @@ public class DeniDAO {
     public double getTotalOutstanding() {
         try (Connection c = conn(); Statement s = c.createStatement()) {
             ResultSet rs = s.executeQuery(
-                "SELECT COALESCE(SUM(amount-paid),0) FROM deni_entries WHERE status != 'paid'");
+                "SELECT COALESCE(SUM(amount-paid),0) FROM deni_entries WHERE voided_at IS NULL AND status != 'paid'");
             if (rs.next()) return rs.getDouble(1);
         } catch (Exception e) { e.printStackTrace(); }
         return 0;
@@ -220,7 +226,7 @@ public class DeniDAO {
     public int getOverdueCount() {
         try (Connection c = conn(); Statement s = c.createStatement()) {
             ResultSet rs = s.executeQuery(
-                "SELECT COUNT(*) FROM deni_entries WHERE status != 'paid' " +
+                "SELECT COUNT(*) FROM deni_entries WHERE voided_at IS NULL AND status != 'paid' " +
                 "AND due_date IS NOT NULL AND due_date < date('now','localtime')");
             if (rs.next()) return rs.getInt(1);
         } catch (Exception e) { e.printStackTrace(); }
@@ -230,7 +236,7 @@ public class DeniDAO {
     public int getDebtorCount() {
         try (Connection c = conn(); Statement s = c.createStatement()) {
             ResultSet rs = s.executeQuery(
-                "SELECT COUNT(*) FROM deni_entries WHERE status != 'paid'");
+                "SELECT COUNT(*) FROM deni_entries WHERE voided_at IS NULL AND status != 'paid'");
             if (rs.next()) return rs.getInt(1);
         } catch (Exception e) { e.printStackTrace(); }
         return 0;

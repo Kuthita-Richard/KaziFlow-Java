@@ -254,7 +254,7 @@ public class DeniView {
             private final Button payBtn      = actionBtn("✔ Pay",      "-c-ok-ink");
             private final Button whatsappBtn = actionBtn("💬 WhatsApp", "#25D366");
             private final Button smsBtn      = actionBtn("✉ SMS",      "-c-primary-ink");
-            private final Button delBtn      = actionBtn("🗑",           "-c-bad-ink");
+            private final Button delBtn      = actionBtn("Void",           "-c-bad-ink");
             private final HBox box = new HBox(6, payBtn, whatsappBtn, smsBtn, delBtn);
 
             {
@@ -272,6 +272,9 @@ public class DeniView {
                 });
                 delBtn.setOnAction(e -> {
                     String[] row = getTableView().getItems().get(getIndex());
+                    Alert sure = new Alert(Alert.AlertType.CONFIRMATION, "Void this entry for " + row[1]
+                            + "? It stops counting as owed. The record and its payments are kept.", ButtonType.OK, ButtonType.CANCEL);
+                    if (sure.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
                     if (dao.delete(Integer.parseInt(row[0]))) {
                         tableData.remove(getIndex());
                         refreshStats();

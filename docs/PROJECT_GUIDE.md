@@ -413,3 +413,7 @@ Join the computers by cable or the same private network. On the host: Settings, 
 ## 14. Dispatch: giving jobs to workers
 
 Delivery, then the Dispatch tab. 1) Task types: add the kinds of job, and say which need a signature. 2) Tasks, New task: pick type and worker, describe the job, add customer, address and due date. 3) Reassign or Cancel (with a reason) from the list; Details shows history and proof. Worker phones: pairing codes are ready, but phones cannot connect until the gateway is built. Non-admin staff need the "Assign tasks to workers" permission.
+
+## 15. Money owed
+
+Deni Book, "Money owed". Pick a date to see who owes and how late. "Receive payment": customer, amount, how paid; the oldest debt is cleared first. A wrong receipt is reversed with a reason, never deleted. "Credit settings" sets the days to pay and the overdue bands.
