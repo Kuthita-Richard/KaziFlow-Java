@@ -39,6 +39,19 @@ public final class Receivables {
     public static String key(Integer id, String name) { return id != null ? "c:" + id : "n:" + name.trim().toLowerCase(Locale.ROOT); }
 
     public static void ensureTables() {
+        ensureSchema();
+        try {
+            SpecialPermissions.register(SELL, "Sell on credit", "Let a customer take goods now and pay later.");
+            SpecialPermissions.register(OVERRIDE, "Exceed credit limits", "Set customers' credit limits and sell past them.");
+            SpecialPermissions.register(RECEIVE, "Receive customer payments", "Record money a customer pays against what they owe.");
+            SpecialPermissions.register(REVERSE, "Reverse customer receipts", "Cancel a recorded payment, with a reason.");
+        } catch (SQLException e) {
+            System.err.println("[Receivables] permissions not registered: " + e.getMessage());
+        }
+    }
+
+    /** Tables and columns only; safe to call while the database is first being opened. */
+    public static void ensureSchema() {
         new com.kaziflow.dao.DeniDAO().ensureTables();
         try (Connection c = DatabaseManager.getInstance().getConnection(); Statement s = c.createStatement()) {
             addColumn(c, "sales", "due_date", "TEXT");
@@ -51,8 +64,6 @@ public final class Receivables {
             s.execute("CREATE TABLE IF NOT EXISTS receipt_allocations (id INTEGER PRIMARY KEY AUTOINCREMENT, receipt_id INTEGER NOT NULL, "
                     + "target_type TEXT NOT NULL CHECK(target_type IN ('sale','deni')), target_id INTEGER NOT NULL, amount REAL NOT NULL CHECK(amount > 0), "
                     + "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)");
-            SpecialPermissions.register(RECEIVE, "Receive customer payments", "Record money a customer pays against what they owe.");
-            SpecialPermissions.register(REVERSE, "Reverse customer receipts", "Cancel a recorded payment, with a reason.");
         } catch (SQLException e) {
             System.err.println("[Receivables] setup failed: " + e.getMessage());
         }
@@ -99,6 +110,18 @@ public final class Receivables {
                 ps.setString(2, kv[1]);
                 ps.executeUpdate();
             }
+            return null;
+        } catch (SQLException e) {
+            return "Could not save: " + e.getMessage();
+        }
+    }
+
+    public static String saveBlockOverdue(boolean block) {
+        if (!PermissionService.getInstance().canPerform(REVERSE)) return "You do not have permission to change credit settings.";
+        try (Connection c = DatabaseManager.getInstance().getConnection();
+             PreparedStatement ps = c.prepareStatement("INSERT INTO settings(key,value) VALUES('credit_block_overdue',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")) {
+            ps.setString(1, String.valueOf(block));
+            ps.executeUpdate();
             return null;
         } catch (SQLException e) {
             return "Could not save: " + e.getMessage();
@@ -192,6 +215,110 @@ public final class Receivables {
         }
         rows.sort(Comparator.comparingLong(Row::total).reversed().thenComparing(Row::customer));
         return new Ageing(labels, rows, totals, Arrays.stream(totals).sum());
+    }
+
+    // ── selling on credit ───────────────────────────────────────────────────
+    public static final String SELL = "sell_on_credit", OVERRIDE = "override_credit_limit";
+
+    /** limit is null when none is set; 0 means no credit. */
+    public record Position(long balance, long overdue, Long limit, int terms) {}
+
+    /** A customer's debts: those recorded against their id, and Deni entries written only under their name. */
+    static Position position(Connection c, int customerId) throws SQLException {
+        String name;
+        Long limit;
+        int terms;
+        try (PreparedStatement ps = c.prepareStatement("SELECT name, credit_limit, terms_days FROM customers WHERE id=?")) {
+            ps.setInt(1, customerId);
+            ResultSet r = ps.executeQuery();
+            if (!r.next()) throw new SQLException("customer " + customerId + " not found");
+            name = r.getString(1);
+            double l = r.getDouble(2);
+            limit = r.wasNull() ? null : cents(l);
+            int t = r.getInt(3);
+            terms = r.wasNull() ? termsDays() : t;
+        }
+        long balance = 0, overdue = 0;
+        LocalDate today = LocalDate.now();
+        for (Doc d : openDocuments(c, today)) {
+            if (!d.customerKey().equals(key(customerId, name)) && !d.customerKey().equals(key(null, name))) continue;
+            balance += d.balance();
+            if (d.due().isBefore(today)) overdue += d.balance();
+        }
+        return new Position(balance, overdue, limit, terms);
+    }
+
+    public static Position position(int customerId) {
+        try (Connection c = DatabaseManager.getInstance().getConnection()) {
+            return position(c, customerId);
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not read the customer's balance: " + e.getMessage(), e);
+        }
+    }
+
+    public static int termsFor(Connection c, int customerId) throws SQLException { return position(c, customerId).terms(); }
+
+    public static boolean blocksOverdue() { return "true".equals(BusinessInfo.get("credit_block_overdue", "false")); }
+
+    private static String kes(long cents) { return String.format(Locale.ROOT, "%,.2f", cents / 100.0); }
+
+    /**
+     * Null when a credit sale of this size may go ahead. Someone with the override permission may pass the limit and
+     * overdue rules, never the need for a customer or the permission to sell on credit.
+     */
+    public static String creditRefusal(Connection c, Integer customerId, long total) throws SQLException {
+        PermissionService may = PermissionService.getInstance();
+        if (!may.canPerform(SELL)) return "You do not have permission to sell on credit.";
+        if (customerId == null) return "Choose a customer for a credit sale.";
+        Position p = position(c, customerId);
+        if (may.canPerform(OVERRIDE)) return null;
+        if (p.limit() != null && p.balance() + total > p.limit())
+            return "Over the credit limit: owes " + kes(p.balance()) + ", this sale " + kes(total) + ", limit " + kes(p.limit()) + ".";
+        if (blocksOverdue() && p.overdue() > 0) return "This customer has " + kes(p.overdue()) + " overdue.";
+        return null;
+    }
+
+    public static String creditRefusal(Integer customerId, long total) {
+        try (Connection c = DatabaseManager.getInstance().getConnection()) {
+            return creditRefusal(c, customerId, total);
+        } catch (SQLException e) {
+            return "Could not check the customer's credit: " + e.getMessage();
+        }
+    }
+
+    /** Blank limit = no limit; blank days = the default terms. Null on success. */
+    public static String saveCustomerCredit(int customerId, String limit, String terms) {
+        if (!PermissionService.getInstance().canPerform(OVERRIDE)) return "You do not have permission to set credit limits.";
+        Double amount = null;
+        Integer days = null;
+        try {
+            if (limit != null && !limit.isBlank()) amount = new BigDecimal(limit.replace(",", "").trim()).doubleValue();
+            if (terms != null && !terms.isBlank()) days = Integer.parseInt(terms.trim());
+        } catch (NumberFormatException e) {
+            return "Enter figures only.";
+        }
+        if (amount != null && amount < 0 || days != null && (days < 0 || days > 3650)) return "The limit and days cannot be negative.";
+        try (Connection c = DatabaseManager.getInstance().getConnection();
+             PreparedStatement ps = c.prepareStatement("UPDATE customers SET credit_limit=?, terms_days=? WHERE id=?")) {
+            ps.setObject(1, amount);
+            ps.setObject(2, days);
+            ps.setInt(3, customerId);
+            return ps.executeUpdate() == 1 ? null : "That customer is not there.";
+        } catch (SQLException e) {
+            return "Could not save: " + e.getMessage();
+        }
+    }
+
+    /** What is still owed on credit sales (not Deni) today, and how much of it is overdue with how many sales. */
+    public static double[] creditSalesOwed(Connection c) throws SQLException {
+        LocalDate today = LocalDate.now();
+        double[] out = {0, 0, 0};   // owed, overdue count, overdue amount
+        for (Doc d : openDocuments(c, today)) {
+            if (!d.target().equals("sale")) continue;
+            out[0] += money(d.balance());
+            if (d.due().isBefore(today)) { out[1]++; out[2] += money(d.balance()); }
+        }
+        return out;
     }
 
     // ── money received ──────────────────────────────────────────────────────

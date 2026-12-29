@@ -114,14 +114,16 @@ public class FinanceView {
         // "Cash & Bank" is the one exception worth being upfront about: this app doesn't track
         // a running bank-account ledger separate from revenue/expense totals, so net cash flow
         // (revenue minus expenses) is the best available proxy, not a precise bank balance.
-        double accountsReceivable = new com.kaziflow.dao.DeniDAO().getTotalOutstanding();
+        double creditSales = com.kaziflow.services.Receivables.openDocuments(java.time.LocalDate.now()).stream()
+                .filter(d -> d.target().equals("sale")).mapToLong(d -> d.balance()).sum() / 100.0;
+        double accountsReceivable = new com.kaziflow.dao.DeniDAO().getTotalOutstanding() + creditSales;
         double inventoryValue = new com.kaziflow.dao.ProductDAO().getTotalStockValue();
         double accountsPayable = new com.kaziflow.dao.PurchaseDAO().getTotalOutstanding();
 
         Object[][] accounts = {
             {"ASSETS",               "",              "section"},
-            {"  Cash & Bank (est. from net cash flow)", net, "asset"},
-            {"  Accounts Receivable (Deni Book)",accountsReceivable, "asset"},
+            {"  Cash & Bank (est. from net cash flow)", net - creditSales, "asset"},   // goods sold on credit are not cash yet
+            {"  Accounts Receivable (Deni and credit sales)", accountsReceivable, "asset"},
             {"  Inventory Value",    inventoryValue,  "asset"},
             {"LIABILITIES",          "",              "section"},
             {"  Accounts Payable (unpaid purchases)", accountsPayable, "liab"},

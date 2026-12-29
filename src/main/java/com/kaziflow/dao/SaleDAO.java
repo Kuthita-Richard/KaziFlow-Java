@@ -45,9 +45,17 @@ public class SaleDAO {
 
     /** Saves a completed sale. A failure rolls everything back (including the invoice number, so numbers have no gaps); a database that
      *  stayed busy is retried as a whole transaction. Returns null if the sale could not be saved. */
+    private String lastError;
+    /** Why the last {@link #save} refused, when it was a business rule rather than a fault. */
+    public String lastError() { return lastError; }
+
+    private static final class Refused extends Exception { Refused(String why) { super(why); } }
+
     public Sale save(Sale sale) {
+        lastError = null;
         for (int attempt = 1; attempt <= 3; attempt++) {
             try { return saveOnce(sale); }
+            catch (Refused r) { lastError = r.getMessage(); return null; }
             catch (Exception ex) {
                 if (attempt < 3 && com.kaziflow.services.NumberSequence.isBusy(ex)) {
                     try { Thread.sleep(150L * attempt); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
@@ -63,14 +71,26 @@ public class SaleDAO {
     private Sale saveOnce(Sale sale) throws Exception {
         String sql = """
             INSERT INTO sales (sale_number, customer_id, customer_name, subtotal, discount_amount,
-            vat_amount, total_amount, amount_paid, change_amount, payment_method, mpesa_ref, status, served_by, delivery_charge)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            vat_amount, total_amount, amount_paid, change_amount, payment_method, mpesa_ref, status, served_by, delivery_charge, due_date)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
         """;
         try (Connection conn = getConn()) {
             conn.setAutoCommit(false);
             // FIRST statement of the transaction: takes the write lock, so the number is unique and no read snapshot can go stale
             String saleNum = com.kaziflow.services.NumberSequence.next(conn, com.kaziflow.services.NumberSequence.DocType.SALE);
             sale.setSaleNumber(saleNum);
+            // A credit sale: nothing is paid yet and it falls due later. Checked here, under the write lock.
+            var method = com.kaziflow.services.PaymentMethods.find(sale.getPaymentMethod() != null ? sale.getPaymentMethod() : "cash");
+            String due = null;
+            if (method != null && method.kind() == com.kaziflow.services.PaymentMethods.Kind.CREDIT) {
+                String refusal = com.kaziflow.services.Receivables.creditRefusal(conn, sale.getCustomerId(),
+                        com.kaziflow.services.Receivables.cents(sale.getTotalAmount()));
+                if (refusal != null) { conn.rollback(); throw new Refused(refusal); }
+                due = java.time.LocalDate.now().plusDays(com.kaziflow.services.Receivables.termsFor(conn, sale.getCustomerId())).toString();
+                sale.setAmountPaid(0);
+                sale.setChangeAmount(0);
+            }
+            sale.setDueDate(due);
             try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                 ps.setString(1, saleNum);
                 ps.setObject(2, sale.getCustomerId());
@@ -86,6 +106,7 @@ public class SaleDAO {
                 ps.setString(12, "completed");
                 ps.setInt(13, sale.getServedBy());
                 ps.setDouble(14, sale.getDeliveryCharge());
+                ps.setString(15, due);
                 ps.executeUpdate();
 
                 ResultSet keys = ps.getGeneratedKeys();
@@ -275,6 +296,7 @@ public class SaleDAO {
         s.setAmountPaid(rs.getDouble("amount_paid"));
         s.setChangeAmount(rs.getDouble("change_amount"));
         s.setPaymentMethod(rs.getString("payment_method"));
+        s.setDueDate(rs.getString("due_date"));
         s.setStatus(rs.getString("status"));
         s.setServedByName(rs.getString("served_by_name"));
         s.setCreatedAt(com.kaziflow.utils.DbTime.fromUtc(rs.getString("created_at")));      // stored in UTC, shown in local time

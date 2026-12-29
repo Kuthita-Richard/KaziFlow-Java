@@ -16,7 +16,7 @@ public record Positions(double stockValueCost, double stockValueRetail, int lowS
             if (rs.next()) { cost = rs.getDouble(1); retail = rs.getDouble(2); low = rs.getInt(3); active = rs.getInt(4); }
         }
         return new Positions(cost, retail, low, active,
-            scalar(c, "SELECT COALESCE(SUM(amount - paid),0) FROM deni_entries WHERE voided_at IS NULL AND status IN ('unpaid','partial')"),
+            scalar(c, "SELECT COALESCE(SUM(amount - paid),0) FROM deni_entries WHERE voided_at IS NULL AND status IN ('unpaid','partial')") + com.kaziflow.services.Receivables.creditSalesOwed(c)[0],
             scalar(c, "SELECT COALESCE(SUM(balance),0) FROM purchases WHERE payment_status != 'paid'"));
     }
 

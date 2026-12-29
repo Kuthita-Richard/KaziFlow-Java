@@ -40,7 +40,9 @@ public class ReceivablesView {
         receive.setDisable(!PermissionService.getInstance().canPerform(Receivables.RECEIVE));
         Button settings = button("ar-settings", "Credit settings", () -> settingsDialog().showAndWait());
         settings.setDisable(!PermissionService.getInstance().canPerform(Receivables.REVERSE));
-        com.kaziflow.utils.WrapRow bar = new com.kaziflow.utils.WrapRow(8, new Label("Owed as at"), asAt, receive, settings);
+        Button limits = button("ar-limits", "Customer limits", () -> limitDialog().showAndWait());
+        limits.setDisable(!PermissionService.getInstance().canPerform(Receivables.OVERRIDE));
+        com.kaziflow.utils.WrapRow bar = new com.kaziflow.utils.WrapRow(8, new Label("Owed as at"), asAt, receive, limits, settings);
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         scroll.setStyle("-fx-background:-c-page;-fx-background-color:-c-page;");
@@ -197,6 +199,39 @@ public class ReceivablesView {
         });
     }
 
+    public Dialog<ButtonType> limitDialog() {
+        ComboBox<String[]> customer = new ComboBox<>();
+        customer.setId("ar-limit-customer");
+        customer.getItems().setAll(new com.kaziflow.dao.CustomerDAO().findAll());
+        customer.setConverter(new StringConverter<>() {
+            public String toString(String[] c) { return c == null ? "" : c[1]; }
+            public String[] fromString(String s) { return null; }
+        });
+        TextField limit = new TextField(), terms = new TextField();
+        limit.setId("ar-limit");
+        terms.setId("ar-limit-terms");
+        limit.setPromptText("blank = no limit, 0 = no credit");
+        terms.setPromptText("blank = " + Receivables.termsDays() + " days");
+        customer.valueProperty().addListener((o, a, c) -> {
+            if (c == null) return;
+            var p = Receivables.position(Integer.parseInt(c[0]));
+            limit.setText(p.limit() == null ? "" : java.math.BigDecimal.valueOf(p.limit(), 2).toPlainString());
+            terms.setText(p.terms() == Receivables.termsDays() ? "" : String.valueOf(p.terms()));
+        });
+        GridPane g = new GridPane();
+        g.setHgap(10);
+        g.setVgap(8);
+        g.addRow(0, new Label("Customer"), customer);
+        g.addRow(1, new Label("Credit limit"), limit);
+        g.addRow(2, new Label("Days to pay"), terms);
+        return form("Customer credit", "Save", g, () -> {
+            if (customer.getValue() == null) return "Choose a customer.";
+            String error = Receivables.saveCustomerCredit(Integer.parseInt(customer.getValue()[0]), limit.getText(), terms.getText());
+            if (error == null) say(null, "Saved for " + customer.getValue()[1] + ".");
+            return error;
+        });
+    }
+
     public Dialog<ButtonType> settingsDialog() {
         TextField terms = new TextField(String.valueOf(Receivables.termsDays())), bands = new TextField(Receivables.bucketText());
         terms.setId("ar-terms");
@@ -206,8 +241,13 @@ public class ReceivablesView {
         g.setVgap(8);
         g.addRow(0, new Label("Days to pay when no due date is given"), terms);
         g.addRow(1, new Label("Overdue bands (days)"), bands);
+        CheckBox block = new CheckBox("Stop new credit while a customer has something overdue");
+        block.setId("ar-block");
+        block.setSelected(Receivables.blocksOverdue());
+        g.add(block, 0, 2, 2, 1);
         return form("Credit settings", "Save", g, () -> {
             String error = Receivables.saveSettings(terms.getText(), bands.getText());
+            if (error == null) error = Receivables.saveBlockOverdue(block.isSelected());
             if (error == null) { refresh(); say(null, "Saved."); }
             return error;
         });

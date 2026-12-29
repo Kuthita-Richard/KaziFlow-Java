@@ -105,9 +105,17 @@ public final class Drills {
         String title = overdueBefore == null ? "Receivables outstanding" : "Overdue credit balances";
         return new Drill(title, limit -> run(title, List.of("Customer", "Phone", "For", "Amount", "Paid", "Balance", "Due date", "Status"),
             List.of(Fmt.TEXT, Fmt.TEXT, Fmt.TEXT, Fmt.MONEY, Fmt.MONEY, Fmt.MONEY, Fmt.DATE, Fmt.TEXT),
-            "SELECT d.name, COALESCE(d.phone,''), COALESCE(d.description,''), d.amount, d.paid, d.amount - d.paid, COALESCE(d.due_date,''), d.status FROM deni_entries d "
-          + "WHERE d.voided_at IS NULL AND d.status IN ('unpaid','partial')" + (overdueBefore == null ? "" : " AND d.due_date IS NOT NULL AND d.due_date < ?")
-          + " ORDER BY d.amount - d.paid DESC, d.id",
+            "SELECT * FROM (SELECT d.name AS who, COALESCE(d.phone,'') AS phone, COALESCE(d.description,'') AS what, d.amount AS amount, d.paid AS paid, "
+          + "d.amount - d.paid AS balance, COALESCE(d.due_date,'') AS due, d.status AS state FROM deni_entries d "
+          + "WHERE d.voided_at IS NULL AND d.status IN ('unpaid','partial') UNION ALL "
+          // credit sales: what has been paid is the posted receipt allocations
+          + "SELECT COALESCE(cu.name,'Unknown customer'), COALESCE(cu.phone,''), s.sale_number, s.total_amount, p.paid, s.total_amount - p.paid, s.due_date, "
+          + "CASE WHEN p.paid > 0 THEN 'partial' ELSE 'unpaid' END FROM sales s LEFT JOIN customers cu ON cu.id = s.customer_id "
+          + "JOIN (SELECT x.id AS sid, COALESCE(x.amount_paid,0) + (SELECT COALESCE(SUM(a.amount),0) FROM receipt_allocations a JOIN customer_receipts r ON r.id=a.receipt_id "
+          + "WHERE a.target_type='sale' AND a.target_id=x.id AND r.status='posted') AS paid FROM sales x WHERE x.due_date IS NOT NULL) p ON p.sid = s.id "
+          + "WHERE s.status='completed' AND s.total_amount - p.paid > 0.005)"
+          + (overdueBefore == null ? "" : " WHERE due <> '' AND due < ?")
+          + " ORDER BY balance DESC, who",
             overdueBefore == null ? null : ps -> ps.setString(1, overdueBefore.toString()), limit));
     }
 

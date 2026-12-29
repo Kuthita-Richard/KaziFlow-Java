@@ -24,6 +24,10 @@ public class Sale {
     private LocalDateTime createdAt;
     private List<SaleItem> items = new ArrayList<>();
 
+    private String dueDate;   // set for credit sales only (local date, yyyy-MM-dd)
+    public String getDueDate() { return dueDate; }
+    public void setDueDate(String d) { dueDate = d; }
+
     public Sale() {}
 
     // Getters & Setters

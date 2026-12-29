@@ -74,7 +74,7 @@ public class DeniDAO {
             ps.setString(2, phone);
             ps.setString(3, description);
             ps.setDouble(4, amount);
-            ps.setString(5, dueDate.isBlank() ? null : dueDate);
+            ps.setString(5, dueDate == null || dueDate.isBlank() ? null : dueDate);
             ps.setInt(6, createdBy);
             ps.executeUpdate();
             ResultSet keys = ps.getGeneratedKeys();

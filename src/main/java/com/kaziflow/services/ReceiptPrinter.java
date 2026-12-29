@@ -117,6 +117,8 @@ public class ReceiptPrinter {
         // ── Payment ──
         String payMethod = sale.getPaymentMethod() != null ? sale.getPaymentMethod().toUpperCase() : "CASH";
         sb.append(line("Payment Method:", payMethod)).append("\n");
+        if (sale.getDueDate() != null)
+            sb.append(line("ON CREDIT, due:", sale.getDueDate())).append("\n");
         if (sale.getAmountPaid() > 0)
             sb.append(line("Amount Paid:", "KES " + KESFormatter.formatNumber(sale.getAmountPaid()))).append("\n");
         if (sale.getChangeAmount() > 0) {

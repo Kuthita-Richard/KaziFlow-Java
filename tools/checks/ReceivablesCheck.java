@@ -16,6 +16,23 @@ public class ReceivablesCheck {
     static void check(String n, boolean ok) { if (ok) passed++; else failed++; System.out.println((ok ? "PASS " : "FAIL ") + n); }
     static void sql(String s) throws Exception { try (Connection c = DatabaseManager.getInstance().getConnection(); Statement st = c.createStatement()) { st.execute(s); } }
     static String one(String q) throws Exception { try (Connection c = DatabaseManager.getInstance().getConnection(); Statement st = c.createStatement(); ResultSet r = st.executeQuery(q)) { return r.next() ? r.getString(1) : null; } }
+    static com.kaziflow.models.Sale creditSale(Integer customer, double total) {
+        var s = new com.kaziflow.models.Sale();
+        s.setCustomerId(customer);
+        s.setSubtotal(total);
+        s.setTotalAmount(total);
+        s.setAmountPaid(total);      // the till sends the total; a credit sale must still record nothing paid
+        s.setPaymentMethod("credit");
+        s.setItems(new ArrayList<>());
+        s.setServedBy(SessionManager.getInstance().getCurrentUser().getId());
+        return s;
+    }
+    static void grant(String action) throws Exception {
+        sql("INSERT OR REPLACE INTO special_permissions(group_id,action_key,granted) SELECT id,'" + action + "',1 FROM permission_groups");
+        sql("INSERT OR IGNORE INTO user_permission_groups(user_id,group_id) SELECT u.id, (SELECT group_id FROM special_permissions WHERE action_key='" + action
+                + "' AND group_id NOT IN (SELECT group_id FROM user_permission_groups) LIMIT 1) FROM users u WHERE u.email='till@x'");
+        com.kaziflow.services.PermissionService.getInstance().setRevalidateMillis(0);
+    }
     static void login(int id) { User u = new User(); u.setId(id); u.setName("u" + id); SessionManager.getInstance().login(u); }
     static final LocalDate TODAY = LocalDate.now();
     static final String X = "c:1";
@@ -123,6 +140,51 @@ public class ReceivablesCheck {
         check("settings saved", Receivables.saveSettings("14", "7, 45") == null && Receivables.termsDays() == 14);
         var bands = Receivables.ageing(TODAY);
         check("bands follow the setting: " + bands.labels(), bands.labels().equals(List.of("Current", "1 to 7 days", "8 to 45 days", "Over 45 days")) && table(TODAY).equals("[100, 0, 600, 800] 1500"));
+
+        // Selling on credit through the same code the till uses.
+        sql("INSERT INTO customers (id, name) VALUES (7,'Limit Ltd')");
+        check("limit saved", Receivables.saveCustomerCredit(7, "1,000", "14") == null);
+        com.kaziflow.dao.SaleDAO sales = new com.kaziflow.dao.SaleDAO();
+        var s1 = sales.save(creditSale(7, 600));
+        check("credit sale saved: " + sales.lastError(), s1 != null && s1.getAmountPaid() == 0 && TODAY.plusDays(14).toString().equals(s1.getDueDate()));
+        check("nothing recorded as paid", "0.0|" .concat(TODAY.plusDays(14).toString()).equals(one("SELECT amount_paid||'|'||due_date FROM sales WHERE id=" + s1.getId())));
+        String before = one("SELECT COUNT(*) FROM sales");
+        check("same rows for admin override", Receivables.position(7).balance() == 60_000);
+        sql("INSERT INTO users (name,email,password_hash,role_id,status) VALUES ('Till','till@x','h',3,'active')");
+        int till = Integer.parseInt(one("SELECT id FROM users WHERE email='till@x'"));
+        login(till);
+        check("no permission to sell on credit", sales.save(creditSale(7, 1)) == null && "You do not have permission to sell on credit.".equals(sales.lastError()));
+        grant("sell_on_credit");
+        login(till);
+        check("no customer", sales.save(creditSale(null, 1)) == null && "Choose a customer for a credit sale.".equals(sales.lastError()));
+        check("over the limit: " + sales.lastError(), sales.save(creditSale(7, 401)) == null && sales.lastError().equals("Over the credit limit: owes 600.00, this sale 401.00, limit 1,000.00."));
+        check("refusals saved no sale", before.equals(one("SELECT COUNT(*) FROM sales")));
+        check("exactly the limit is allowed", sales.save(creditSale(7, 400)) != null);
+        login(Integer.parseInt(one("SELECT id FROM users WHERE email='admin@kaziflow.co.ke'")));
+        int named = new DeniDAO().addEntry("limit ltd", "", "Cement", 100, null, 1);
+        login(till);
+        Receivables.saveCustomerCredit(7, "1,000", "14");
+        check("a Deni debt under the same name counts to the limit", Receivables.position(7).balance() == 110_000);
+        login(Integer.parseInt(one("SELECT id FROM users WHERE email='admin@kaziflow.co.ke'")));
+        new DeniDAO().delete(named);
+        login(till);
+        check("limit saving needs permission", "You do not have permission to set credit limits.".equals(Receivables.saveCustomerCredit(7, "9", "")));
+        login(Integer.parseInt(one("SELECT id FROM users WHERE email='admin@kaziflow.co.ke'")));
+        check("override may pass the limit", sales.save(creditSale(7, 50)) != null);
+        var drill = com.kaziflow.analytics.Drills.receivables().query().run(100);
+        check("drill-down lists credit sales", drill.toString().contains("Limit Ltd"));
+        try (Connection c = DatabaseManager.getInstance().getConnection()) {
+            check("owed on credit sales = 1,050.00", Math.abs(Receivables.creditSalesOwed(c)[0] - Receivables.openDocuments(TODAY).stream().filter(x -> x.target().equals("sale")).mapToLong(x -> x.balance()).sum() / 100.0) < 0.001
+                    && Receivables.position(7).balance() == 105_000);
+        }
+        check("overdue rule is off by default", !Receivables.blocksOverdue());
+        sql("UPDATE sales SET due_date = date('now','localtime','-3 days') WHERE id=" + s1.getId());
+        Receivables.saveCustomerCredit(7, "", "14");
+        check("overdue rule saved", Receivables.saveBlockOverdue(true) == null);
+        login(till);
+        check("overdue stops new credit: " + sales.lastError(), sales.save(creditSale(7, 1)) == null && "This customer has 600.00 overdue.".equals(sales.lastError()));
+        login(Integer.parseInt(one("SELECT id FROM users WHERE email='admin@kaziflow.co.ke'")));
+        Receivables.saveBlockOverdue(false);
 
         sql("INSERT INTO users (name,email,password_hash,role_id,status) VALUES ('N','n@x','h',3,'active')");
         login(Integer.parseInt(one("SELECT id FROM users WHERE email='n@x'")));

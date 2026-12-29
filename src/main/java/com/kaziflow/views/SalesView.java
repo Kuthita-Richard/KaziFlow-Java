@@ -760,6 +760,21 @@ public class SalesView {
         }
     }
 
+    /** Shows what the customer already owes and asks to go ahead. Replaced by the checks. */
+    public java.util.function.DoublePredicate confirmCredit = this::askCredit;
+
+    private boolean askCredit(double total) {
+        String refusal = com.kaziflow.services.Receivables.creditRefusal(selectedCustomerId, com.kaziflow.services.Receivables.cents(total));
+        if (refusal != null) { showAlert("Credit sale not allowed", refusal); return false; }
+        var p = com.kaziflow.services.Receivables.position(selectedCustomerId);
+        Alert a = new Alert(Alert.AlertType.CONFIRMATION, selectedCustomerName + " owes " + KESFormatter.format(p.balance() / 100.0)
+                + " (overdue " + KESFormatter.format(p.overdue() / 100.0) + ").\nLimit: "
+                + (p.limit() == null ? "none set" : KESFormatter.format(p.limit() / 100.0))
+                + "\nThis sale: " + KESFormatter.format(total) + ", due in " + p.terms() + " days.", ButtonType.OK, ButtonType.CANCEL);
+        a.setHeaderText("Sell on credit?");
+        return a.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+    }
+
     private void completeSale() {
         if (cartItems.isEmpty()) {
             showAlert("Cart is empty", "Please add products to the cart first.");
@@ -805,6 +820,10 @@ public class SalesView {
         try { userId = SessionManager.getInstance().getCurrentUser().getId(); } catch (Exception ignored) {}
         sale.setServedBy(userId);
         sale.setItems(new ArrayList<>(cartItems));
+
+        var tender = com.kaziflow.services.PaymentMethods.find(selectedPayment);
+        boolean onCredit = tender != null && tender.kind() == com.kaziflow.services.PaymentMethods.Kind.CREDIT;
+        if (onCredit && !confirmCredit.test(total)) return;
 
         if (com.kaziflow.services.PaymentMethods.isMpesa(selectedPayment)) {
             // Prompt for customer phone number (no pre-filled sample number: an STK push goes to a real person)
@@ -861,7 +880,7 @@ public class SalesView {
         } else {
             com.kaziflow.utils.Toast.error(
                 com.kaziflow.utils.SceneManager.getInstance().getStage(),
-                "Sale Failed", "Could not save transaction. Please try again."
+                "Sale Failed", saleDAO.lastError() != null ? saleDAO.lastError() : "Could not save transaction. Please try again."
             );
         }
     }

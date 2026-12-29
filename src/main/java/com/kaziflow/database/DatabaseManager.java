@@ -100,6 +100,8 @@ public class DatabaseManager {
                 };
                 System.out.println("[DB] Database initialized — mode " + net.getMode() + ", location: " + location);
             }
+            // Money owed is read by the Overview and Finance screens, so its tables exist wherever the database does.
+            com.kaziflow.services.Receivables.ensureSchema();
         } catch (Exception e) {
             System.err.println("[DB] Initialization failed: " + e.getMessage());
             e.printStackTrace();
