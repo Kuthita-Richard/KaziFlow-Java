@@ -17,9 +17,24 @@ public class SaleReturnDAO {
      * and marks the original sale as 'refunded' if fully returned.
      * Returns the generated return_number or null on failure.
      */
+    public static final String CREDIT_SALE = "This was sold on credit. A return would hand out cash and leave the debt standing. "
+            + "Credit notes are not built yet: ask the owner how to adjust it.";
+
+    /** Null when the sale may be returned for cash, otherwise why not. */
+    public String refusal(int saleId) {
+        try (Connection conn = getConn(); PreparedStatement ps = conn.prepareStatement("SELECT due_date FROM sales WHERE id=?")) {
+            ps.setInt(1, saleId);
+            ResultSet r = ps.executeQuery();
+            return r.next() && r.getString(1) != null ? CREDIT_SALE : null;
+        } catch (SQLException e) {
+            return "Could not check the sale: " + e.getMessage();
+        }
+    }
+
     public String processReturn(int saleId, String saleNumber, int productId,
                                  String productName, double qty, double unitPrice,
                                  String reason, int processedBy) {
+        if (refusal(saleId) != null) return null;
         try (Connection conn = getConn()) {
             conn.setAutoCommit(false);
             try {

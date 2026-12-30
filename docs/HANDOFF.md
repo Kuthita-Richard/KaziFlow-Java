@@ -1,5 +1,7 @@
 # KaziFlow ERP — handoff for a new chat (kept in the repo so a sandbox reset cannot lose it)
 
+> **Owner rule (from v12.13):** every change also updates `docs/manual/` (see its README); `tools/checks/ManualCheck.java` must pass. Credit sales steps R1 and R2 are done; next is R3, credit notes.
+
 Start of a new chat: attach the latest `kaziflow-erp-v12_N.zip`, then say: **"read docs/HANDOFF.md and continue"**. Everything below is current as of the v12.7 work in progress (dispatch/mobile foundation).
 
 ## 0. Who and what

@@ -1328,7 +1328,7 @@ public class SalesView {
             } else {
                 com.kaziflow.utils.Toast.error(
                     com.kaziflow.utils.SceneManager.getInstance().getStage(),
-                    "Return failed", "Could not process the return. Try again.");
+                    "Return failed", returnDAO.refusal(sale.getId()) != null ? returnDAO.refusal(sale.getId()) : "Could not process the return. Try again.");
             }
         });
     }

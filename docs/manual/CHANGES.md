@@ -1,0 +1,16 @@
+# Manual change record (newest first)
+
+- **v12.13** Manual created. Returns blocked for credit sales; "Process Refund" replaced by "How to refund". (`changelog/v12.13-manual-and-refunds.md`)
+- **v12.12** Credit sales, limits. (`changelog/v12.12-credit-sales.md`)
+- **v12.11** Money owed. (`changelog/v12.11-receivables.md`)
+- **v12.10** Sign-in security, dark pop-ups. (`changelog/v12.10-security-and-dark-popups.md`)
+- **v12.9** Resizing and dark mode. (`changelog/v12.9-resize-and-dark.md`)
+- **v12.8** Colours and dispatch screens; LAN mode secured before them. (`changelog/v12.8-colours.md`)
+- **v12.7** LAN mode secured; dispatch service. (`changelog/v12.7-lan-security.md`)
+- **v12.6** Leave and attendance. (`changelog/v12.6-leave-and-attendance-finished.md`)
+- **v12.5** Purchasing screens. (`changelog/v12.5-purchasing-screens-finished.md`)
+- **v12.4** Approvals. (`changelog/v12.4-approvals-engine.md`)
+- **v12.3** Attached files. (`changelog/v12.3-attached-files.md`)
+- **v12.2** Time zones. (`changelog/v12.2-time-zones.md`)
+- **v12.1** Overview figures. (`changelog/v12.1-analytics-foundation-and-overview.md`)
+- **Before v12** see `docs/changelog/`.

@@ -310,14 +310,17 @@ public class SalesHistoryView {
         printBtn.setStyle("-fx-background-color: #1b5fd1; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8; -fx-pref-height: 38px; -fx-padding: 0 18; -fx-cursor: hand;");
         printBtn.setOnAction(e -> new ReceiptPrinter().showPreview(full));
 
-        Button refundBtn = new Button("↩ Process Refund");
+        Button refundBtn = new Button("↩ How to refund");
         refundBtn.setStyle("-fx-background-color: -c-card; -fx-border-color: #c42b3c; -fx-border-radius: 8; -fx-background-radius: 8; -fx-text-fill: -c-bad-ink; -fx-pref-height: 38px; -fx-padding: 0 16; -fx-cursor: hand;");
         if ("refunded".equals(full.getStatus())) refundBtn.setDisable(true);
         refundBtn.setOnAction(e -> {
-            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Refund " + full.getSaleNumber() + "?\nKES " + KESFormatter.format(full.getTotalAmount()) + " will be reversed.", ButtonType.YES, ButtonType.NO);
-            com.kaziflow.utils.DialogUtils.makeResizable(confirm);
-            confirm.setHeaderText(null); confirm.setTitle("Confirm Refund");
-            confirm.showAndWait().ifPresent(btn -> { if (btn == ButtonType.YES) { stage.close(); loadData(); }});
+            // This button never changed anything; say where refunds are really made.
+            Alert how = new Alert(Alert.AlertType.INFORMATION, "Nothing is refunded from this window. To refund, open Sales & POS, "
+                    + "Sales History, and press Return on the sale: stock goes back and a cash refund is recorded.", ButtonType.OK);
+            com.kaziflow.utils.DialogUtils.makeResizable(how);
+            how.setHeaderText(null);
+            how.setTitle("How to refund");
+            how.showAndWait();
         });
 
         Button closeBtn = new Button("Close");

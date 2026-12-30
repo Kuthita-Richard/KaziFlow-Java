@@ -168,6 +168,10 @@ public class ReceivablesCheck {
         login(Integer.parseInt(one("SELECT id FROM users WHERE email='admin@kaziflow.co.ke'")));
         new DeniDAO().delete(named);
         login(till);
+        var returns = new com.kaziflow.dao.SaleReturnDAO();
+        String cash = one("SELECT COUNT(*) FROM transactions");
+        check("a credit sale cannot be returned for cash", com.kaziflow.dao.SaleReturnDAO.CREDIT_SALE.equals(returns.refusal(s1.getId()))
+                && returns.processReturn(s1.getId(), s1.getSaleNumber(), 1, "x", 1, 10, "r", 1) == null && cash.equals(one("SELECT COUNT(*) FROM transactions")));
         check("limit saving needs permission", "You do not have permission to set credit limits.".equals(Receivables.saveCustomerCredit(7, "9", "")));
         login(Integer.parseInt(one("SELECT id FROM users WHERE email='admin@kaziflow.co.ke'")));
         check("override may pass the limit", sales.save(creditSale(7, 50)) != null);
